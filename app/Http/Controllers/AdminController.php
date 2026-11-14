@@ -1813,14 +1813,31 @@ class AdminController extends Controller
             $newStatus = 'present';
         }
 
-        if ($request->wantsJson()) {
+        if ($request->wantsJson() || $request->ajax()) {
+            $totalEnrolled = Enrollment::where('course_id', $session->course_id)
+                ->when($session->batch_id, fn ($q) => $q->where('batch_id', $session->batch_id))
+                ->whereIn('status', ['active', 'completed'])
+                ->count();
+
             $presentCount = Attendance::where('attendance_session_id', $session->id)
                 ->whereIn('status', ['present', 'late'])
                 ->count();
+
+            $absentCount = max(0, $totalEnrolled - $presentCount);
+            $percentage = $totalEnrolled > 0 ? (int) round(($presentCount / $totalEnrolled) * 100) : 0;
+
             return response()->json([
                 'success' => true,
                 'status' => $newStatus,
+                'user_id' => $userId,
+                'enrollment_id' => $enrollment?->id,
                 'present_count' => $presentCount,
+                'absent_count' => $absentCount,
+                'total_enrolled' => $totalEnrolled,
+                'percentage' => $percentage,
+                'attended_at' => now()->format('h:i A'),
+                'join_method' => 'manual_admin',
+                'message' => 'শিক্ষার্থীর উপস্থিতি সফলভাবে আপডেট করা হয়েছে!',
             ]);
         }
 
@@ -1830,7 +1847,7 @@ class AdminController extends Controller
     /**
      * Mark All Enrolled Students Present for a Session
      */
-    public function markAllPresent(AttendanceSession $session)
+    public function markAllPresent(Request $request, AttendanceSession $session)
     {
         $course = $session->course ?? Course::first();
         self::reconcileEnrolledStudents($course);
@@ -1862,7 +1879,22 @@ class AdminController extends Controller
             );
         }
 
-        return back()->with('success', 'সকল সক্রিয় শিক্ষার্থীকে উপস্থিত মার্ক করা হয়েছে!');
+        $msg = 'সকল সক্রিয় শিক্ষার্থীকে উপস্থিত মার্ক করা হয়েছে!';
+        if ($request->wantsJson() || $request->ajax()) {
+            $totalEnrolled = $enrollments->count();
+            return response()->json([
+                'success' => true,
+                'message' => $msg,
+                'present_count' => $totalEnrolled,
+                'absent_count' => 0,
+                'total_enrolled' => $totalEnrolled,
+                'percentage' => 100,
+                'attended_at' => now()->format('h:i A'),
+                'join_method' => 'manual_admin',
+            ]);
+        }
+
+        return back()->with('success', $msg);
     }
 
     /**

@@ -231,6 +231,70 @@ class AttendanceSystemTest extends TestCase
         $this->assertEquals(2, Attendance::where('attendance_session_id', $session->id)->where('status', 'present')->count());
     }
 
+    public function test_admin_can_toggle_attendance_via_ajax_without_page_reload(): void
+    {
+        $session = AttendanceSession::create([
+            'course_id' => $this->course->id,
+            'title' => 'এজ্যাক্স হাজিরা সেশন',
+            'session_date' => now()->toDateString(),
+            'status' => 'completed',
+        ]);
+
+        // Toggle to present via AJAX
+        $resPresent = $this->actingAs($this->admin)->postJson(route('admin.attendance.toggle', $session->id), [
+            'enrollment_id' => $this->enrollment->id,
+            'user_id' => $this->student->id,
+        ]);
+
+        $resPresent->assertStatus(200)
+            ->assertJson([
+                'success' => true,
+                'status' => 'present',
+                'present_count' => 1,
+                'percentage' => 100,
+            ]);
+
+        $this->assertTrue(Attendance::where('attendance_session_id', $session->id)->where('user_id', $this->student->id)->where('status', 'present')->exists());
+
+        // Toggle to absent via AJAX
+        $resAbsent = $this->actingAs($this->admin)->postJson(route('admin.attendance.toggle', $session->id), [
+            'enrollment_id' => $this->enrollment->id,
+            'user_id' => $this->student->id,
+        ]);
+
+        $resAbsent->assertStatus(200)
+            ->assertJson([
+                'success' => true,
+                'status' => 'absent',
+                'present_count' => 0,
+                'percentage' => 0,
+            ]);
+
+        $this->assertTrue(Attendance::where('attendance_session_id', $session->id)->where('user_id', $this->student->id)->where('status', 'absent')->exists());
+    }
+
+    public function test_admin_can_mark_all_present_via_ajax_without_page_reload(): void
+    {
+        $session = AttendanceSession::create([
+            'course_id' => $this->course->id,
+            'title' => 'এজ্যাক্স সকল উপস্থিতি সেশন',
+            'session_date' => now()->toDateString(),
+            'status' => 'completed',
+        ]);
+
+        $res = $this->actingAs($this->admin)->postJson(route('admin.attendance.mark-all-present', $session->id));
+
+        $res->assertStatus(200)
+            ->assertJson([
+                'success' => true,
+                'present_count' => 1,
+                'absent_count' => 0,
+                'percentage' => 100,
+            ]);
+
+        $this->assertTrue(Attendance::where('attendance_session_id', $session->id)->where('user_id', $this->student->id)->where('status', 'present')->exists());
+    }
+
     public function test_admin_can_view_student_wise_attendance_summary(): void
     {
         $session = AttendanceSession::create([
