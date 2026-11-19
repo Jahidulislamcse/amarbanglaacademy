@@ -503,4 +503,45 @@ class BatchManagementTest extends TestCase
             'status' => 'completed',
         ]);
     }
+
+    public function test_homepage_shows_live_countdown_for_open_enrollment_batch_and_hides_when_closed(): void
+    {
+        // 1. Initially Batch 1 is closed - countdown should NOT appear
+        $closedResponse = $this->get('/');
+        $closedResponse->assertStatus(200);
+        $closedResponse->assertSee('ভর্তি বন্ধ');
+        $closedResponse->assertDontSee('batchCountdown');
+        $closedResponse->assertDontSee('ভর্তি শেষ হতে বাকি:');
+
+        // 2. Open enrollment for Batch 2 with a future start date
+        $batch2 = Batch::create([
+            'course_id' => $this->course->id,
+            'name' => '২য় ব্যাচ',
+            'batch_number' => 2,
+            'start_date' => now()->addDays(7)->format('Y-m-d'),
+            'start_date_text' => '১০ ডিসেম্বর ২০২৬',
+            'schedule_text' => 'প্রতি বৃহস্পতি, শুক্র ও শনিবার রাত ৯:০০ টা',
+            'seat_limit' => 50,
+            'regular_price' => 3000,
+            'discount_price' => 999,
+            'enrollment_open' => true,
+            'status' => 'upcoming',
+            'is_active' => true,
+        ]);
+
+        $this->assertTrue($batch2->isEnrollmentOpen());
+        $this->assertNotEmpty($batch2->enrollment_target_iso);
+
+        // 3. Homepage should now display the live countdown timer
+        $openResponse = $this->get('/');
+        $openResponse->assertStatus(200);
+        $openResponse->assertSee('২য় ব্যাচ');
+        $openResponse->assertSee('batchCountdown');
+        $openResponse->assertSee('ভর্তি শেষ হতে বাকি:');
+        $openResponse->assertSee('দিন');
+        $openResponse->assertSee('ঘণ্টা');
+        $openResponse->assertSee('মিনিট');
+        $openResponse->assertSee('সেকেন্ড');
+        $openResponse->assertSee($batch2->enrollment_target_iso);
+    }
 }

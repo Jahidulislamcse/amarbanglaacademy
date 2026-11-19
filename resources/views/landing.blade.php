@@ -26,6 +26,16 @@
     $heroSeatsBookedBn = \App\Models\Batch::toBanglaNumber($heroSeatsBooked);
     $heroOfferLabel = $heroBatch?->offer_label ?: ($heroBatchName . '-এর প্রথম ' . $heroSeatLimitBn . ' জনের জন্য:');
     $heroBadgeText = $heroBatch?->discount_badge_text ?: ($heroDiscountPct > 0 ? "{$heroBatchName}-এ {$heroDiscountPctBn}% স্পেশাল ছাড়" : "{$heroBatchName} বিশেষ অফার");
+
+    $countdownTargetIso = $heroBatch?->enrollment_target_iso ?? now()->addDays(3)->setTime(23, 59, 59)->toIso8601String();
+    $targetCarbon = \Carbon\Carbon::parse($countdownTargetIso);
+    $diff = now()->diff($targetCarbon);
+    $isDiffPositive = !$diff->invert && now()->lt($targetCarbon);
+    $totalDays = $isDiffPositive ? ($diff->days ?? $diff->d) : 0;
+    $initDaysBn = \App\Models\Batch::toBanglaNumber(str_pad((string)$totalDays, 2, '0', STR_PAD_LEFT));
+    $initHoursBn = \App\Models\Batch::toBanglaNumber(str_pad((string)($isDiffPositive ? $diff->h : 0), 2, '0', STR_PAD_LEFT));
+    $initMinutesBn = \App\Models\Batch::toBanglaNumber(str_pad((string)($isDiffPositive ? $diff->i : 0), 2, '0', STR_PAD_LEFT));
+    $initSecondsBn = \App\Models\Batch::toBanglaNumber(str_pad((string)($isDiffPositive ? $diff->s : 0), 2, '0', STR_PAD_LEFT));
 @endphp
 
 <!-- Facebook SDK Script for Embedded Reel -->
@@ -133,28 +143,63 @@
 
                 <!-- Special Discount Banner OR Enrollment Closed Notice -->
                 @if($heroIsOpen)
-                    <div class="p-4 rounded-2xl bg-gradient-to-r from-amber-950/90 via-slate-900 to-emerald-950/90 border-2 border-amber-500/60 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-center sm:text-left">
-                        <div>
-                            <div class="flex items-center justify-center sm:justify-start gap-2 flex-wrap">
-                                <span class="px-2.5 py-0.5 rounded text-[11px] font-black bg-rose-600 text-white uppercase tracking-wider">
-                                    বিশেষ ছাড়
-                                </span>
-                                <span class="text-xs text-slate-300">{{ $heroOfferLabel }}</span>
+                    <div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-amber-950/90 via-slate-900 to-emerald-950/90 border-2 border-amber-500/60 shadow-xl">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-center sm:text-left">
+                            <div>
+                                <div class="flex items-center justify-center sm:justify-start gap-2 flex-wrap">
+                                    <span class="px-2.5 py-0.5 rounded text-[11px] font-black bg-rose-600 text-white uppercase tracking-wider">
+                                        বিশেষ ছাড়
+                                    </span>
+                                    <span class="text-xs text-slate-300">{{ $heroOfferLabel }}</span>
+                                </div>
+                                <div class="flex items-baseline justify-center sm:justify-start gap-3 mt-1 flex-wrap">
+                                    <span class="text-3xl sm:text-4xl font-black text-amber-400">৳{{ $heroPriceBn }}</span>
+                                    @if($heroRegularPrice > $heroPrice)
+                                        <span class="text-sm text-slate-400 line-through">নিয়মিত মূল্য: ৳{{ $heroRegularPriceBn }}</span>
+                                    @endif
+                                    @if($heroDiscountPct > 0)
+                                        <span class="text-xs font-bold text-emerald-400 bg-emerald-900/80 px-2 py-0.5 rounded">{{ $heroDiscountPctBn }}% ছাড়</span>
+                                    @endif
+                                </div>
                             </div>
-                            <div class="flex items-baseline justify-center sm:justify-start gap-3 mt-1 flex-wrap">
-                                <span class="text-3xl sm:text-4xl font-black text-amber-400">৳{{ $heroPriceBn }}</span>
-                                @if($heroRegularPrice > $heroPrice)
-                                    <span class="text-sm text-slate-400 line-through">নিয়মিত মূল্য: ৳{{ $heroRegularPriceBn }}</span>
-                                @endif
-                                @if($heroDiscountPct > 0)
-                                    <span class="text-xs font-bold text-emerald-400 bg-emerald-900/80 px-2 py-0.5 rounded">{{ $heroDiscountPctBn }}% ছাড়</span>
-                                @endif
+                            <div class="flex-shrink-0">
+                                <span class="text-[11px] text-amber-300 font-semibold block sm:text-right">
+                                    <i class="fa-solid fa-bolt mr-1"></i> আসন সংখ্যা সীমিত! ({{ $heroSeatsRemainingBn }}টি বাকি)
+                                </span>
                             </div>
                         </div>
-                        <div class="flex-shrink-0">
-                            <span class="text-[11px] text-amber-300 font-semibold block sm:text-right">
-                                <i class="fa-solid fa-bolt mr-1"></i> আসন সংখ্যা সীমিত! ({{ $heroSeatsRemainingBn }}টি বাকি)
-                            </span>
+
+                        <!-- Live Enrollment Countdown Timer -->
+                        <div x-data="batchCountdown('{{ $countdownTargetIso }}')" 
+                             class="mt-3.5 pt-3.5 border-t border-amber-500/25 flex flex-col sm:flex-row items-center justify-between gap-2.5 sm:gap-4">
+                            <div class="flex items-center gap-2 text-xs font-bold text-amber-300 text-center sm:text-left">
+                                <span class="relative flex h-2 w-2">
+                                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
+                                    <span class="relative inline-flex rounded-full h-2 w-2 bg-rose-500"></span>
+                                </span>
+                                <span>{{ $heroBatchName }} ভর্তি শেষ হতে বাকি:</span>
+                            </div>
+                            <div class="flex items-center gap-1.5 sm:gap-2">
+                                <div class="flex flex-col items-center justify-center min-w-[46px] sm:min-w-[52px] py-1 px-1 bg-slate-950/80 border border-amber-500/30 rounded-xl shadow-inner text-center">
+                                    <span class="text-sm sm:text-base font-black text-white font-mono leading-tight tracking-wider" x-text="days">{{ $initDaysBn }}</span>
+                                    <span class="text-[9px] sm:text-[10px] text-amber-300/80 font-medium">দিন</span>
+                                </div>
+                                <span class="text-amber-400 font-bold text-xs">:</span>
+                                <div class="flex flex-col items-center justify-center min-w-[46px] sm:min-w-[52px] py-1 px-1 bg-slate-950/80 border border-amber-500/30 rounded-xl shadow-inner text-center">
+                                    <span class="text-sm sm:text-base font-black text-white font-mono leading-tight tracking-wider" x-text="hours">{{ $initHoursBn }}</span>
+                                    <span class="text-[9px] sm:text-[10px] text-amber-300/80 font-medium">ঘণ্টা</span>
+                                </div>
+                                <span class="text-amber-400 font-bold text-xs">:</span>
+                                <div class="flex flex-col items-center justify-center min-w-[46px] sm:min-w-[52px] py-1 px-1 bg-slate-950/80 border border-amber-500/30 rounded-xl shadow-inner text-center">
+                                    <span class="text-sm sm:text-base font-black text-white font-mono leading-tight tracking-wider" x-text="minutes">{{ $initMinutesBn }}</span>
+                                    <span class="text-[9px] sm:text-[10px] text-amber-300/80 font-medium">মিনিট</span>
+                                </div>
+                                <span class="text-amber-400 font-bold text-xs">:</span>
+                                <div class="flex flex-col items-center justify-center min-w-[46px] sm:min-w-[52px] py-1 px-1 bg-slate-950/80 border border-amber-500/30 rounded-xl shadow-inner text-center">
+                                    <span class="text-sm sm:text-base font-black text-amber-400 font-mono leading-tight tracking-wider" x-text="seconds">{{ $initSecondsBn }}</span>
+                                    <span class="text-[9px] sm:text-[10px] text-amber-300/80 font-medium">সেকেন্ড</span>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 @else
@@ -224,17 +269,33 @@
                 
                 <!-- Upper Portion: Batch Seat Counter & Live Urgency -->
                 @if($heroIsOpen)
-                    <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-amber-500/50 shadow-lg flex items-center justify-between gap-3 text-xs">
-                        <div class="flex items-center gap-2">
-                            <span class="relative flex h-2.5 w-2.5">
-                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
-                                <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-500"></span>
+                    <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-amber-500/50 shadow-lg space-y-2 text-xs" x-data="batchCountdown('{{ $countdownTargetIso }}')">
+                        <div class="flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-2">
+                                <span class="relative flex h-2.5 w-2.5">
+                                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
+                                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-500"></span>
+                                </span>
+                                <span class="text-amber-300 font-bold">{{ $heroBatchName }}-এ আর মাত্র {{ $heroSeatsRemainingBn }}টি আসন অবশিষ্ট!</span>
+                            </div>
+                            <span class="px-2 py-0.5 rounded-md bg-emerald-900/90 text-emerald-300 font-mono text-[11px] font-bold border border-emerald-700 shrink-0">
+                                {{ $heroSeatsBookedBn }}/{{ $heroSeatLimitBn }} সিট বুকড
                             </span>
-                            <span class="text-amber-300 font-bold">{{ $heroBatchName }}-এ আর মাত্র {{ $heroSeatsRemainingBn }}টি আসন অবশিষ্ট!</span>
                         </div>
-                        <span class="px-2 py-0.5 rounded-md bg-emerald-900/90 text-emerald-300 font-mono text-[11px] font-bold border border-emerald-700">
-                            {{ $heroSeatsBookedBn }}/{{ $heroSeatLimitBn }} সিট বুকড
-                        </span>
+                        <div class="flex items-center justify-between pt-2 border-t border-slate-800 text-[11px] text-slate-300">
+                            <span class="text-amber-400 font-medium flex items-center gap-1.5">
+                                <i class="fa-regular fa-clock"></i> ভর্তি বন্ধ হতে বাকি:
+                            </span>
+                            <div class="flex items-center gap-1 font-mono text-white font-bold text-xs bg-slate-950/80 px-2 py-0.5 rounded-md border border-amber-500/20">
+                                <span x-text="days">{{ $initDaysBn }}</span><span class="text-slate-500 text-[10px]">d</span>
+                                <span class="text-amber-400">:</span>
+                                <span x-text="hours">{{ $initHoursBn }}</span><span class="text-slate-500 text-[10px]">h</span>
+                                <span class="text-amber-400">:</span>
+                                <span x-text="minutes">{{ $initMinutesBn }}</span><span class="text-slate-500 text-[10px]">m</span>
+                                <span class="text-amber-400">:</span>
+                                <span class="text-amber-400" x-text="seconds">{{ $initSecondsBn }}</span><span class="text-slate-500 text-[10px]">s</span>
+                            </div>
+                        </div>
                     </div>
                 @else
                     <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-rose-500/50 shadow-lg flex items-center justify-between gap-3 text-xs">
@@ -710,6 +771,13 @@
                     </div>
                     @if($heroIsOpen)
                         <span class="text-xs text-rose-400 font-semibold block mt-1">{{ $heroOfferLabel }}</span>
+                        <div x-data="batchCountdown('{{ $countdownTargetIso }}')" class="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs shadow-inner">
+                            <i class="fa-regular fa-clock text-rose-400 animate-pulse"></i>
+                            <span class="text-[11px] font-semibold">ভর্তি বাকি:</span>
+                            <span class="font-mono font-bold text-white tracking-wide">
+                                <span x-text="days">{{ $initDaysBn }}</span> দিন <span x-text="hours">{{ $initHoursBn }}</span> ঘ. <span x-text="minutes">{{ $initMinutesBn }}</span> মি. <span x-text="seconds" class="text-amber-400">{{ $initSecondsBn }}</span> সে.
+                            </span>
+                        </div>
                     @else
                         <span class="text-xs text-amber-300 font-semibold block mt-1">পরবর্তী ব্যাচের ভর্তি শীঘ্রই ঘোষণা করা হবে</span>
                     @endif
@@ -852,9 +920,14 @@
 <section class="py-12 sm:py-16 bg-gradient-to-r from-emerald-900 via-teal-900 to-slate-950 text-white text-center pb-24 sm:pb-16">
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
         @if($heroIsOpen)
-            <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-amber-400 text-slate-950 uppercase">
-                {{ $heroBatchName }} শুরু: {{ $heroStartDate }}
-            </span>
+            <div class="inline-flex flex-col sm:flex-row items-center gap-2 px-4 py-1.5 rounded-2xl sm:rounded-full bg-amber-400 text-slate-950 font-bold text-xs uppercase shadow" x-data="batchCountdown('{{ $countdownTargetIso }}')">
+                <span>{{ $heroBatchName }} শুরু: {{ $heroStartDate }}</span>
+                <span class="hidden sm:inline">•</span>
+                <span class="font-mono text-slate-900 font-extrabold flex items-center gap-1">
+                    <i class="fa-regular fa-clock text-rose-700"></i>
+                    <span>ভর্তি বাকি: <span x-text="days">{{ $initDaysBn }}</span> দিন <span x-text="hours">{{ $initHoursBn }}</span> ঘ. <span x-text="minutes">{{ $initMinutesBn }}</span> মি. <span x-text="seconds" class="text-rose-700">{{ $initSecondsBn }}</span> সে.</span>
+                </span>
+            </div>
         @else
             <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-rose-600 text-white uppercase">
                 <i class="fa-solid fa-lock text-[10px] mr-1"></i> {{ $heroBatchName }} — অনলাইন ভর্তি বন্ধ
@@ -888,5 +961,56 @@
         </div>
     </div>
 </section>
+
+@if($heroIsOpen)
+<script>
+    function batchCountdown(targetIso) {
+        return {
+            target: new Date(targetIso).getTime(),
+            days: '{{ $initDaysBn }}',
+            hours: '{{ $initHoursBn }}',
+            minutes: '{{ $initMinutesBn }}',
+            seconds: '{{ $initSecondsBn }}',
+            isExpired: false,
+            timer: null,
+            bnDigits: ['০','১','২','৩','৪','৫','৬','৭','৮','৯'],
+            toBn(num) {
+                const str = String(Math.max(0, num)).padStart(2, '0');
+                return str.replace(/[0-9]/g, d => this.bnDigits[parseInt(d, 10)]);
+            },
+            init() {
+                this.update();
+                this.timer = setInterval(() => {
+                    this.update();
+                }, 1000);
+            },
+            update() {
+                const now = new Date().getTime();
+                const distance = this.target - now;
+                if (distance <= 0) {
+                    this.days = '০০';
+                    this.hours = '০০';
+                    this.minutes = '০০';
+                    this.seconds = '০০';
+                    this.isExpired = true;
+                    if (this.timer) {
+                        clearInterval(this.timer);
+                        this.timer = null;
+                    }
+                    return;
+                }
+                const d = Math.floor(distance / (1000 * 60 * 60 * 24));
+                const h = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const m = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                const s = Math.floor((distance % (1000 * 60)) / 1000);
+                this.days = this.toBn(d);
+                this.hours = this.toBn(h);
+                this.minutes = this.toBn(m);
+                this.seconds = this.toBn(s);
+            }
+        };
+    }
+</script>
+@endif
 
 @endsection

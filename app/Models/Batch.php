@@ -174,6 +174,22 @@ class Batch extends Model
     }
 
     /**
+     * Target ISO 8601 timestamp for enrollment countdown
+     */
+    public function getEnrollmentTargetIsoAttribute(): string
+    {
+        if ($this->start_date) {
+            $classStart = $this->start_date->copy()->setTime(21, 0, 0);
+            if ($classStart->isFuture()) {
+                return $classStart->toIso8601String();
+            }
+        }
+
+        // Rolling fallback for ongoing or undated open batches: 3 days ahead at 23:59:59
+        return now()->addDays(3)->setTime(23, 59, 59)->toIso8601String();
+    }
+
+    /**
      * Whether online enrollment is currently open for this batch
      */
     public function isEnrollmentOpen(): bool
