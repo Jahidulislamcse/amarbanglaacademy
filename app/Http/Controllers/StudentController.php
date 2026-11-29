@@ -5,10 +5,13 @@ namespace App\Http\Controllers;
 use App\Models\Attendance;
 use App\Models\AttendanceSession;
 use App\Models\Course;
+use App\Models\CourseMaterial;
 use App\Models\Enrollment;
 use App\Models\LiveMeeting;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 
 class StudentController extends Controller
 {
@@ -56,7 +59,8 @@ class StudentController extends Controller
         // All scheduled live meetings for student schedule timeline (batch + global)
         $scheduledMeetings = [];
         if ($course) {
-            $scheduledMeetings = LiveMeeting::where('course_id', $course->id)
+            $scheduledMeetings = LiveMeeting::with('materials')
+                ->where('course_id', $course->id)
                 ->where('status', '!=', 'cancelled')
                 ->when($studentBatchId, function ($q) use ($studentBatchId) {
                     $q->where(function ($sub) use ($studentBatchId) {
@@ -91,7 +95,8 @@ class StudentController extends Controller
         // Fetch all meetings that have published recordings for this batch (or global)
         $recordings = [];
         if ($course) {
-            $recordings = LiveMeeting::where('course_id', $course->id)
+            $recordings = LiveMeeting::with('materials')
+                ->where('course_id', $course->id)
                 ->withRecordings()
                 ->when($studentBatchId, function ($q) use ($studentBatchId) {
                     $q->where(function ($sub) use ($studentBatchId) {
@@ -157,6 +162,8 @@ class StudentController extends Controller
             })
             ->orderBy('starts_at', 'asc')
             ->get();
+
+        $meeting->load('materials');
 
         return view('student.recording-player', compact(
             'user',
@@ -264,5 +271,82 @@ class StudentController extends Controller
     public function classroom()
     {
         return $this->joinLiveClass();
+    }
+
+    /**
+     * Direct View Course Material (PDF inline, or interactive viewer for DOC/PPT)
+     */
+    public function viewMaterial(CourseMaterial $material)
+    {
+        $user = Auth::user();
+        $this->authorizeMaterialAccess($user, $material);
+
+        $disk = Storage::disk('public');
+        if (!$disk->exists($material->file_path)) {
+            abort(404, 'ম্যাটেরিয়াল ফাইলটি সার্ভারে পাওয়া যায়নি।');
+        }
+
+        $fullPath = $disk->path($material->file_path);
+
+        if (strtolower($material->file_type) === 'pdf') {
+            return response()->file($fullPath, [
+                'Content-Type' => 'application/pdf',
+                'Content-Disposition' => 'inline; filename="' . addslashes($material->file_name) . '"',
+            ]);
+        }
+
+        // For Word & PowerPoint documents (DOC, DOCX, PPT, PPTX):
+        return view('student.material-viewer', compact('material', 'user'));
+    }
+
+    /**
+     * Secure Download Course Material
+     */
+    public function downloadMaterial(CourseMaterial $material)
+    {
+        $user = Auth::user();
+        $this->authorizeMaterialAccess($user, $material);
+
+        $disk = Storage::disk('public');
+        if (!$disk->exists($material->file_path)) {
+            abort(404, 'ম্যাটেরিয়াল ফাইলটি সার্ভারে পাওয়া যায়নি।');
+        }
+
+        $material->increment('download_count');
+
+        return $disk->download($material->file_path, $material->file_name);
+    }
+
+    /**
+     * Authorize that the authenticated student has access to this material
+     */
+    protected function authorizeMaterialAccess(User $user, CourseMaterial $material): void
+    {
+        if ($user->isAdmin()) {
+            return;
+        }
+
+        $meeting = $material->liveMeeting;
+        $courseId = $material->course_id ?? $meeting?->course_id;
+        $batchId = $material->batch_id ?? $meeting?->batch_id;
+
+        $enrollment = Enrollment::where(function ($q) use ($user) {
+                $q->where('user_id', $user->id)
+                  ->orWhere('student_email', $user->email);
+                if (!empty($user->phone)) {
+                    $q->orWhere('student_phone', $user->phone);
+                }
+            })
+            ->when($courseId, fn ($q) => $q->where('course_id', $courseId))
+            ->whereIn('status', ['active', 'completed'])
+            ->first();
+
+        if (!$enrollment) {
+            abort(403, 'এই ম্যাটেরিয়ালটি দেখার বা ডাউনলোড করার অনুমতি আপনার অ্যাকাউন্টে নেই।');
+        }
+
+        if ($batchId && $enrollment->batch_id && $enrollment->batch_id !== $batchId) {
+            abort(403, 'এই ম্যাটেরিয়ালটি আপনার নির্ধারিত ব্যাচের জন্য নয়।');
+        }
     }
 }

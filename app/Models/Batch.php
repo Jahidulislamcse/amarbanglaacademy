@@ -50,6 +50,11 @@ class Batch extends Model
         return $this->hasMany(AttendanceSession::class)->orderBy('session_date', 'desc');
     }
 
+    public function materials(): HasMany
+    {
+        return $this->hasMany(CourseMaterial::class);
+    }
+
     /**
      * Count of active/completed enrolled students in this batch
      */

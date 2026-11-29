@@ -322,6 +322,40 @@
                                 {{ $m->title }}
                             </div>
 
+                            @if($m->materials && $m->materials->count() > 0)
+                                <div class="pt-2 border-t border-slate-200/60 space-y-1.5">
+                                    <span class="text-[11px] font-bold text-amber-800 flex items-center gap-1.5">
+                                        <i class="fa-solid fa-paperclip text-[10px] text-amber-600"></i>
+                                        <span>কোর্স ম্যাটেরিয়াল ও লেকচার শিট ({{ $m->materials->count() }}টি):</span>
+                                    </span>
+                                    <div class="space-y-1">
+                                        @foreach($m->materials as $mat)
+                                            <div class="p-2 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2 shadow-2xs">
+                                                <div class="flex items-center gap-2 min-w-0">
+                                                    <i class="{{ $mat->file_icon }} text-xs shrink-0"></i>
+                                                    <span class="text-xs font-semibold text-slate-800 truncate" title="{{ $mat->title }}">
+                                                        {{ $mat->title }}
+                                                    </span>
+                                                    <span class="text-[9px] text-slate-400 font-mono shrink-0">({{ $mat->formatted_file_size }})</span>
+                                                </div>
+                                                <div class="flex items-center gap-1 shrink-0">
+                                                    <a href="{{ route('student.materials.view', $mat->id) }}" target="_blank"
+                                                       class="px-2 py-1 rounded-lg text-[10px] font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition"
+                                                       title="সরাসরি দেখুন">
+                                                        <i class="fa-regular fa-eye"></i> দেখুন
+                                                    </a>
+                                                    <a href="{{ route('student.materials.download', $mat->id) }}"
+                                                       class="px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition"
+                                                       title="ডাউনলোড">
+                                                        <i class="fa-solid fa-download"></i>
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endif
+
                             <div class="pt-1">
                                 @if($isThisMeetingLive)
                                     <a href="{{ route('student.live-class') }}" target="_blank"
@@ -381,6 +415,31 @@
                                     </td>
                                     <td class="py-3 px-3 sm:px-4">
                                         <div class="font-semibold text-slate-900">{{ $m->title }}</div>
+                                        @if($m->materials && $m->materials->count() > 0)
+                                            <div class="mt-1.5 flex items-center gap-1.5 flex-wrap">
+                                                <span class="text-[10px] text-amber-800 font-bold flex items-center gap-1">
+                                                    <i class="fa-solid fa-paperclip text-[9px] text-amber-600"></i>
+                                                    <span>ম্যাটেরিয়াল:</span>
+                                                </span>
+                                                @foreach($m->materials as $mat)
+                                                    <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-amber-50/80 hover:bg-amber-100 border border-amber-200/80 text-[11px] text-slate-800 transition">
+                                                        <i class="{{ $mat->file_icon }} text-[10px]"></i>
+                                                        <span class="font-medium max-w-[140px] truncate" title="{{ $mat->title }}">{{ $mat->title }}</span>
+                                                        <a href="{{ route('student.materials.view', $mat->id) }}" target="_blank"
+                                                           class="text-emerald-700 hover:text-emerald-900 font-bold text-[10px] px-1 hover:underline ml-0.5"
+                                                           title="সরাসরি দেখুন">
+                                                            দেখুন
+                                                        </a>
+                                                        <span class="text-slate-300">|</span>
+                                                        <a href="{{ route('student.materials.download', $mat->id) }}"
+                                                           class="text-slate-600 hover:text-slate-900 text-[10px] px-1"
+                                                           title="ডাউনলোড ({{ $mat->formatted_file_size }})">
+                                                            <i class="fa-solid fa-download text-[9px]"></i>
+                                                        </a>
+                                                    </div>
+                                                @endforeach
+                                            </div>
+                                        @endif
                                     </td>
                                     <td class="py-3 px-3 sm:px-4 text-center whitespace-nowrap">
                                         @if($isThisMeetingLive)
@@ -479,6 +538,22 @@
                                     <p class="text-[11px] text-slate-500 mt-1 line-clamp-1">
                                         {{ $rec->recording_notes }}
                                     </p>
+                                @endif
+
+                                @if($rec->materials && $rec->materials->count() > 0)
+                                    <div class="mt-2 pt-2 border-t border-slate-200/60 flex items-center gap-1.5 flex-wrap">
+                                        <span class="text-[10px] font-bold text-amber-800 flex items-center gap-1">
+                                            <i class="fa-solid fa-paperclip text-[9px] text-amber-600"></i> ম্যাটেরিয়াল ({{ $rec->materials->count() }}):
+                                        </span>
+                                        @foreach($rec->materials as $mat)
+                                            <a href="{{ route('student.materials.view', $mat->id) }}" target="_blank"
+                                               class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200 transition"
+                                               title="{{ $mat->title }} (সরাসরি দেখুন)">
+                                                <i class="{{ $mat->file_icon }} text-[9px]"></i>
+                                                <span class="max-w-[100px] truncate">{{ $mat->title }}</span>
+                                            </a>
+                                        @endforeach
+                                    </div>
                                 @endif
                             </div>
 

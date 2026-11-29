@@ -385,6 +385,61 @@
                             </div>
                         </div>
                     @endif
+
+                    <!-- Course Materials & Lecture Sheets (Direct View & Download) -->
+                    @if($meeting->materials && $meeting->materials->count() > 0)
+                        <div class="pt-3 border-t border-slate-800/80">
+                            <div class="flex items-center justify-between mb-3">
+                                <h4 class="text-xs font-bold text-amber-300 uppercase tracking-wider flex items-center gap-1.5">
+                                    <i class="fa-solid fa-paperclip text-amber-400"></i>
+                                    <span>কোর্স ম্যাটেরিয়াল ও লেকচার শিট ({{ $meeting->materials->count() }}টি)</span>
+                                </h4>
+                                <span class="text-[11px] text-slate-400">সরাসরি পড়ুন বা ডাউনলোড করুন</span>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                @foreach($meeting->materials as $mat)
+                                    <div class="p-3.5 bg-slate-950/80 rounded-2xl border border-slate-800 hover:border-amber-500/40 transition flex flex-col justify-between space-y-3">
+                                        <div class="flex items-start gap-3">
+                                            <div class="w-10 h-10 rounded-xl flex items-center justify-center text-xl shrink-0 {{ $mat->is_pdf ? 'bg-red-500/20 text-red-400' : ($mat->is_word ? 'bg-blue-500/20 text-blue-400' : 'bg-amber-500/20 text-amber-400') }}">
+                                                <i class="{{ $mat->file_icon }}"></i>
+                                            </div>
+                                            <div class="min-w-0 flex-1">
+                                                <div class="font-bold text-xs sm:text-sm text-white truncate" title="{{ $mat->title }}">
+                                                    {{ $mat->title }}
+                                                </div>
+                                                <div class="flex items-center gap-2 text-[10px] text-slate-400 mt-0.5">
+                                                    <span class="uppercase font-mono font-bold text-slate-300">{{ $mat->file_type }}</span>
+                                                    <span>•</span>
+                                                    <span>{{ $mat->formatted_file_size }}</span>
+                                                    @if($mat->download_count > 0)
+                                                        <span>•</span>
+                                                        <span class="text-emerald-400">{{ $mat->download_count }} বার ডাউনলোড</span>
+                                                    @endif
+                                                </div>
+                                                @if($mat->description)
+                                                    <p class="text-[11px] text-slate-400 mt-1 line-clamp-1">{{ $mat->description }}</p>
+                                                @endif
+                                            </div>
+                                        </div>
+
+                                        <div class="flex items-center gap-2 pt-2 border-t border-slate-800/80">
+                                            <a href="{{ route('student.materials.view', $mat->id) }}" target="_blank"
+                                               class="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-xl bg-emerald-600/90 hover:bg-emerald-600 text-white font-bold text-xs transition">
+                                                <i class="fa-regular fa-eye text-[11px]"></i>
+                                                <span>সরাসরি দেখুন</span>
+                                            </a>
+                                            <a href="{{ route('student.materials.download', $mat->id) }}"
+                                               class="inline-flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white font-bold text-xs border border-slate-700 transition"
+                                               title="ডাউনলোড করুন">
+                                                <i class="fa-solid fa-download text-[11px]"></i>
+                                                <span class="hidden sm:inline">ডাউনলোড</span>
+                                            </a>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
                 </div>
             </div>
 

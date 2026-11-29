@@ -43,6 +43,7 @@
             'notes' => $m->notes ?? '',
             'status' => $m->status ?? 'scheduled',
             'watch_url' => route('student.recordings.watch', $m->id),
+            'materials_count' => (int) ($m->materials_count ?? $m->materials->count()),
         ];
     })->values();
 @endphp
@@ -320,6 +321,13 @@
                                     <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold whitespace-nowrap {{ $meeting->batch ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-slate-100 text-slate-600 border border-slate-200' }}">
                                         {{ $meeting->batch?->name ?? 'সকল ব্যাচ' }}
                                     </span>
+                                    <button type="button"
+                                            @click="openMaterialsById({{ $meeting->id }})"
+                                            class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold whitespace-nowrap transition cursor-pointer {{ ($meeting->materials_count ?? $meeting->materials->count()) > 0 ? 'bg-amber-50 text-amber-800 border border-amber-300 hover:bg-amber-100' : 'bg-slate-100 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 border border-slate-200' }}"
+                                            title="কোর্স ম্যাটেরিয়াল / ফাইল পরিচালনা করুন">
+                                        <i class="fa-solid fa-paperclip text-[9px] {{ ($meeting->materials_count ?? $meeting->materials->count()) > 0 ? 'text-amber-600' : 'text-slate-400' }}"></i>
+                                        <span>ম্যাটেরিয়াল ({{ $meeting->materials_count ?? $meeting->materials->count() }})</span>
+                                    </button>
                                     @if($meeting->meeting_id || $meeting->meeting_passcode)
                                         <span class="text-[10px] text-slate-400 font-mono inline-flex items-center gap-1 whitespace-nowrap">
                                             @if($meeting->meeting_id) ID: {{ $meeting->meeting_id }} @endif
@@ -861,6 +869,176 @@
         </div>
     </div>
 
+    <!-- Course Materials Modal (Upload, View, Download, Delete) -->
+    <div x-show="showMaterialsModal"
+         x-cloak
+         class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-7 shadow-2xl border border-slate-200 relative max-h-[92vh] flex flex-col"
+             @click.away="showMaterialsModal = false">
+
+            <!-- Modal Header -->
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100 shrink-0">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg font-bold shrink-0">
+                        <i class="fa-solid fa-folder-open"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-base sm:text-lg text-slate-900">
+                            কোর্স ম্যাটেরিয়াল ও লেকচার শিট
+                        </h3>
+                        <p class="text-xs text-slate-500 mt-0.5 line-clamp-1">
+                            <span class="font-semibold text-slate-700" x-text="materialsData.meetingTitle"></span>
+                            <span class="text-slate-400">•</span>
+                            <span class="text-emerald-700 font-medium" x-text="materialsData.batchName"></span>
+                        </p>
+                    </div>
+                </div>
+                <button type="button" @click="showMaterialsModal = false" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100 transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="overflow-y-auto flex-1 py-4 space-y-5 pr-1">
+                <!-- Upload Box -->
+                <div class="p-4 sm:p-5 bg-gradient-to-br from-amber-50/50 via-slate-50 to-emerald-50/30 rounded-2xl border border-amber-200/80 shadow-xs">
+                    <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                        <i class="fa-solid fa-cloud-arrow-up text-amber-600"></i>
+                        <span>নতুন ফাইল আপলোড করুন</span>
+                    </h4>
+
+                    <form @submit.prevent="uploadMaterial()" class="space-y-3.5">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-700 mb-1">
+                                    ম্যাটেরিয়াল টাইটেল / নাম (ঐচ্ছিক)
+                                </label>
+                                <input type="text"
+                                       x-model="materialsData.form.title"
+                                       placeholder="যেমন: ক্লাস ১ লেকচার শিট ও স্লাইড"
+                                       class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-amber-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-700 mb-1">
+                                    ফাইল নির্বাচন করুন <span class="text-red-500">*</span>
+                                </label>
+                                <input type="file"
+                                       x-ref="materialFileInput"
+                                       accept=".pdf,.doc,.docx,.ppt,.pptx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation"
+                                       class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-amber-500 outline-none file:mr-2.5 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-amber-100 file:text-amber-800 hover:file:bg-amber-200">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-700 mb-1">
+                                সংক্ষিপ্ত বিবরণ / নোট (ঐচ্ছিক)
+                            </label>
+                            <input type="text"
+                                   x-model="materialsData.form.description"
+                                   placeholder="যেমন: এই ডকুমেন্টে ক্লাসের গুরুত্বপূর্ণ আইন ও নিয়মাবলী রয়েছে"
+                                   class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-amber-500 outline-none">
+                        </div>
+
+                        <div class="flex items-center justify-between pt-1">
+                            <span class="text-[10px] text-slate-500 font-medium">
+                                সমর্থিত ফরম্যাট: <strong class="text-slate-700">PDF, DOC, DOCX, PPT, PPTX</strong> (সর্বোচ্চ ৫০MB)
+                            </span>
+                            <button type="submit"
+                                    :disabled="materialsData.uploading"
+                                    class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-amber-600 hover:bg-amber-700 rounded-xl shadow-xs transition disabled:opacity-50">
+                                <i class="fa-solid fa-spinner fa-spin" x-show="materialsData.uploading" style="display: none;"></i>
+                                <i class="fa-solid fa-upload text-[11px]" x-show="!materialsData.uploading"></i>
+                                <span>আপলোড করুন</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Existing Materials List -->
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+                            <i class="fa-solid fa-list-check text-emerald-600"></i>
+                            <span>আপলোডকৃত ম্যাটেরিয়াল তালিকা (<span x-text="materialsData.materials.length"></span>টি)</span>
+                        </h4>
+                    </div>
+
+                    <div x-show="materialsData.loading" class="text-center py-8 text-slate-400">
+                        <i class="fa-solid fa-circle-notch fa-spin text-2xl text-amber-500 mb-2"></i>
+                        <p class="text-xs font-medium">ম্যাটেরিয়াল লোড হচ্ছে...</p>
+                    </div>
+
+                    <div x-show="!materialsData.loading && materialsData.materials.length === 0" class="text-center py-8 px-4 bg-slate-50 rounded-2xl border border-slate-200">
+                        <div class="w-10 h-10 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto text-base mb-2">
+                            <i class="fa-regular fa-folder"></i>
+                        </div>
+                        <p class="text-xs font-bold text-slate-700">এখনো কোনো ম্যাটেরিয়াল আপলোড করা হয়নি</p>
+                        <p class="text-[11px] text-slate-400 mt-0.5">উপরের ফর্ম থেকে PDF, Word বা PowerPoint লেকচার শিট আপলোড করুন।</p>
+                    </div>
+
+                    <div x-show="!materialsData.loading && materialsData.materials.length > 0" class="space-y-2.5">
+                        <template x-for="mat in materialsData.materials" :key="mat.id">
+                            <div class="p-3 bg-white hover:bg-slate-50/80 rounded-2xl border border-slate-200 flex items-center justify-between gap-3 transition">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <div class="w-9 h-9 rounded-xl flex items-center justify-center text-lg shrink-0"
+                                         :class="mat.file_type === 'pdf' ? 'bg-red-50 text-red-600' : (['doc','docx'].includes(mat.file_type) ? 'bg-blue-50 text-blue-600' : 'bg-amber-50 text-amber-600')">
+                                        <i :class="mat.file_icon"></i>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <div class="font-bold text-xs sm:text-sm text-slate-900 truncate" x-text="mat.title"></div>
+                                        <div class="flex items-center gap-2 text-[10px] text-slate-400 mt-0.5 flex-wrap">
+                                            <span class="font-mono text-slate-600 uppercase font-semibold" x-text="mat.file_type"></span>
+                                            <span>•</span>
+                                            <span x-text="mat.formatted_size"></span>
+                                            <span>•</span>
+                                            <span x-text="mat.created_at"></span>
+                                            <template x-if="mat.download_count > 0">
+                                                <span class="text-emerald-700 font-medium">• <span x-text="mat.download_count"></span> বার ডাউনলোড</span>
+                                            </template>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <!-- Direct View -->
+                                    <a :href="mat.view_url" target="_blank"
+                                       class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition"
+                                       title="সরাসরি দেখুন">
+                                        <i class="fa-regular fa-eye text-[10px]"></i>
+                                        <span class="hidden sm:inline">দেখুন</span>
+                                    </a>
+
+                                    <!-- Download -->
+                                    <a :href="mat.download_url"
+                                       class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition"
+                                       title="ডাউনলোড করুন">
+                                        <i class="fa-solid fa-download text-[10px]"></i>
+                                        <span class="hidden sm:inline">ডাউনলোড</span>
+                                    </a>
+
+                                    <!-- Delete -->
+                                    <button type="button"
+                                            @click="deleteMaterial(mat.id)"
+                                            class="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition"
+                                            title="মুছে ফেলুন">
+                                        <i class="fa-regular fa-trash-can text-xs"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-end shrink-0">
+                <button type="button" @click="showMaterialsModal = false"
+                        class="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-xl transition">
+                    বন্ধ করুন
+                </button>
+            </div>
+        </div>
+    </div>
+
 </div>
 
 <script>
@@ -882,6 +1060,19 @@ function liveMeetingsManager(config) {
         showScheduleModal: false,
         showEditModal: false,
         showRecordingModal: false,
+        showMaterialsModal: false,
+        materialsData: {
+            loading: false,
+            uploading: false,
+            meetingId: null,
+            meetingTitle: '',
+            batchName: '',
+            materials: [],
+            form: {
+                title: '',
+                description: '',
+            }
+        },
         toast: {
             show: false,
             message: '',
@@ -1135,6 +1326,17 @@ function liveMeetingsManager(config) {
                 scheduleChip = `<span class="text-[10px] text-amber-800 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200/60 font-medium max-w-[240px] truncate" title="${this.escapeHtml(m.schedule_text)}">${this.escapeHtml(m.schedule_text)}</span>`;
             }
 
+            const matCount = m.materials_count || 0;
+            const matChip = `
+                <button type="button"
+                        @click="openMaterialsById(${m.id})"
+                        class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold whitespace-nowrap transition cursor-pointer ${matCount > 0 ? 'bg-amber-50 text-amber-800 border border-amber-300 hover:bg-amber-100' : 'bg-slate-100 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 border border-slate-200'}"
+                        title="কোর্স ম্যাটেরিয়াল / ফাইল পরিচালনা করুন">
+                    <i class="fa-solid fa-paperclip text-[9px] ${matCount > 0 ? 'text-amber-600' : 'text-slate-400'}"></i>
+                    <span>ম্যাটেরিয়াল (${matCount})</span>
+                </button>
+            `;
+
             return `
                 <td class="py-1.5 px-3 sm:px-4 whitespace-nowrap">
                     <div class="font-bold text-slate-800 text-xs">
@@ -1152,6 +1354,7 @@ function liveMeetingsManager(config) {
                         <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold whitespace-nowrap ${m.batch_id ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-slate-100 text-slate-600 border border-slate-200'}">
                             ${this.escapeHtml(m.batch_name)}
                         </span>
+                        ${matChip}
                         ${credsChip}
                         ${scheduleChip}
                     </div>
@@ -1240,6 +1443,122 @@ function liveMeetingsManager(config) {
                 this.recordingForm.has_recording = Boolean(m.has_recording);
                 this.recordingForm.actionUrl = '{{ url('/admin/meetings') }}/' + m.id + '/recording';
                 this.recordingForm.deleteUrl = '{{ url('/admin/meetings') }}/' + m.id + '/recording';
+            }
+        },
+
+        openMaterialsById(id) {
+            const meeting = this.getMeeting(id);
+            if (!meeting) return;
+            this.materialsData.meetingId = meeting.id;
+            this.materialsData.meetingTitle = meeting.title || '';
+            this.materialsData.batchName = meeting.batch_name || 'সকল ব্যাচ';
+            this.materialsData.materials = [];
+            this.materialsData.form.title = '';
+            this.materialsData.form.description = '';
+            if (this.$refs.materialFileInput) {
+                this.$refs.materialFileInput.value = '';
+            }
+            this.showMaterialsModal = true;
+            this.fetchMaterials(meeting.id);
+        },
+
+        async fetchMaterials(meetingId) {
+            this.materialsData.loading = true;
+            try {
+                const res = await fetch(`{{ url('/admin/meetings') }}/${meetingId}/materials`, {
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+                const data = await res.json();
+                if (data.success) {
+                    this.materialsData.materials = data.materials || [];
+                    this.updateMeetingMaterialsCount(meetingId, data.materials_count);
+                }
+            } catch (err) {
+                this.showToast('ম্যাটেরিয়াল লোড করতে সমস্যা হয়েছে।', 'error');
+            } finally {
+                this.materialsData.loading = false;
+            }
+        },
+
+        async uploadMaterial() {
+            const fileInput = this.$refs.materialFileInput;
+            if (!fileInput || !fileInput.files || fileInput.files.length === 0) {
+                alert('অনুগ্রহ করে একটি ফাইল নির্বাচন করুন (PDF, DOC, DOCX, PPT, PPTX)।');
+                return;
+            }
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+            formData.append('title', this.materialsData.form.title || '');
+            formData.append('description', this.materialsData.form.description || '');
+
+            this.materialsData.uploading = true;
+            try {
+                const res = await fetch(`{{ url('/admin/meetings') }}/${this.materialsData.meetingId}/materials`, {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: formData
+                });
+                const data = await res.json();
+                if (data.success) {
+                    this.materialsData.materials.unshift(data.material);
+                    this.materialsData.form.title = '';
+                    this.materialsData.form.description = '';
+                    fileInput.value = '';
+                    this.updateMeetingMaterialsCount(data.meeting_id, data.materials_count);
+                    this.showToast(data.message, 'success');
+                } else {
+                    const errMsg = data.message || (data.errors ? Object.values(data.errors).flat().join(' ') : 'আপলোড ব্যর্থ হয়েছে।');
+                    this.showToast(errMsg, 'error');
+                }
+            } catch (err) {
+                this.showToast('নেটওয়ার্ক ত্রুটি হয়েছে, ফাইল আপলোড সম্পন্ন করা যায়নি।', 'error');
+            } finally {
+                this.materialsData.uploading = false;
+            }
+        },
+
+        async deleteMaterial(materialId) {
+            if (!confirm('এই কোর্স ম্যাটেরিয়াল ফাইলটি স্থায়ীভাবে মুছে ফেলতে চান?')) return;
+            try {
+                const res = await fetch(`{{ url('/admin/materials') }}/${materialId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+                const data = await res.json();
+                if (data.success) {
+                    this.materialsData.materials = this.materialsData.materials.filter(m => m.id !== materialId);
+                    this.updateMeetingMaterialsCount(data.meeting_id, data.materials_count);
+                    this.showToast(data.message, 'success');
+                } else {
+                    this.showToast(data.message || 'মুছে ফেলতে সমস্যা হয়েছে।', 'error');
+                }
+            } catch (err) {
+                this.showToast('নেটওয়ার্ক ত্রুটি হয়েছে।', 'error');
+            }
+        },
+
+        updateMeetingMaterialsCount(meetingId, count) {
+            const idx = this.meetings.findIndex(x => x.id === meetingId);
+            if (idx !== -1) {
+                this.meetings[idx].materials_count = count;
+                const tr = document.getElementById(`meeting-row-${meetingId}`);
+                if (tr) {
+                    tr.innerHTML = this.buildRowInnerHtml(this.meetings[idx]);
+                    if (window.Alpine && window.Alpine.initTree) {
+                        window.Alpine.initTree(tr);
+                    }
+                }
             }
         },
 

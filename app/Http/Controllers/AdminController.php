@@ -6,6 +6,7 @@ use App\Models\Attendance;
 use App\Models\AttendanceSession;
 use App\Models\Batch;
 use App\Models\Course;
+use App\Models\CourseMaterial;
 use App\Models\Enrollment;
 use App\Models\LiveMeeting;
 use App\Models\Payment;
@@ -16,6 +17,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AdminController extends Controller
@@ -750,7 +753,8 @@ class AdminController extends Controller
         $activeMeeting = null;
 
         if ($primaryCourse) {
-            $meetings = LiveMeeting::with('batch')
+            $meetings = LiveMeeting::with(['batch', 'materials'])
+                ->withCount('materials')
                 ->where('course_id', $primaryCourse->id)
                 ->when($selectedBatchId, fn ($q) => $q->where('batch_id', $selectedBatchId))
                 ->orderBy('starts_at', 'desc')
@@ -1165,6 +1169,176 @@ class AdminController extends Controller
         }
 
         return back()->with('success', $msg);
+    }
+
+    /**
+     * Get Course Materials for a Live Meeting (AJAX JSON)
+     */
+    public function getMeetingMaterials(LiveMeeting $meeting)
+    {
+        $materials = $meeting->materials()->orderBy('id', 'desc')->get()->map(function ($mat) {
+            return [
+                'id' => $mat->id,
+                'title' => $mat->title,
+                'file_name' => $mat->file_name,
+                'file_type' => strtolower($mat->file_type),
+                'file_size' => $mat->file_size,
+                'formatted_size' => $mat->formatted_file_size,
+                'file_icon' => $mat->file_icon,
+                'badge_class' => $mat->badge_class,
+                'description' => $mat->description,
+                'download_count' => $mat->download_count,
+                'created_at' => $mat->created_at ? $mat->created_at->format('d M, Y • h:i A') : '',
+                'view_url' => route('admin.materials.view', $mat->id),
+                'download_url' => route('admin.materials.download', $mat->id),
+                'delete_url' => route('admin.materials.destroy', $mat->id),
+                'is_pdf' => $mat->is_pdf,
+            ];
+        });
+
+        return response()->json([
+            'success' => true,
+            'meeting_id' => $meeting->id,
+            'meeting_title' => $meeting->title,
+            'batch_name' => $meeting->batch?->name ?? 'সকল ব্যাচ',
+            'materials_count' => $materials->count(),
+            'materials' => $materials,
+        ]);
+    }
+
+    /**
+     * Upload Course Material under a Live Meeting
+     */
+    public function uploadMeetingMaterial(Request $request, LiveMeeting $meeting)
+    {
+        $request->validate([
+            'file' => [
+                'required',
+                'file',
+                'max:51200', // 50MB max
+                'mimes:pdf,doc,docx,ppt,pptx',
+            ],
+            'title' => ['nullable', 'string', 'max:255'],
+            'description' => ['nullable', 'string', 'max:1000'],
+        ], [
+            'file.required' => 'ম্যাটেরিয়াল ফাইল নির্বাচন করুন।',
+            'file.mimes' => 'শুধুমাত্র PDF, DOC, DOCX, PPT, PPTX ফরম্যাটের ফাইল আপলোড করা যাবে।',
+            'file.max' => 'ফাইলের সাইজ সর্বোচ্চ ৫০ মেগাবাইট (50MB) হতে পারবে।',
+        ]);
+
+        $file = $request->file('file');
+        $origName = $file->getClientOriginalName();
+        $extension = strtolower($file->getClientOriginalExtension());
+        $fileSize = $file->getSize();
+
+        $title = trim((string) $request->input('title'));
+        if (empty($title)) {
+            $title = pathinfo($origName, PATHINFO_FILENAME);
+        }
+
+        // Generate clean storage file name
+        $safeBase = Str::slug(pathinfo($origName, PATHINFO_FILENAME)) ?: 'material';
+        $safeFilename = $safeBase . '-' . time() . '.' . $extension;
+        $filePath = $file->storeAs('course-materials', $safeFilename, 'public');
+
+        $material = CourseMaterial::create([
+            'live_meeting_id' => $meeting->id,
+            'course_id' => $meeting->course_id,
+            'batch_id' => $meeting->batch_id,
+            'title' => $title,
+            'file_path' => $filePath,
+            'file_name' => $origName,
+            'file_type' => $extension,
+            'file_size' => $fileSize,
+            'description' => $request->input('description'),
+            'created_by' => Auth::id(),
+        ]);
+
+        $newCount = $meeting->materials()->count();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'কোর্স ম্যাটেরিয়াল সফলভাবে আপলোড হয়েছে।',
+            'material' => [
+                'id' => $material->id,
+                'title' => $material->title,
+                'file_name' => $material->file_name,
+                'file_type' => strtolower($material->file_type),
+                'file_size' => $material->file_size,
+                'formatted_size' => $material->formatted_file_size,
+                'file_icon' => $material->file_icon,
+                'badge_class' => $material->badge_class,
+                'description' => $material->description,
+                'download_count' => 0,
+                'created_at' => $material->created_at->format('d M, Y • h:i A'),
+                'view_url' => route('admin.materials.view', $material->id),
+                'download_url' => route('admin.materials.download', $material->id),
+                'delete_url' => route('admin.materials.destroy', $material->id),
+                'is_pdf' => $material->is_pdf,
+            ],
+            'meeting_id' => $meeting->id,
+            'materials_count' => $newCount,
+        ]);
+    }
+
+    /**
+     * Delete a Course Material
+     */
+    public function destroyMaterial(CourseMaterial $material)
+    {
+        $meeting = $material->liveMeeting;
+
+        if (Storage::disk('public')->exists($material->file_path)) {
+            Storage::disk('public')->delete($material->file_path);
+        }
+
+        $meetingId = $material->live_meeting_id;
+        $material->delete();
+
+        $newCount = $meeting ? $meeting->materials()->count() : 0;
+
+        return response()->json([
+            'success' => true,
+            'message' => 'কোর্স ম্যাটেরিয়াল সফলভাবে মুছে ফেলা হয়েছে।',
+            'meeting_id' => $meetingId,
+            'materials_count' => $newCount,
+        ]);
+    }
+
+    /**
+     * Download Material for Admin
+     */
+    public function downloadMaterial(CourseMaterial $material)
+    {
+        $disk = Storage::disk('public');
+        if (!$disk->exists($material->file_path)) {
+            abort(404, 'ফাইলটি সার্ভারে পাওয়া যায়নি।');
+        }
+
+        return $disk->download($material->file_path, $material->file_name);
+    }
+
+    /**
+     * Direct View Material for Admin
+     */
+    public function viewMaterial(CourseMaterial $material)
+    {
+        $disk = Storage::disk('public');
+        if (!$disk->exists($material->file_path)) {
+            abort(404, 'ফাইলটি সার্ভারে পাওয়া যায়নি।');
+        }
+
+        $fullPath = $disk->path($material->file_path);
+
+        if (strtolower($material->file_type) === 'pdf') {
+            return response()->file($fullPath, [
+                'Content-Type' => 'application/pdf',
+                'Content-Disposition' => 'inline; filename="' . addslashes($material->file_name) . '"',
+            ]);
+        }
+
+        $user = Auth::user();
+        return view('student.material-viewer', compact('material', 'user'));
     }
 
     /**

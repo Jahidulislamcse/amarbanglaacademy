@@ -60,6 +60,8 @@ Route::middleware('auth')->prefix('student')->name('student.')->group(function (
     Route::get('/classroom', [StudentController::class, 'classroom'])->name('classroom');
     Route::get('/live-class', [StudentController::class, 'joinLiveClass'])->name('live-class');
     Route::get('/recordings/{meeting}', [StudentController::class, 'watchRecording'])->name('recordings.watch');
+    Route::get('/materials/{material}/view', [StudentController::class, 'viewMaterial'])->name('materials.view');
+    Route::get('/materials/{material}/download', [StudentController::class, 'downloadMaterial'])->name('materials.download');
 });
 
 // Admin Panel Authentication & Student Management
@@ -88,6 +90,14 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::delete('/meetings/{meeting}/recording', [AdminController::class, 'removeRecording'])->name('meetings.recording.destroy');
         Route::post('/meetings/{meeting}/toggle-live', [AdminController::class, 'toggleMeetingLive'])->name('meetings.toggle-live');
         Route::delete('/meetings/{meeting}', [AdminController::class, 'destroyMeeting'])->name('meetings.destroy');
+
+        // Course Materials Management under each class/meeting
+        Route::get('/meetings/{meeting}/materials', [AdminController::class, 'getMeetingMaterials'])->name('meetings.materials.index');
+        Route::post('/meetings/{meeting}/materials', [AdminController::class, 'uploadMeetingMaterial'])->name('meetings.materials.store');
+        Route::delete('/materials/{material}', [AdminController::class, 'destroyMaterial'])->name('materials.destroy');
+        Route::get('/materials/{material}/download', [AdminController::class, 'downloadMaterial'])->name('materials.download');
+        Route::get('/materials/{material}/view', [AdminController::class, 'viewMaterial'])->name('materials.view');
+
         Route::get('/students/export', [AdminController::class, 'exportCsv'])->name('students.export');
         Route::post('/students/clean-duplicates', [AdminController::class, 'cleanDuplicates'])->name('students.clean-duplicates');
         Route::patch('/payments/{payment}/status', [AdminController::class, 'updateStatus'])->name('payments.update-status');

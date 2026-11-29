@@ -81,6 +81,11 @@ class Course extends Model
         return $this->hasMany(Batch::class)->orderBy('batch_number', 'asc')->orderBy('id', 'asc');
     }
 
+    public function materials(): HasMany
+    {
+        return $this->hasMany(CourseMaterial::class);
+    }
+
     /**
      * Get the currently open enrollment batch (latest active batch with enrollment_open = true)
      */
