@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Attendance;
 use App\Models\AttendanceSession;
 use App\Models\Batch;
+use App\Models\Certificate;
 use App\Models\Course;
 use App\Models\CourseMaterial;
 use App\Models\Enrollment;
@@ -2134,5 +2135,247 @@ class AdminController extends Controller
             'allCourseSessions',
             'search'
         ));
+    }
+
+    /**
+     * Certificate Management Dashboard
+     */
+    public function certificates(Request $request)
+    {
+        $primaryCourse = Course::first();
+        $batches = Batch::where('is_active', true)->orderBy('batch_number', 'asc')->get();
+        $selectedBatchId = $request->query('batch_id') ? (int) $request->query('batch_id') : null;
+        $search = trim($request->query('search', ''));
+        $tab = $request->query('tab', 'all'); // all, issued, eligible, revoked
+
+        // Base enrollment query for active & completed students
+        $enrollmentsQuery = Enrollment::where('course_id', $primaryCourse?->id)
+            ->whereIn('status', ['active', 'completed'])
+            ->with(['batch', 'user', 'certificate'])
+            ->when($selectedBatchId, fn ($q) => $q->where('batch_id', $selectedBatchId));
+
+        if (!empty($search)) {
+            $enrollmentsQuery->where(function ($q) use ($search) {
+                $q->where('student_name', 'like', "%{$search}%")
+                  ->orWhere('student_phone', 'like', "%{$search}%")
+                  ->orWhere('student_email', 'like', "%{$search}%")
+                  ->orWhereHas('certificate', function ($c) use ($search) {
+                      $c->where('certificate_number', 'like', "%{$search}%");
+                  });
+            });
+        }
+
+        if ($tab === 'issued') {
+            $enrollmentsQuery->whereHas('certificate', fn ($c) => $c->where('status', 'issued'));
+        } elseif ($tab === 'revoked') {
+            $enrollmentsQuery->whereHas('certificate', fn ($c) => $c->where('status', 'revoked'));
+        }
+
+        $allEnrollments = $enrollmentsQuery->orderBy('id', 'desc')->get();
+
+        // Calculate attendance stats & eligibility for each enrollment
+        $allEnrollments->each(function ($enrollment) use ($primaryCourse) {
+            $user = $enrollment->user;
+            if ($user) {
+                $stats = $user->attendanceStatsForCourse($primaryCourse?->id, $enrollment->batch_id);
+                $enrollment->attendance_percentage = $stats['percentage'] ?? 0;
+                $enrollment->present_count = $stats['present_count'] ?? 0;
+                $enrollment->total_sessions = $stats['total_sessions'] ?? 0;
+            } else {
+                $enrollment->attendance_percentage = 0;
+                $enrollment->present_count = 0;
+                $enrollment->total_sessions = 0;
+            }
+            $enrollment->is_eligible = $enrollment->attendance_percentage >= 80;
+        });
+
+        if ($tab === 'eligible') {
+            $allEnrollments = $allEnrollments->filter(fn ($e) => $e->is_eligible && (!$e->certificate || $e->certificate->status !== 'issued'));
+        }
+
+        // Summary counts
+        $totalStudents = Enrollment::where('course_id', $primaryCourse?->id)
+            ->whereIn('status', ['active', 'completed'])
+            ->when($selectedBatchId, fn ($q) => $q->where('batch_id', $selectedBatchId))
+            ->count();
+
+        $totalIssued = Certificate::where('course_id', $primaryCourse?->id)
+            ->where('status', 'issued')
+            ->when($selectedBatchId, fn ($q) => $q->where('batch_id', $selectedBatchId))
+            ->count();
+
+        $totalRevoked = Certificate::where('course_id', $primaryCourse?->id)
+            ->where('status', 'revoked')
+            ->when($selectedBatchId, fn ($q) => $q->where('batch_id', $selectedBatchId))
+            ->count();
+
+        return view('admin.certificates', compact(
+            'primaryCourse',
+            'batches',
+            'selectedBatchId',
+            'search',
+            'tab',
+            'allEnrollments',
+            'totalStudents',
+            'totalIssued',
+            'totalRevoked'
+        ));
+    }
+
+    /**
+     * Issue or Reissue a Certificate to an Enrolled Student
+     */
+    public function issueCertificate(Request $request)
+    {
+        $validated = $request->validate([
+            'enrollment_id' => 'required|exists:enrollments,id',
+            'issue_date' => 'nullable|date',
+            'student_name' => 'nullable|string|max:255',
+            'grade_text' => 'nullable|string|max:100',
+            'attendance_percentage' => 'nullable|integer|min:0|max:100',
+            'notes' => 'nullable|string|max:1000',
+        ], [
+            'enrollment_id.required' => 'শিক্ষার্থীর ভর্তি রেকর্ড আবশ্যক।',
+            'enrollment_id.exists' => 'প্রদত্ত ভর্তি রেকর্ডটি খুঁজে পাওয়া যায়নি।',
+        ]);
+
+        $enrollment = Enrollment::with(['user', 'course', 'batch'])->findOrFail($validated['enrollment_id']);
+        $user = $enrollment->user;
+
+        // Auto-heal/create user link if enrollment has none
+        if (!$user) {
+            $user = User::firstOrCreate(
+                ['email' => $enrollment->student_email ?: ($enrollment->student_phone . '@amar-bangla.edu')],
+                [
+                    'name' => $enrollment->student_name,
+                    'phone' => $enrollment->student_phone,
+                    'role' => 'student',
+                    'password' => Hash::make($enrollment->student_phone ?: '12345678'),
+                ]
+            );
+            $enrollment->update(['user_id' => $user->id]);
+        }
+
+        $course = $enrollment->course ?? Course::first();
+        $batch = $enrollment->batch;
+
+        // Calculate attendance percentage if not explicitly provided
+        $attPct = isset($validated['attendance_percentage']) && $validated['attendance_percentage'] !== null
+            ? (int) $validated['attendance_percentage']
+            : ($user->attendanceStatsForCourse($course?->id, $enrollment->batch_id)['percentage'] ?? 100);
+
+        $studentName = !empty($validated['student_name']) ? trim($validated['student_name']) : $enrollment->student_name;
+        $courseTitle = $course?->title ?? 'সাংবাদিকতা, আইন ও উপস্থাপনা';
+        $batchName = $batch?->name ?? '১ম ব্যাচ';
+        $issueDate = !empty($validated['issue_date']) ? Carbon::parse($validated['issue_date']) : Carbon::today();
+        $gradeText = !empty($validated['grade_text']) ? trim($validated['grade_text']) : 'কৃতিত্বের সাথে উত্তীর্ণ';
+
+        // Check if certificate already exists for this enrollment or user+course
+        $certificate = Certificate::where('enrollment_id', $enrollment->id)->first()
+            ?? Certificate::where('user_id', $user->id)->where('course_id', $course?->id)->first();
+
+        if ($certificate) {
+            $certificate->update([
+                'enrollment_id' => $enrollment->id,
+                'user_id' => $user->id,
+                'course_id' => $course?->id,
+                'batch_id' => $batch?->id,
+                'student_name' => $studentName,
+                'student_email' => $enrollment->student_email,
+                'student_phone' => $enrollment->student_phone,
+                'course_title' => $courseTitle,
+                'batch_name' => $batchName,
+                'issue_date' => $issueDate,
+                'status' => 'issued',
+                'attendance_percentage' => $attPct,
+                'grade_text' => $gradeText,
+                'notes' => $validated['notes'] ?? null,
+                'created_by' => Auth::id(),
+            ]);
+        } else {
+            $certificateNumber = Certificate::generateCertificateNumber($batch?->id);
+            $certificate = Certificate::create([
+                'certificate_number' => $certificateNumber,
+                'enrollment_id' => $enrollment->id,
+                'user_id' => $user->id,
+                'course_id' => $course?->id,
+                'batch_id' => $batch?->id,
+                'student_name' => $studentName,
+                'student_email' => $enrollment->student_email,
+                'student_phone' => $enrollment->student_phone,
+                'course_title' => $courseTitle,
+                'batch_name' => $batchName,
+                'issue_date' => $issueDate,
+                'status' => 'issued',
+                'attendance_percentage' => $attPct,
+                'grade_text' => $gradeText,
+                'notes' => $validated['notes'] ?? null,
+                'created_by' => Auth::id(),
+            ]);
+        }
+
+        if ($request->wantsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => "{$studentName}-এর সার্টিফিকেট সফলভাবে ইস্যু করা হয়েছে।",
+                'certificate' => $certificate,
+                'certificate_url' => route('certificates.show', $certificate->certificate_number),
+                'verify_url' => route('certificates.verify', $certificate->certificate_number),
+            ]);
+        }
+
+        return redirect()->back()->with('success', "{$studentName}-এর সার্টিফিকেট সফলভাবে ইস্যু করা হয়েছে (আইডি: {$certificate->certificate_number})।");
+    }
+
+    /**
+     * Revoke an issued Certificate
+     */
+    public function revokeCertificate(Request $request, Certificate $certificate)
+    {
+        $certificate->update(['status' => 'revoked']);
+
+        if ($request->wantsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => "সার্টিফিকেট ({$certificate->certificate_number}) সফলভাবে বাতিল (Revoked) করা হয়েছে।",
+            ]);
+        }
+
+        return redirect()->back()->with('success', "সার্টিফিকেট ({$certificate->certificate_number}) সফলভাবে বাতিল (Revoked) করা হয়েছে।");
+    }
+
+    /**
+     * Reissue / Restore a revoked Certificate
+     */
+    public function reissueCertificate(Request $request, Certificate $certificate)
+    {
+        $certificate->update(['status' => 'issued']);
+
+        if ($request->wantsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => "সার্টিফিকেট ({$certificate->certificate_number}) পুনরায় সক্রিয় করা হয়েছে।",
+            ]);
+        }
+
+        return redirect()->back()->with('success', "সার্টিফিকেট ({$certificate->certificate_number}) পুনরায় সক্রিয় করা হয়েছে।");
+    }
+
+    /**
+     * Delete a Certificate
+     */
+    public function destroyCertificate(Request $request, Certificate $certificate)
+    {
+        $number = $certificate->certificate_number;
+        $certificate->delete();
+
+        if ($request->wantsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => "সার্টিফিকেট ({$number}) মুছে ফেলা হয়েছে।",
+            ]);
+        }
+
+        return redirect()->back()->with('success', "সার্টিফিকেট ({$number}) মুছে ফেলা হয়েছে।");
     }
 }

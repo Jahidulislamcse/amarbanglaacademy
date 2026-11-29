@@ -192,6 +192,21 @@
                 </span>
             </a>
 
+            <!-- Certificate Management Link -->
+            @php
+                $isCertificates = request()->routeIs('admin.certificates.*');
+            @endphp
+            <a href="{{ route('admin.certificates.index') }}"
+               class="flex items-center justify-between px-3.5 py-3 rounded-xl text-xs font-bold transition group {{ $isCertificates ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/20' : 'hover:bg-slate-800/80 hover:text-white text-slate-300' }}">
+                <div class="flex items-center gap-3">
+                    <i class="fa-solid fa-award text-base {{ $isCertificates ? 'text-white' : 'text-amber-400 group-hover:text-amber-300' }}"></i>
+                    <span>সার্টিফিকেট ও সনদ</span>
+                </div>
+                <span class="text-[10px] px-2 py-0.5 rounded-full font-semibold {{ $isCertificates ? 'bg-emerald-800 text-emerald-100' : 'bg-slate-800 text-slate-400' }}">
+                    ইস্যু
+                </span>
+            </a>
+
             <!-- Duplicate Clean Link (Fast Action) -->
             <form method="POST" action="{{ route('admin.students.clean-duplicates') }}"
                   onsubmit="return confirm('অতিরিক্ত ডুপ্লিকেট পেন্ডিং রেজিস্ট্রেশন মুছে পরিষ্কার করতে চান?')">

@@ -49,6 +49,16 @@ class User extends Authenticatable
         return $this->hasMany(Attendance::class);
     }
 
+    public function certificates()
+    {
+        return $this->hasMany(Certificate::class);
+    }
+
+    public function latestCertificate()
+    {
+        return $this->hasOne(Certificate::class)->latestOfMany();
+    }
+
     /**
      * Get attendance statistics for the user in a course (optionally scoped to batch)
      */

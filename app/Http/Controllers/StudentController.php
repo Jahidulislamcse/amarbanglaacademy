@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Attendance;
 use App\Models\AttendanceSession;
+use App\Models\Certificate;
 use App\Models\Course;
 use App\Models\CourseMaterial;
 use App\Models\Enrollment;
@@ -107,6 +108,21 @@ class StudentController extends Controller
                 ->get();
         }
 
+        // Fetch issued certificate for student if exists
+        $certificate = null;
+        if ($enrollment) {
+            $certificate = Certificate::where('enrollment_id', $enrollment->id)
+                ->where('status', 'issued')
+                ->latest()
+                ->first();
+        }
+        if (!$certificate) {
+            $certificate = Certificate::where('user_id', $user->id)
+                ->where('status', 'issued')
+                ->latest()
+                ->first();
+        }
+
         return view('student.dashboard', compact(
             'user',
             'enrollment',
@@ -117,8 +133,28 @@ class StudentController extends Controller
             'scheduledMeetings',
             'attendanceStats',
             'sessions',
-            'recordings'
+            'recordings',
+            'certificate'
         ));
+    }
+
+    /**
+     * View Student Certificate or Redirect
+     */
+    public function certificate()
+    {
+        $user = Auth::user();
+        $certificate = Certificate::where('user_id', $user->id)
+            ->where('status', 'issued')
+            ->latest()
+            ->first();
+
+        if (!$certificate) {
+            return redirect()->to(route('student.dashboard') . '#certificate')
+                ->with('info', 'আপনার কোর্স সমাপনী ও প্রয়োজনীয় উপস্থিতি মূল্যায়নের পর সার্টিফিকেট প্রদান করা হবে।');
+        }
+
+        return redirect()->route('certificates.show', $certificate->certificate_number);
     }
 
     /**

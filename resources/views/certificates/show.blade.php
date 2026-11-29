@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>সনদপত্র - {{ $certificate->student_name }} ({{ $certificate->certificate_number }}) - আমার বাংলা একাডেমি</title>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Great+Vibes&family=Hind+Siliguri:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        @page {
+            size: A4 landscape;
+            margin: 0;
+        }
+
+        body {
+            font-family: 'Hind Siliguri', sans-serif;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        .font-english-title {
+            font-family: 'Cinzel', serif;
+        }
+
+        .font-serif-title {
+            font-family: 'Playfair Display', serif;
+        }
+
+        .font-signature {
+            font-family: 'Great Vibes', cursive;
+        }
+
+        /* Landscape A4 exact dimensions in pixels at 96 DPI: 1123px x 794px */
+        .cert-container {
+            width: 297mm;
+            min-height: 210mm;
+            max-width: 297mm;
+            margin: 0 auto;
+            position: relative;
+            background: #ffffff;
+            box-sizing: border-box;
+        }
+
+        @media screen {
+            body {
+                background: #0f172a;
+                padding-bottom: 3rem;
+            }
+            .cert-wrapper {
+                box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
+            }
+        }
+
+        @media print {
+            body {
+                background: #ffffff !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .cert-container {
+                width: 100vw !important;
+                height: 100vh !important;
+                max-width: none !important;
+                min-height: 100vh !important;
+                page-break-after: avoid;
+                page-break-inside: avoid;
+            }
+        }
+
+        /* Luxury Certificate Border Pattern */
+        .cert-outer-border {
+            border: 4px solid #b45309; /* amber-700 */
+            padding: 8px;
+            background: #ffffff;
+        }
+
+        .cert-inner-border {
+            border: 2px solid #047857; /* emerald-700 */
+            padding: 16px;
+            position: relative;
+        }
+
+        .corner-ornament {
+            position: absolute;
+            width: 48px;
+            height: 48px;
+            border-color: #d97706;
+            pointer-events: none;
+        }
+        .corner-tl { top: 6px; left: 6px; border-top: 3px double #d97706; border-left: 3px double #d97706; }
+        .corner-tr { top: 6px; right: 6px; border-top: 3px double #d97706; border-right: 3px double #d97706; }
+        .corner-bl { bottom: 6px; left: 6px; border-bottom: 3px double #d97706; border-left: 3px double #d97706; }
+        .corner-br { bottom: 6px; right: 6px; border-bottom: 3px double #d97706; border-right: 3px double #d97706; }
+
+        .gold-seal {
+            background: radial-gradient(circle at 35% 35%, #fef08a 0%, #eab308 30%, #ca8a04 70%, #854d0e 100%);
+            box-shadow: 0 4px 14px rgba(202, 138, 4, 0.4);
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+    <!-- Top Floating Toolbar (Hidden during Print) -->
+    <header class="no-print bg-slate-900 border-b border-slate-800 sticky top-0 z-50 px-4 py-3 text-white">
+        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                @if(auth()->check() && auth()->user()->isAdmin())
+                    <a href="{{ route('admin.certificates.index') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 transition">
+                        <i class="fa-solid fa-arrow-left"></i> এডমিন সার্টিফিকেটে ফিরুন
+                    </a>
+                @elseif(auth()->check())
+                    <a href="{{ route('student.dashboard') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 transition">
+                        <i class="fa-solid fa-arrow-left"></i> ড্যাশবোর্ডে ফিরুন
+                    </a>
+                @else
+                    <a href="{{ route('home') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 transition">
+                        <i class="fa-solid fa-house"></i> হোমপেজ
+                    </a>
+                @endif
+                <span class="text-xs text-slate-400 font-mono hidden sm:inline">সনদ আইডি: <strong class="text-amber-400">{{ $certificate->certificate_number }}</strong></span>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <a href="{{ $certificate->verification_url }}" target="_blank"
+                   class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-950 hover:bg-emerald-900 text-emerald-300 border border-emerald-700/60 text-xs font-bold transition">
+                    <i class="fa-solid fa-shield-check"></i> অনলাইন যাচাই
+                </a>
+                <button type="button" onclick="navigator.clipboard.writeText('{{ $certificate->verification_url }}'); alert('ভেরিফিকেশন লিংক কপি করা হয়েছে!');"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">
+                    <i class="fa-regular fa-copy"></i> লিংক কপি
+                </button>
+                <button type="button" onclick="window.print()"
+                        class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 text-xs font-extrabold shadow-md transition">
+                    <i class="fa-solid fa-print"></i> প্রিন্ট / PDF সংরক্ষণ
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Certificate Sheet Canvas (Exact Landscape Layout) -->
+    <main class="py-4 sm:py-8 no-print:px-2 flex justify-center">
+        <div class="cert-wrapper bg-white rounded-lg overflow-hidden">
+            <div class="cert-container cert-outer-border">
+                <div class="cert-inner-border h-full flex flex-col justify-between relative bg-gradient-to-br from-amber-50/20 via-white to-emerald-50/20">
+
+                    <!-- Corner Ornaments -->
+                    <div class="corner-ornament corner-tl"></div>
+                    <div class="corner-ornament corner-tr"></div>
+                    <div class="corner-ornament corner-bl"></div>
+                    <div class="corner-ornament corner-br"></div>
+
+                    <!-- Watermark Logo Overlay in Center Background -->
+                    <div class="absolute inset-0 flex items-center justify-center opacity-[0.035] pointer-events-none z-0">
+                        <img src="{{ asset('images/AmarBanglaAcademy.png') }}" alt="" class="w-96 h-auto">
+                    </div>
+
+                    <!-- ================= HEADER SECTION ================= -->
+                    <div class="relative z-10 pt-2 px-6">
+                        <div class="flex items-center justify-between gap-4">
+                            <!-- Left Academy Logo -->
+                            <div class="w-40 flex items-center gap-2">
+                                <img src="{{ asset('images/AmarBanglaAcademy.png') }}"
+                                     alt="আমার বাংলা একাডেমি"
+                                     class="h-12 w-auto object-contain">
+                            </div>
+
+                            <!-- Center Academy & Patronage Titles -->
+                            <div class="text-center flex-1">
+                                <div class="text-[11px] uppercase tracking-[0.25em] font-extrabold text-amber-800">
+                                    গণপ্রজাতন্ত্রী বাংলাদেশ সরকার অনুমোদিত
+                                </div>
+                                <h1 class="text-2xl sm:text-3xl font-black text-emerald-900 tracking-tight mt-0.5">
+                                    আমার বাংলা একাডেমি
+                                </h1>
+                                <div class="flex items-center justify-center gap-2 mt-1">
+                                    <span class="h-px w-8 bg-amber-600"></span>
+                                    <p class="text-xs font-bold text-slate-700">
+                                        পৃষ্ঠপোষকতায়: <span class="text-amber-800">ন্যাশনাল জার্নালিস্ট ক্লাব</span>
+                                    </p>
+                                    <span class="h-px w-8 bg-amber-600"></span>
+                                </div>
+                            </div>
+
+                            <!-- Right QR Code & Certificate ID -->
+                            <div class="w-40 flex flex-col items-end">
+                                <div class="bg-white p-1 rounded-md border border-slate-300 shadow-2xs">
+                                    <img src="{{ $certificate->qr_code_url }}"
+                                         alt="QR Verification"
+                                         class="w-16 h-16 object-contain">
+                                </div>
+                                <span class="text-[10px] font-mono font-bold text-slate-600 mt-1 tracking-wider">
+                                    {{ $certificate->certificate_number }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Certificate Main Title Ribbon -->
+                        <div class="text-center mt-3">
+                            <div class="inline-block relative">
+                                <div class="font-english-title text-xl sm:text-2xl font-black text-amber-700 tracking-[0.2em] uppercase">
+                                    Certificate of Completion
+                                </div>
+                                <div class="text-xs font-bold text-emerald-800 tracking-[0.3em] uppercase -mt-0.5">
+                                    কোর্স সমাপনী সনদপত্র
+                                </div>
+                                <div class="w-48 h-0.5 bg-gradient-to-r from-transparent via-amber-600 to-transparent mx-auto mt-1"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ================= BODY / RECIPIENT SECTION ================= -->
+                    <div class="relative z-10 text-center px-12 sm:px-16 my-auto py-2">
+                        <p class="text-xs font-medium text-slate-600 italic">
+                            এই মর্মে প্রত্যয়ন করা যাচ্ছে যে / This is to certify that
+                        </p>
+
+                        <!-- Student Name -->
+                        <div class="my-2.5">
+                            <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 font-serif-title tracking-wide inline-block border-b-2 border-amber-600/60 pb-1 px-6">
+                                {{ $certificate->student_name }}
+                            </h2>
+                        </div>
+
+                        <!-- Course Completion Statement -->
+                        <p class="text-xs sm:text-sm text-slate-700 max-w-3xl mx-auto leading-relaxed mt-2">
+                            সফলতার সাথে <strong>আমার বাংলা একাডেমি</strong> ও <strong>ন্যাশনাল জার্নালিস্ট ক্লাব</strong>-এর যৌথ উদ্যোগে পরিচালিত ৩ মাস মেয়াদী
+                            <strong class="text-emerald-900 font-extrabold">"{{ $certificate->course_title }}"</strong>
+                            কোর্সের তাত্ত্বিক ও ব্যবহারিক প্রশিক্ষণ (ব্যাচ: {{ $certificate->batch_name ?? '১ম ব্যাচ' }}) সাফল্যের সাথে সম্পন্ন করেছেন।
+                        </p>
+
+                        <!-- Performance & Attendance Pill -->
+                        <div class="mt-3.5 flex items-center justify-center gap-4 flex-wrap text-xs">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100/80 text-emerald-900 border border-emerald-300 font-bold">
+                                <i class="fa-solid fa-award text-amber-600"></i>
+                                <span>মূল্যায়ন: {{ $certificate->grade_text ?? 'কৃতিত্বের সাথে উত্তীর্ণ' }}</span>
+                            </span>
+                            @if($certificate->attendance_percentage)
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100/80 text-amber-900 border border-amber-300 font-bold">
+                                <i class="fa-solid fa-calendar-check text-emerald-700"></i>
+                                <span>হাজিরা: {{ $certificate->attendance_percentage }}%</span>
+                            </span>
+                            @endif
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-300 font-bold">
+                                <i class="fa-regular fa-calendar text-slate-600"></i>
+                                <span>ইস্যুর তারিখ: {{ $certificate->formatted_issue_date_bn }}</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- ================= FOOTER / SIGNATURES SECTION ================= -->
+                    <div class="relative z-10 px-8 pb-3">
+                        <div class="grid grid-cols-4 items-end gap-4 text-center">
+
+                            <!-- Signatory 1: Lead Manager & NJC President -->
+                            <div class="space-y-1">
+                                <div class="h-10 flex items-end justify-center font-signature text-xl text-slate-800">
+                                    Nazir Ahmed Khan
+                                </div>
+                                <div class="w-36 h-0.5 bg-slate-400 mx-auto"></div>
+                                <div class="font-extrabold text-xs text-slate-900 leading-tight">
+                                    সাংবাদিক নাজীর আহম্মেদ খান
+                                </div>
+                                <div class="text-[10px] text-slate-600 leading-tight">
+                                    ব্যবস্থাপক, আমার বাংলা একাডেমি<br>
+                                    ও সভাপতি, ন্যাশনাল জার্নালিস্ট ক্লাব
+                                </div>
+                            </div>
+
+                            <!-- Center: Gold Foil Official Medallion / Seal -->
+                            <div class="flex flex-col items-center justify-center col-span-2">
+                                <div class="gold-seal w-20 h-20 rounded-full flex items-center justify-center border-2 border-amber-300 p-1 relative shadow-inner">
+                                    <div class="w-full h-full rounded-full border border-dashed border-amber-900/60 flex flex-col items-center justify-center text-center text-amber-950">
+                                        <i class="fa-solid fa-award text-base text-amber-950"></i>
+                                        <span class="text-[7px] font-black uppercase tracking-tighter leading-none mt-0.5">
+                                            AMAR BANGLA
+                                        </span>
+                                        <span class="text-[6px] font-bold tracking-widest uppercase">
+                                            SEAL
+                                        </span>
+                                        <span class="text-[5px] font-black tracking-tight leading-none text-emerald-950">
+                                            NJC APPROVED
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="text-[9px] font-medium text-slate-500 mt-1">
+                                    অনলাইন ভেরিফিকেশন: <span class="font-mono text-emerald-800 font-bold">{{ route('certificates.verify', $certificate->certificate_number) }}</span>
+                                </div>
+                            </div>
+
+                            <!-- Signatory 2: Supreme Court Advocate & Trainer -->
+                            <div class="space-y-1">
+                                <div class="h-10 flex items-end justify-center font-signature text-xl text-slate-800">
+                                    Mehedi Hasan
+                                </div>
+                                <div class="w-36 h-0.5 bg-slate-400 mx-auto"></div>
+                                <div class="font-extrabold text-xs text-slate-900 leading-tight">
+                                    ব্যারিস্টার মেহেদী হাসান
+                                </div>
+                                <div class="text-[10px] text-slate-600 leading-tight">
+                                    প্রশিক্ষক ও অ্যাডভোকেট<br>
+                                    বাংলাদেশ সুপ্রিম কোর্ট
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </main>
+
+    @if($autoPrint ?? false)
+    <script>
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                window.print();
+            }, 600);
+        });
+    </script>
+    @endif
+
+</body>
+</html>

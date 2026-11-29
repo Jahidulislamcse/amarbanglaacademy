@@ -232,7 +232,29 @@
                 </span>
             </a>
 
-            <!-- 5. Course Curriculum -->
+            <!-- 5. Certificate & Accreditation -->
+            <a href="{{ $portalIsDashboard ? '#certificate' : $portalDashUrl . '#certificate' }}"
+               @click="navigateTo('certificate')"
+               :class="activeSection === 'certificate' ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/25' : 'text-slate-300 hover:bg-slate-800/80 hover:text-white'"
+               class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-[13px] font-bold transition group">
+                <div class="flex items-center gap-3 min-w-0">
+                    <i class="fa-solid fa-award text-sm w-4 text-center shrink-0"
+                       :class="activeSection === 'certificate' ? 'text-white' : 'text-amber-400 group-hover:text-amber-300'"></i>
+                    <span class="truncate">সনদপত্র (সার্টিফিকেট)</span>
+                </div>
+                @if(isset($certificate) && $certificate && $certificate->isIssued())
+                    <span class="text-[10px] px-2 py-0.5 rounded-full font-black bg-amber-400 text-slate-950 shrink-0">
+                        ইস্যুকৃত
+                    </span>
+                @else
+                    <span class="text-[10px] px-2 py-0.5 rounded-full font-semibold shrink-0"
+                          :class="activeSection === 'certificate' ? 'bg-emerald-800 text-emerald-100' : 'bg-slate-800 text-slate-400'">
+                        ৮০% হাজিরা
+                    </span>
+                @endif
+            </a>
+
+            <!-- 6. Course Curriculum -->
             <a href="{{ $portalIsDashboard ? '#curriculum' : $portalDashUrl . '#curriculum' }}"
                @click="navigateTo('curriculum')"
                :class="activeSection === 'curriculum' ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/25' : 'text-slate-300 hover:bg-slate-800/80 hover:text-white'"
@@ -556,7 +578,7 @@
                 activeSection: 'overview',
                 openModule: 1,
                 init() {
-                    const sections = ['overview', 'schedule', 'recordings', 'attendance', 'curriculum', 'support'];
+                    const sections = ['overview', 'schedule', 'recordings', 'attendance', 'certificate', 'curriculum', 'support'];
                     const updateFromHash = () => {
                         const hash = window.location.hash.replace('#', '');
                         if (sections.includes(hash)) {

@@ -787,6 +787,152 @@
         </div>
     </section>
 
+    <!-- ==================== SECTION: COURSE COMPLETION CERTIFICATE ==================== -->
+    <section id="certificate" class="scroll-mt-20 sm:scroll-mt-24">
+        <div class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-6 lg:p-7 space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100">
+                <div>
+                    <h3 class="font-bold text-base sm:text-lg text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-award text-amber-500"></i>
+                        <span>অফিসিয়াল কোর্স সমাপনী সনদপত্র (Certificate)</span>
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-0.5">
+                        আমার বাংলা একাডেমি ও ন্যাশনাল জার্নালিস্ট ক্লাব কর্তৃক অনুমোদিত ও ভেরিফায়েবল সনদ
+                    </p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold px-3 py-1 rounded-full {{ $certificate && $certificate->isIssued() ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-amber-100 text-amber-800 border border-amber-200' }} self-start sm:self-auto shrink-0">
+                        <i class="fa-solid {{ $certificate && $certificate->isIssued() ? 'fa-circle-check text-emerald-600' : 'fa-hourglass-half text-amber-600' }} mr-1"></i>
+                        <span>{{ $certificate && $certificate->isIssued() ? 'সনদপত্র প্রস্তুত ও অর্জিত' : 'কোর্স সমাপনী সাপেক্ষে' }}</span>
+                    </span>
+                </div>
+            </div>
+
+            @if($certificate && $certificate->isIssued())
+                <!-- Certificate Issued Banner & Showcase Card -->
+                <div class="rounded-2xl sm:rounded-3xl bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 text-white p-5 sm:p-7 border border-emerald-500/30 shadow-xl relative overflow-hidden">
+                    <div class="absolute -right-16 -top-16 w-56 h-56 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+                    <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                        <div class="lg:col-span-8 space-y-4">
+                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30 text-xs font-black">
+                                <i class="fa-solid fa-medal text-amber-400"></i>
+                                <span>অভিনন্দন! আপনার সনদপত্র ইস্যু করা হয়েছে</span>
+                            </div>
+
+                            <div>
+                                <h4 class="text-xl sm:text-2xl font-black text-white">
+                                    {{ $certificate->student_name }}
+                                </h4>
+                                <p class="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">
+                                    আপনি সাফল্যের সাথে <strong class="text-emerald-400 font-bold">"{{ $certificate->course_title }}"</strong> ({{ $certificate->batch_name ?? '১ম ব্যাচ' }}) কোর্সটি সম্পন্ন করেছেন। আপনার অফিসিয়াল ডিজিটাল ভেরিফায়েবল সার্টিফিকেট প্রস্তুত।
+                                </p>
+                            </div>
+
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-1 text-xs">
+                                <div class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800">
+                                    <div class="text-[10px] text-slate-400 font-bold">সনদ আইডি</div>
+                                    <div class="font-mono font-bold text-amber-400 truncate mt-0.5">{{ $certificate->certificate_number }}</div>
+                                </div>
+                                <div class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800">
+                                    <div class="text-[10px] text-slate-400 font-bold">মূল্যায়ন / গ্রেড</div>
+                                    <div class="font-bold text-emerald-300 truncate mt-0.5">{{ $certificate->grade_text ?? 'কৃতিত্বের সাথে উত্তীর্ণ' }}</div>
+                                </div>
+                                <div class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 col-span-2 sm:col-span-1">
+                                    <div class="text-[10px] text-slate-400 font-bold">ইস্যুর তারিখ</div>
+                                    <div class="font-bold text-slate-200 truncate mt-0.5">{{ $certificate->formatted_issue_date_bn }}</div>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-2.5 pt-2">
+                                <a href="{{ route('certificates.show', $certificate->certificate_number) }}" target="_blank"
+                                   class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-600/30 transition">
+                                    <i class="fa-solid fa-award"></i>
+                                    <span>সনদপত্র দেখুন ও প্রিন্ট করুন</span>
+                                </a>
+                                <a href="{{ route('certificates.verify', $certificate->certificate_number) }}" target="_blank"
+                                   class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold text-xs transition">
+                                    <i class="fa-solid fa-shield-check text-emerald-400"></i>
+                                    <span>ভেরিফিকেশন পেজ</span>
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Right QR & Visual Mockup -->
+                        <div class="lg:col-span-4 flex flex-col items-center justify-center p-4 rounded-2xl bg-slate-900/90 border border-slate-800 text-center">
+                            <div class="bg-white p-2 rounded-xl shadow-md mb-2">
+                                <img src="{{ $certificate->qr_code_url }}" alt="QR Code" class="w-24 h-24 sm:w-28 sm:h-28 object-contain">
+                            </div>
+                            <span class="text-[10px] font-mono text-slate-400 block tracking-wider">
+                                {{ $certificate->certificate_number }}
+                            </span>
+                            <span class="text-[10px] text-emerald-400 font-bold flex items-center gap-1 mt-1">
+                                <i class="fa-solid fa-circle-check text-[10px]"></i> স্ক্যান করে সত্যতা যাচাইযোগ্য
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+            @else
+                <!-- Certificate Progress & Qualification Notice -->
+                <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 sm:p-6 space-y-4">
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                        <div class="flex items-start gap-3.5">
+                            <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl shrink-0">
+                                <i class="fa-solid fa-award"></i>
+                            </div>
+                            <div class="space-y-1">
+                                <h4 class="font-extrabold text-slate-900 text-sm sm:text-base">
+                                    ন্যাশনাল জার্নালিস্ট ক্লাব অনুমোদিত অফিসিয়াল সার্টিফিকেট প্রাপ্তির শর্তাবলি
+                                </h4>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    কোর্সের ১২টি লেকচার সমাপ্তির পর ন্যূনতম ৮০% উপস্থিতি ও চূড়ান্ত ব্যবহারিক মূল্যায়নের ভিত্তিতে প্রতিটি শিক্ষার্থীর জন্য ভেরিফায়েবল ডিজিটাল সার্টিফিকেট প্রদান করা হবে।
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3 Criteria Badges -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+                        <div class="p-3.5 rounded-xl bg-white border border-slate-200">
+                            <div class="flex items-center justify-between text-xs font-bold text-slate-700 mb-1">
+                                <span>১. উপস্থিতি (৮০% আবশ্যক)</span>
+                                <span class="{{ ($attendanceStats['percentage'] ?? 100) >= 80 ? 'text-emerald-600' : 'text-amber-600' }}">
+                                    {{ $attendanceStats['percentage'] ?? 100 }}%
+                                </span>
+                            </div>
+                            <div class="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+                                <div class="h-full {{ ($attendanceStats['percentage'] ?? 100) >= 80 ? 'bg-emerald-500' : 'bg-amber-500' }}"
+                                     style="width: {{ min(100, $attendanceStats['percentage'] ?? 100) }}%"></div>
+                            </div>
+                            <span class="text-[10px] text-slate-500 block mt-1.5">
+                                {{ ($attendanceStats['percentage'] ?? 100) >= 80 ? '✓ উপস্থিতির শর্ত পূরণ হয়েছে' : 'উপস্থিতি বৃদ্ধি প্রয়োজন' }}
+                            </span>
+                        </div>
+
+                        <div class="p-3.5 rounded-xl bg-white border border-slate-200">
+                            <div class="text-xs font-bold text-slate-700 mb-1">২. কোর্স কারিকুলাম</div>
+                            <div class="text-xs font-bold text-slate-900">১২টি প্র্যাকটিক্যাল মডিউল</div>
+                            <span class="text-[10px] text-slate-500 block mt-1.5">সাংবাদিকতা, আইন ও উপস্থাপনা</span>
+                        </div>
+
+                        <div class="p-3.5 rounded-xl bg-white border border-slate-200">
+                            <div class="text-xs font-bold text-slate-700 mb-1">৩. সনদ অনুমোদন</div>
+                            <div class="text-xs font-bold text-emerald-700">ন্যাশনাল জার্নালিস্ট ক্লাব</div>
+                            <span class="text-[10px] text-slate-500 block mt-1.5">ব্যবস্থাপনায়: সাংবাদিক নাজীর আহম্মেদ খান</span>
+                        </div>
+                    </div>
+
+                    <div class="p-3 rounded-xl bg-amber-50/80 border border-amber-200/80 text-xs text-amber-900 flex items-center gap-2">
+                        <i class="fa-solid fa-circle-info text-amber-600 shrink-0"></i>
+                        <span>কোর্স সম্পন্ন ও পরীক্ষা গ্রহণের পর এডমিন প্যানেল থেকে শিক্ষার্থীদের নামে স্বতন্ত্র QR কোড সম্বলিত ভেরিফায়েবল সনদপত্র ইস্যু করা হবে।</span>
+                    </div>
+                </div>
+            @endif
+
+        </div>
+    </section>
+
     <!-- ==================== SECTION 5: COURSE CURRICULUM & MODULES ==================== -->
     <section id="curriculum" class="scroll-mt-20 sm:scroll-mt-24">
         <div class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-6 lg:p-7 space-y-4">

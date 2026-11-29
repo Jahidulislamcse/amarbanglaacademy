@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\CertificateController;
 use App\Http\Controllers\LmsController;
 use App\Http\Controllers\EpsPaymentController;
 use App\Http\Controllers\StudentAuthController;
@@ -46,6 +47,11 @@ Route::match(['get', 'post'], '/payment/eps/cancel', [EpsPaymentController::clas
 Route::get('/live-classes', [LmsController::class, 'liveClasses'])->name('live.classes');
 Route::get('/exams', [LmsController::class, 'exams'])->name('exams.index');
 
+// Public Certificate Verification & Printable Showcase
+Route::get('/certificates/verify/{certificate_number?}', [CertificateController::class, 'verify'])->name('certificates.verify');
+Route::get('/certificates/{certificate_number}/download', [CertificateController::class, 'download'])->name('certificates.download');
+Route::get('/certificates/{certificate_number}', [CertificateController::class, 'show'])->name('certificates.show');
+
 // Student Authentication
 Route::get('/login', [StudentAuthController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [StudentAuthController::class, 'login'])->name('login.post');
@@ -62,6 +68,7 @@ Route::middleware('auth')->prefix('student')->name('student.')->group(function (
     Route::get('/recordings/{meeting}', [StudentController::class, 'watchRecording'])->name('recordings.watch');
     Route::get('/materials/{material}/view', [StudentController::class, 'viewMaterial'])->name('materials.view');
     Route::get('/materials/{material}/download', [StudentController::class, 'downloadMaterial'])->name('materials.download');
+    Route::get('/certificate', [StudentController::class, 'certificate'])->name('certificate');
 });
 
 // Admin Panel Authentication & Student Management
@@ -114,6 +121,13 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/attendance/sessions/{session}/mark-all-present', [AdminController::class, 'markAllPresent'])->name('attendance.mark-all-present');
         Route::delete('/attendance/sessions/{session}', [AdminController::class, 'destroyAttendanceSession'])->name('attendance.sessions.destroy');
         Route::get('/attendance/students', [AdminController::class, 'attendanceStudents'])->name('attendance.students');
+
+        // Course Completion Certificates Management
+        Route::get('/certificates', [AdminController::class, 'certificates'])->name('certificates.index');
+        Route::post('/certificates/issue', [AdminController::class, 'issueCertificate'])->name('certificates.issue');
+        Route::post('/certificates/{certificate}/revoke', [AdminController::class, 'revokeCertificate'])->name('certificates.revoke');
+        Route::post('/certificates/{certificate}/reissue', [AdminController::class, 'reissueCertificate'])->name('certificates.reissue');
+        Route::delete('/certificates/{certificate}', [AdminController::class, 'destroyCertificate'])->name('certificates.destroy');
 
         Route::post('/logout', [AdminController::class, 'logout'])->name('logout');
         Route::get('/logout', [AdminController::class, 'logout']); // allow GET logout

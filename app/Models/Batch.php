@@ -55,6 +55,11 @@ class Batch extends Model
         return $this->hasMany(CourseMaterial::class);
     }
 
+    public function certificates(): HasMany
+    {
+        return $this->hasMany(Certificate::class);
+    }
+
     /**
      * Count of active/completed enrolled students in this batch
      */
