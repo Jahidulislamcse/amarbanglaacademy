@@ -113,4 +113,32 @@ class LmsLandingTest extends TestCase
             $res->assertSee('favicon.ico', false);
         }
     }
+
+    public function test_course_shows_1499_price_and_7_december_999_extra_discount(): void
+    {
+        $course = Course::first();
+        $batch = Batch::where('course_id', $course->id)->first();
+        $batch->update(['enrollment_open' => true]);
+
+        // Landing page
+        $home = $this->get('/');
+        $home->assertStatus(200);
+        $home->assertSee('১,৪৯৯');
+        $home->assertSee('৯৯৯');
+        $home->assertSee('৭ ডিসেম্বরের মধ্যে ভর্তি হলে অতিরিক্ত ছাড়');
+
+        // Course detail page
+        $detail = $this->get(route('courses.show', $course->slug));
+        $detail->assertStatus(200);
+        $detail->assertSee('1,499');
+        $detail->assertSee('999');
+        $detail->assertSee('৭ ডিসেম্বরের মধ্যে ভর্তি হলে অতিরিক্ত ছাড়ে মাত্র ৳999 টাকা!');
+
+        // Checkout page
+        $checkout = $this->get(route('courses.checkout', $course->slug));
+        $checkout->assertStatus(200);
+        $checkout->assertSee('1,499');
+        $checkout->assertSee('999');
+        $checkout->assertSee('৭ ডিসেম্বরের মধ্যে ভর্তি হলে অতিরিক্ত ছাড়ে মাত্র');
+    }
 }

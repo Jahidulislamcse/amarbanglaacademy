@@ -72,7 +72,7 @@
             ? route('courses.checkout', $layoutCourse->slug)
             : route('courses.checkout', 'journalism-law-presentation');
         $layoutPrice = (int) ($layoutDisplayBatch?->effective_price ?? $layoutCourse?->effective_price ?? 999);
-        $layoutRegularPrice = (int) ($layoutDisplayBatch?->effective_regular_price ?? $layoutCourse?->regular_price ?? 3000);
+        $layoutRegularPrice = (int) ($layoutDisplayBatch?->effective_regular_price ?? $layoutCourse?->regular_price ?? 1499);
         $layoutPriceBn = \App\Models\Batch::toBanglaNumber(number_format($layoutPrice));
         $layoutRegularPriceBn = \App\Models\Batch::toBanglaNumber(number_format($layoutRegularPrice));
     @endphp
@@ -88,10 +88,10 @@
                         <i class="fa-solid fa-fire text-rose-600 text-[11px]"></i> {{ $layoutOpenBatch->name }}-এ ভর্তি চলছে
                     </span>
                     <span class="hidden md:inline text-xs font-medium text-slate-200">
-                        ন্যাশনাল জার্নালিস্ট ক্লাবের পৃষ্ঠপোষকতায় “{{ $layoutCourse?->bangla_title ?? 'সাংবাদিকতা, আইন ও উপস্থাপনা' }}” কোর্স — {{ $layoutOpenBatch->offer_label ?: ('প্রথম ' . \App\Models\Batch::toBanglaNumber($layoutOpenBatch->seat_limit) . ' জনের জন্য') }} মাত্র ৳{{ $layoutPriceBn }} টাকা!
+                        কোর্স ফি ৳{{ $layoutRegularPriceBn }} টাকা — <strong class="text-amber-300">৭ ডিসেম্বরের মধ্যে ভর্তি হলে অতিরিক্ত ছাড়ে মাত্র ৳{{ $layoutPriceBn }} টাকা!</strong>
                     </span>
                     <span class="md:hidden text-[11px] sm:text-xs font-semibold text-emerald-100">
-                        {{ $layoutOpenBatch->offer_label ?: ($layoutOpenBatch->name . ' বিশেষ অফার') }} — মাত্র ৳{{ $layoutPriceBn }} টাকা!
+                        ৭ ডিসেম্বরের মধ্যে ভর্তি হলে অতিরিক্ত ছাড় — মাত্র ৳{{ $layoutPriceBn }}! (কোর্স ফি ৳{{ $layoutRegularPriceBn }})
                     </span>
                 @else
                     <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-black bg-rose-600 text-white shadow-xs flex-shrink-0">

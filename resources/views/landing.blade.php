@@ -13,7 +13,7 @@
     $heroStartDate = $heroBatch?->formatted_start_date ?? '৫ নভেম্বর ২০২৬';
     $heroSchedule = $heroBatch?->formatted_schedule ?? 'বৃহস্পতি, শুক্র ও শনি রাত ৯টায়';
     $heroPrice = (int) ($heroBatch?->effective_price ?? $flagshipCourse?->effective_price ?? 999);
-    $heroRegularPrice = (int) ($heroBatch?->effective_regular_price ?? $flagshipCourse?->regular_price ?? 3000);
+    $heroRegularPrice = (int) ($heroBatch?->effective_regular_price ?? $flagshipCourse?->regular_price ?? 1499);
     $heroDiscountPct = (int) ($heroBatch?->discount_percentage ?? $flagshipCourse?->discount_percentage ?? 0);
     $heroPriceBn = \App\Models\Batch::toBanglaNumber(number_format($heroPrice));
     $heroRegularPriceBn = \App\Models\Batch::toBanglaNumber(number_format($heroRegularPrice));
@@ -24,8 +24,8 @@
     $heroSeatLimitBn = \App\Models\Batch::toBanglaNumber($heroSeatLimit);
     $heroSeatsRemainingBn = \App\Models\Batch::toBanglaNumber($heroSeatsRemaining);
     $heroSeatsBookedBn = \App\Models\Batch::toBanglaNumber($heroSeatsBooked);
-    $heroOfferLabel = $heroBatch?->offer_label ?: ($heroBatchName . '-এর প্রথম ' . $heroSeatLimitBn . ' জনের জন্য:');
-    $heroBadgeText = $heroBatch?->discount_badge_text ?: ($heroDiscountPct > 0 ? "{$heroBatchName}-এ {$heroDiscountPctBn}% স্পেশাল ছাড়" : "{$heroBatchName} বিশেষ অফার");
+    $heroOfferLabel = $heroBatch?->offer_label ?: '৭ ডিসেম্বরের মধ্যে ভর্তি হলে অতিরিক্ত ছাড়';
+    $heroBadgeText = $heroBatch?->discount_badge_text ?: '৭ ডিসেম্বর পর্যন্ত অতিরিক্ত ছাড়';
 
     $countdownTargetIso = $heroBatch?->enrollment_target_iso ?? now()->addDays(3)->setTime(23, 59, 59)->toIso8601String();
     $targetCarbon = \Carbon\Carbon::parse($countdownTargetIso);
@@ -148,17 +148,17 @@
                             <div>
                                 <div class="flex items-center justify-center sm:justify-start gap-2 flex-wrap">
                                     <span class="px-2.5 py-0.5 rounded text-[11px] font-black bg-rose-600 text-white uppercase tracking-wider">
-                                        বিশেষ ছাড়
+                                        ৭ ডিসেম্বর স্পেশাল ছাড়
                                     </span>
-                                    <span class="text-xs text-slate-300">{{ $heroOfferLabel }}</span>
+                                    <span class="text-xs text-amber-200 font-semibold">৭ ডিসেম্বরের মধ্যে ভর্তি হলে অতিরিক্ত ছাড়!</span>
                                 </div>
                                 <div class="flex items-baseline justify-center sm:justify-start gap-3 mt-1 flex-wrap">
-                                    <span class="text-3xl sm:text-4xl font-black text-amber-400">৳{{ $heroPriceBn }}</span>
+                                    <span class="text-3xl sm:text-4xl font-black text-amber-400">মাত্র ৳{{ $heroPriceBn }}</span>
                                     @if($heroRegularPrice > $heroPrice)
-                                        <span class="text-sm text-slate-400 line-through">নিয়মিত মূল্য: ৳{{ $heroRegularPriceBn }}</span>
+                                        <span class="text-sm text-slate-300 line-through">কোর্স ফি: ৳{{ $heroRegularPriceBn }}</span>
                                     @endif
                                     @if($heroDiscountPct > 0)
-                                        <span class="text-xs font-bold text-emerald-400 bg-emerald-900/80 px-2 py-0.5 rounded">{{ $heroDiscountPctBn }}% ছাড়</span>
+                                        <span class="text-xs font-bold text-emerald-400 bg-emerald-900/80 px-2 py-0.5 rounded">{{ $heroDiscountPctBn }}% অতিরিক্ত ছাড়</span>
                                     @endif
                                 </div>
                             </div>
@@ -770,7 +770,7 @@
                         @endif
                     </div>
                     @if($heroIsOpen)
-                        <span class="text-xs text-rose-400 font-semibold block mt-1">{{ $heroOfferLabel }}</span>
+                        <span class="text-xs text-rose-400 font-semibold block mt-1">৭ ডিসেম্বরের মধ্যে ভর্তি হলে অতিরিক্ত ছাড়ে মাত্র ৳{{ $heroPriceBn }} (কোর্স ফি ৳{{ $heroRegularPriceBn }})</span>
                         <div x-data="batchCountdown('{{ $countdownTargetIso }}')" class="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs shadow-inner">
                             <i class="fa-regular fa-clock text-rose-400 animate-pulse"></i>
                             <span class="text-[11px] font-semibold">ভর্তি বাকি:</span>

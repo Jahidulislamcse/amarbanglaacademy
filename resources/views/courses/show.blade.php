@@ -91,6 +91,13 @@
                         @endif
                     </div>
 
+                    @if($showRegularPrice > $showPrice)
+                        <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold">
+                            <i class="fa-solid fa-fire text-rose-600 mr-1"></i>
+                            ৭ ডিসেম্বরের মধ্যে ভর্তি হলে অতিরিক্ত ছাড়ে মাত্র ৳{{ number_format($showPrice) }} টাকা!
+                        </div>
+                    @endif
+
                     @if($showIsOpen)
                         <a href="{{ route('courses.checkout', $course->slug) }}" class="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold text-sm shadow-md transition">
                             <span>ভর্তি নিশ্চিত করুন (বিকাশ / নগদ)</span>

@@ -47,4 +47,8 @@ return [
         'callback_base_url' => env('EPS_CALLBACK_BASE_URL', env('EPSCallbackBaseURL')),
     ],
 
+    'portal' => [
+        'api_key' => env('PORTAL_API_KEY'),
+    ],
+
 ];
