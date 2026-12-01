@@ -72,9 +72,11 @@
             ? route('courses.checkout', $layoutCourse->slug)
             : route('courses.checkout', 'journalism-law-presentation');
         $layoutPrice = (int) ($layoutDisplayBatch?->effective_price ?? $layoutCourse?->effective_price ?? 999);
-        $layoutRegularPrice = (int) ($layoutDisplayBatch?->effective_regular_price ?? $layoutCourse?->regular_price ?? 1499);
+        $layoutRegularPrice = (int) ($layoutDisplayBatch?->effective_regular_price ?? $layoutCourse?->regular_price ?? 3000);
+        $layoutStandardDiscountPrice = 1499;
         $layoutPriceBn = \App\Models\Batch::toBanglaNumber(number_format($layoutPrice));
         $layoutRegularPriceBn = \App\Models\Batch::toBanglaNumber(number_format($layoutRegularPrice));
+        $layoutStandardDiscountPriceBn = \App\Models\Batch::toBanglaNumber(number_format($layoutStandardDiscountPrice));
     @endphp
 
     <!-- Top Announcement Bar (Mobile Responsive & Properly Spaced) -->
@@ -88,10 +90,10 @@
                         <i class="fa-solid fa-fire text-rose-600 text-[11px]"></i> {{ $layoutOpenBatch->name }}-এ ভর্তি চলছে
                     </span>
                     <span class="hidden md:inline text-xs font-medium text-slate-200">
-                        কোর্স ফি ৳{{ $layoutRegularPriceBn }} টাকা — <strong class="text-amber-300">৭ ডিসেম্বরের মধ্যে ভর্তি হলে অতিরিক্ত ছাড়ে মাত্র ৳{{ $layoutPriceBn }} টাকা!</strong>
+                        আসল ফি ৳{{ $layoutRegularPriceBn }} • নিয়মিত ডিসকাউন্ট ৳{{ $layoutStandardDiscountPriceBn }} — <strong class="text-amber-300">৭ ডিসেম্বরের মধ্যে ভর্তি হলে অতিরিক্ত ছাড়ে মাত্র ৳{{ $layoutPriceBn }} টাকা!</strong>
                     </span>
                     <span class="md:hidden text-[11px] sm:text-xs font-semibold text-emerald-100">
-                        ৭ ডিসেম্বরের মধ্যে ভর্তি হলে অতিরিক্ত ছাড় — মাত্র ৳{{ $layoutPriceBn }}! (কোর্স ফি ৳{{ $layoutRegularPriceBn }})
+                        ৭ ডিসেম্বরের মধ্যে অতিরিক্ত ছাড়ে মাত্র ৳{{ $layoutPriceBn }}! (নিয়মিত ডিসকাউন্ট ৳{{ $layoutStandardDiscountPriceBn }})
                     </span>
                 @else
                     <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-black bg-rose-600 text-white shadow-xs flex-shrink-0">

@@ -7,7 +7,7 @@
     $checkoutBatch = $activeBatch ?? $displayBatch;
     $checkoutIsOpen = isset($isEnrollmentOpen) ? (bool) $isEnrollmentOpen : !is_null($activeBatch);
     $checkoutBatchList = ($openBatches ?? collect())->map(function ($b) use ($course) {
-        $reg = (int) ($b->effective_regular_price ?? $course->regular_price ?? 1499);
+        $reg = (int) ($b->effective_regular_price ?? $course->regular_price ?? 3000);
         $sale = (int) ($b->effective_price ?? $course->effective_price ?? 999);
         return [
             'id' => $b->id,
@@ -27,9 +27,9 @@
         'start_date' => $checkoutBatch?->formatted_start_date ?? 'শীঘ্রই ঘোষণা হবে',
         'schedule' => $checkoutBatch?->formatted_schedule ?? ($course->live_schedule_text ?? 'বৃহস্পতি, শুক্র ও শনি (রাত ৯টা)'),
         'offer_label' => ($checkoutBatch?->offer_label) ?: '৭ ডিসেম্বর পর্যন্ত অতিরিক্ত ছাড়',
-        'regular_price' => (int) ($checkoutBatch?->effective_regular_price ?? $course->regular_price ?? 1499),
+        'regular_price' => (int) ($checkoutBatch?->effective_regular_price ?? $course->regular_price ?? 3000),
         'effective_price' => (int) ($checkoutBatch?->effective_price ?? $course->effective_price ?? 999),
-        'discount_amount' => max(0, (int) ($checkoutBatch?->effective_regular_price ?? $course->regular_price ?? 1499) - (int) ($checkoutBatch?->effective_price ?? $course->effective_price ?? 999)),
+        'discount_amount' => max(0, (int) ($checkoutBatch?->effective_regular_price ?? $course->regular_price ?? 3000) - (int) ($checkoutBatch?->effective_price ?? $course->effective_price ?? 999)),
         'seats_remaining' => $checkoutBatch?->seats_remaining ?? 0,
     ];
 @endphp
@@ -459,15 +459,19 @@
                     <!-- Fee calculation -->
                     <div class="pt-3 border-t border-slate-100 space-y-2 text-xs">
                         <div class="flex justify-between text-slate-500" x-show="selectedBatch.regular_price > selectedBatch.effective_price">
-                            <span>কোর্স ফি:</span>
+                            <span>আসল কোর্স ফি:</span>
                             <span class="line-through text-slate-400 font-semibold">৳<span x-text="formatMoney(selectedBatch.regular_price)">{{ number_format($initialBatch['regular_price']) }}</span></span>
+                        </div>
+                        <div class="flex justify-between text-slate-600" x-show="selectedBatch.effective_price < 1499">
+                            <span>নিয়মিত ডিসকাউন্ট মূল্য:</span>
+                            <span class="line-through text-slate-500 font-semibold">৳1,499</span>
                         </div>
                         <div class="flex justify-between text-rose-600 font-bold bg-rose-50 px-2 py-1 rounded-md" x-show="selectedBatch.discount_amount > 0">
                             <span x-text="selectedBatch.offer_label + ':'">{{ $initialBatch['offer_label'] }}:</span>
                             <span>- ৳<span x-text="formatMoney(selectedBatch.discount_amount)">{{ number_format($initialBatch['discount_amount']) }}</span></span>
                         </div>
-                        <div class="text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-1.5 rounded-lg" x-show="selectedBatch.discount_amount > 0">
-                            <i class="fa-solid fa-fire text-rose-600 mr-1"></i> ৭ ডিসেম্বরের মধ্যে ভর্তি হলে অতিরিক্ত ছাড়ে মাত্র ৳<span x-text="formatMoney(selectedBatch.effective_price)">{{ number_format($initialBatch['effective_price']) }}</span>!
+                        <div class="text-[11px] font-semibold text-amber-900 bg-amber-50 border border-amber-200 px-2.5 py-1.5 rounded-lg" x-show="selectedBatch.discount_amount > 0">
+                            <i class="fa-solid fa-fire text-rose-600 mr-1"></i> ৭ ডিসেম্বরের মধ্যে ভর্তি হলে অতিরিক্ত ছাড়ে মাত্র ৳<span x-text="formatMoney(selectedBatch.effective_price)">{{ number_format($initialBatch['effective_price']) }}</span>! (পরে নিয়মিত ডিসকাউন্ট ৳1,499)
                         </div>
                         <div class="flex justify-between text-lg font-black text-slate-900 pt-2 border-t border-dashed border-slate-200">
                             <span>সর্বমোট প্রদেয় ফি:</span>

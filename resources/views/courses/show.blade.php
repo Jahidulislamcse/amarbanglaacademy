@@ -92,9 +92,14 @@
                     </div>
 
                     @if($showRegularPrice > $showPrice)
-                        <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold">
-                            <i class="fa-solid fa-fire text-rose-600 mr-1"></i>
-                            ৭ ডিসেম্বরের মধ্যে ভর্তি হলে অতিরিক্ত ছাড়ে মাত্র ৳{{ number_format($showPrice) }} টাকা!
+                        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 text-xs font-bold space-y-0.5">
+                            <div>
+                                <i class="fa-solid fa-fire text-rose-600 mr-1"></i>
+                                ৭ ডিসেম্বরের মধ্যে ভর্তি হলে অতিরিক্ত ছাড়ে মাত্র ৳{{ number_format($showPrice) }} টাকা!
+                            </div>
+                            <div class="text-[11px] font-medium text-amber-800">
+                                (আসল ফি ৳{{ number_format($showRegularPrice) }} • নিয়মিত ডিসকাউন্ট ৳1,499)
+                            </div>
                         </div>
                     @endif
 

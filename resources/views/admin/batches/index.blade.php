@@ -502,7 +502,7 @@
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1.5">রেগুলার ফি (টাকা)</label>
                         <input type="number" name="regular_price" min="0" step="1"
-                               value="{{ (int) ($primaryCourse?->regular_price ?? 1499) }}"
+                               value="{{ (int) ($primaryCourse?->regular_price ?? 3000) }}"
                                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none font-mono">
                     </div>
                     <div>
@@ -700,7 +700,7 @@ function batchManager() {
             schedule_text: '',
             seat_limit: 50,
             seats_remaining_override: '',
-            regular_price: 1499,
+            regular_price: 3000,
             discount_price: 999,
             discount_badge_text: '',
             offer_label: '',
@@ -720,7 +720,7 @@ function batchManager() {
                 schedule_text: batch.schedule_text || '',
                 seat_limit: batch.seat_limit || 50,
                 seats_remaining_override: batch.seats_remaining_override ?? '',
-                regular_price: batch.regular_price ?? 1499,
+                regular_price: batch.regular_price ?? 3000,
                 discount_price: batch.discount_price ?? 999,
                 discount_badge_text: batch.discount_badge_text || '',
                 offer_label: batch.offer_label || '',

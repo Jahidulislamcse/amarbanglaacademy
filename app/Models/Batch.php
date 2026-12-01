@@ -97,7 +97,7 @@ class Batch extends Model
      */
     public function getEffectiveRegularPriceAttribute(): float
     {
-        return (float) ($this->regular_price ?? $this->course?->regular_price ?? 1499);
+        return (float) ($this->regular_price ?? $this->course?->regular_price ?? 3000);
     }
 
     /**

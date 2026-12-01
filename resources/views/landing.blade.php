@@ -13,7 +13,9 @@
     $heroStartDate = $heroBatch?->formatted_start_date ?? '৫ নভেম্বর ২০২৬';
     $heroSchedule = $heroBatch?->formatted_schedule ?? 'বৃহস্পতি, শুক্র ও শনি রাত ৯টায়';
     $heroPrice = (int) ($heroBatch?->effective_price ?? $flagshipCourse?->effective_price ?? 999);
-    $heroRegularPrice = (int) ($heroBatch?->effective_regular_price ?? $flagshipCourse?->regular_price ?? 1499);
+    $heroRegularPrice = (int) ($heroBatch?->effective_regular_price ?? $flagshipCourse?->regular_price ?? 3000);
+    $heroStandardDiscountPrice = 1499;
+    $heroStandardDiscountPriceBn = \App\Models\Batch::toBanglaNumber(number_format($heroStandardDiscountPrice));
     $heroDiscountPct = (int) ($heroBatch?->discount_percentage ?? $flagshipCourse?->discount_percentage ?? 0);
     $heroPriceBn = \App\Models\Batch::toBanglaNumber(number_format($heroPrice));
     $heroRegularPriceBn = \App\Models\Batch::toBanglaNumber(number_format($heroRegularPrice));
@@ -85,7 +87,7 @@
                 </h1>
 
                 <!-- Subtitle / Value proposition -->
-                <p class="text-sm sm:text-base lg:text-lg text-slate-200 max-w-2xl mx-auto lg:mx-0 leading-relaxed font-normal">
+                <p class="text-base sm:text-lg lg:text-xl text-slate-200 max-w-2xl mx-auto lg:mx-0 leading-relaxed font-normal">
                     একটি কোর্সেই সাংবাদিকতার তিনটি গুরুত্বপূর্ণ ক্ষেত্র শেখার সুযোগ: <strong class="text-amber-300 font-bold">সাংবাদিকতা</strong>, <strong class="text-emerald-300 font-bold">আইন</strong> এবং ক্যামেরার সামনে <strong class="text-teal-300 font-bold">উপস্থাপনা</strong>। সরাসরি গণমাধ্যম ও সুপ্রিম কোর্টের শীর্ষ বিশেষজ্ঞদের সাথে ১২টি ইন্টারঅ্যাক্টিভ লাইভ ক্লাস।
                 </p>
 
@@ -143,28 +145,38 @@
 
                 <!-- Special Discount Banner OR Enrollment Closed Notice -->
                 @if($heroIsOpen)
-                    <div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-amber-950/90 via-slate-900 to-emerald-950/90 border-2 border-amber-500/60 shadow-xl">
+                    <div class="p-4 sm:p-6 rounded-2xl bg-gradient-to-br from-amber-950 via-slate-900 to-emerald-950 border-2 border-amber-400/80 shadow-2xl shadow-amber-500/15 ring-1 ring-amber-400/30 relative overflow-hidden">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-center sm:text-left">
-                            <div>
+                            <div class="space-y-1.5">
                                 <div class="flex items-center justify-center sm:justify-start gap-2 flex-wrap">
-                                    <span class="px-2.5 py-0.5 rounded text-[11px] font-black bg-rose-600 text-white uppercase tracking-wider">
-                                        ৭ ডিসেম্বর স্পেশাল ছাড়
+                                    <span class="px-3 py-1 rounded-full text-xs font-black bg-gradient-to-r from-rose-600 to-amber-500 text-white uppercase tracking-wider shadow-md animate-pulse">
+                                        <i class="fa-solid fa-fire mr-1"></i> ৭ ডিসেম্বর পর্যন্ত অতিরিক্ত ছাড়!
                                     </span>
-                                    <span class="text-xs text-amber-200 font-semibold">৭ ডিসেম্বরের মধ্যে ভর্তি হলে অতিরিক্ত ছাড়!</span>
-                                </div>
-                                <div class="flex items-baseline justify-center sm:justify-start gap-3 mt-1 flex-wrap">
-                                    <span class="text-3xl sm:text-4xl font-black text-amber-400">মাত্র ৳{{ $heroPriceBn }}</span>
-                                    @if($heroRegularPrice > $heroPrice)
-                                        <span class="text-sm text-slate-300 line-through">কোর্স ফি: ৳{{ $heroRegularPriceBn }}</span>
-                                    @endif
                                     @if($heroDiscountPct > 0)
-                                        <span class="text-xs font-bold text-emerald-400 bg-emerald-900/80 px-2 py-0.5 rounded">{{ $heroDiscountPctBn }}% অতিরিক্ত ছাড়</span>
+                                        <span class="text-xs font-extrabold text-emerald-300 bg-emerald-900/90 border border-emerald-500/40 px-2.5 py-0.5 rounded-full">মোট {{ $heroDiscountPctBn }}% সাশ্রয়</span>
                                     @endif
                                 </div>
+
+                                <div class="flex items-baseline justify-center sm:justify-start gap-3 pt-1 flex-wrap">
+                                    <span class="text-3xl sm:text-5xl font-black text-amber-400 drop-shadow">মাত্র ৳{{ $heroPriceBn }}</span>
+                                    <div class="flex items-center gap-2 flex-wrap text-sm sm:text-base">
+                                        @if($heroStandardDiscountPrice > $heroPrice)
+                                            <span class="text-slate-200 line-through font-semibold">নিয়মিত ডিসকাউন্ট: ৳{{ $heroStandardDiscountPriceBn }}</span>
+                                        @endif
+                                        @if($heroRegularPrice > $heroStandardDiscountPrice)
+                                            <span class="text-slate-400 line-through">আসল ফি: ৳{{ $heroRegularPriceBn }}</span>
+                                        @endif
+                                    </div>
+                                </div>
+
+                                <p class="text-xs sm:text-sm text-amber-200 font-semibold">
+                                    <i class="fa-solid fa-bolt text-amber-400 mr-1"></i>
+                                    ৭ ডিসেম্বরের মধ্যে ভর্তি হলে অতিরিক্ত ৳৫০০ ছাড়ে মাত্র ৳{{ $heroPriceBn }}! (পরবর্তীতে নিয়মিত ডিসকাউন্ট ৳{{ $heroStandardDiscountPriceBn }} প্রযোজ্য হবে)
+                                </p>
                             </div>
                             <div class="flex-shrink-0">
-                                <span class="text-[11px] text-amber-300 font-semibold block sm:text-right">
-                                    <i class="fa-solid fa-bolt mr-1"></i> আসন সংখ্যা সীমিত! ({{ $heroSeatsRemainingBn }}টি বাকি)
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-950/80 border border-rose-500/40 text-xs text-amber-200 font-bold">
+                                    <i class="fa-solid fa-users text-amber-400"></i> আসন সীমিত ({{ $heroSeatsRemainingBn }}টি বাকি)
                                 </span>
                             </div>
                         </div>
@@ -407,7 +419,7 @@
             <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">
                 এই কোর্সটি কি আপনার জন্য?
             </h2>
-            <p class="text-slate-500 text-xs sm:text-sm mt-1">
+            <p class="text-slate-600 text-sm sm:text-base mt-2">
                 নিজের সাথে মিলিয়ে নিন নিচের প্রশ্নগুলোর উত্তর:
             </p>
         </div>
@@ -418,8 +430,8 @@
                 <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs sm:text-sm font-bold">
                     ১
                 </div>
-                <h3 class="font-bold text-sm sm:text-base text-slate-900">আপনি কি সাংবাদিকতা করছেন?</h3>
-                <p class="text-xs text-slate-600 leading-relaxed">
+                <h3 class="font-bold text-base sm:text-lg text-slate-900">আপনি কি সাংবাদিকতা করছেন?</h3>
+                <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
                     পেশাগত ক্যারিয়ারে আরও শক্ত অবস্থান তৈরি করতে চান, ক্রাইম রিপোর্টিং ও তথ্য যাচাইয়ের আধুনিক কৌশল শিখতে চান।
                 </p>
             </div>
@@ -428,8 +440,8 @@
                 <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs sm:text-sm font-bold">
                     ২
                 </div>
-                <h3 class="font-bold text-sm sm:text-base text-slate-900">নাকি সাংবাদিকতা পেশায় নতুন আসতে চান?</h3>
-                <p class="text-xs text-slate-600 leading-relaxed">
+                <h3 class="font-bold text-base sm:text-lg text-slate-900">নাকি সাংবাদিকতা পেশায় নতুন আসতে চান?</h3>
+                <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
                     কোনো পূর্ব অভিজ্ঞতা ছাড়াই প্রিন্ট, অনলাইন বা টেলিভিশন মিডিয়ায় পেশাদার সাংবাদিক হিসেবে আত্মপ্রকাশ করতে চান।
                 </p>
             </div>
@@ -438,8 +450,8 @@
                 <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs sm:text-sm font-bold">
                     ৩
                 </div>
-                <h3 class="font-bold text-sm sm:text-base text-slate-900">সঠিকভাবে সংবাদ তৈরি ও সোর্স ম্যানেজমেন্ট করতে চান?</h3>
-                <p class="text-xs text-slate-600 leading-relaxed">
+                <h3 class="font-bold text-base sm:text-lg text-slate-900">সঠিকভাবে সংবাদ তৈরি ও সোর্স ম্যানেজমেন্ট করতে চান?</h3>
+                <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
                     সংবাদ সংগ্রহ করতে চান, কিন্তু জানেন না কীভাবে একটি সংবাদ সঠিকভাবে তৈরি ও তথ্য যাচাই (Fact Checking) করতে হয়।
                 </p>
             </div>
@@ -448,8 +460,8 @@
                 <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs sm:text-sm font-bold">
                     ৪
                 </div>
-                <h3 class="font-bold text-sm sm:text-base text-slate-900">সাংবাদিকতার আইন ও সুরক্ষা জানতে চান?</h3>
-                <p class="text-xs text-slate-600 leading-relaxed">
+                <h3 class="font-bold text-base sm:text-lg text-slate-900">সাংবাদিকতার আইন ও সুরক্ষা জানতে চান?</h3>
+                <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
                     সাংবিধানিক অধিকার, মানহানি মামলা থেকে বাঁচার উপায়, সাইবার আইন এবং আদালতবিষয়ক রিপোর্টিংয়ের সতর্কতা আয়ত্ত করতে চান।
                 </p>
             </div>
@@ -458,15 +470,15 @@
                 <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs sm:text-sm font-bold">
                     ৫
                 </div>
-                <h3 class="font-bold text-sm sm:text-base text-slate-900">ক্যামেরার সামনে আত্মবিশ্বাসের সঙ্গে সংবাদ উপস্থাপনা করতে চান?</h3>
-                <p class="text-xs text-slate-600 leading-relaxed">
+                <h3 class="font-bold text-base sm:text-lg text-slate-900">ক্যামেরার সামনে আত্মবিশ্বাসের সঙ্গে সংবাদ উপস্থাপনা করতে চান?</h3>
+                <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
                     শুদ্ধ বাংলা উচ্চারণ, ভয়েস মড্যুলেশন, টেলিপ্রম্পটার পাঠ এবং লাইভ ব্রডকাস্টিংয়ে জড়তা কাটিয়ে পেশাদার উপস্থাপক হতে চান।
                 </p>
             </div>
 
         </div>
 
-        <div class="mt-6 sm:mt-8 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-center text-emerald-900 text-xs sm:text-sm font-semibold">
+        <div class="mt-6 sm:mt-8 p-4 sm:p-5 rounded-2xl bg-emerald-50 border border-emerald-200 text-center text-emerald-900 text-sm sm:text-base font-semibold">
             ✨ আপনার উত্তর যদি ‘হ্যাঁ’ হয়ে থাকে, তবে “সাংবাদিকতা, আইন ও উপস্থাপনা” কোর্সটি আপনার দক্ষতা ও ক্যারিয়ার গড়ার সেরা সুযোগ!
         </div>
 
@@ -485,7 +497,7 @@
             <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">
                 কোর্সে যা যা শিখবেন
             </h2>
-            <p class="text-slate-500 text-xs sm:text-sm mt-1">
+            <p class="text-slate-600 text-sm sm:text-base mt-2">
                 তাত্ত্বিক নয়, সম্পূর্ণ বাস্তবধর্মী ও প্রায়োগিক প্রশিক্ষণ
             </p>
         </div>
@@ -496,8 +508,8 @@
                 <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg sm:text-xl">
                     <i class="fa-solid fa-magnifying-glass"></i>
                 </div>
-                <h3 class="font-bold text-sm sm:text-base text-slate-900">সংবাদ সংগ্রহ ও তথ্য যাচাই</h3>
-                <p class="text-xs text-slate-600 leading-relaxed">
+                <h3 class="font-bold text-base sm:text-lg text-slate-900">সংবাদ সংগ্রহ ও তথ্য যাচাই</h3>
+                <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
                     নির্ভরযোগ্য তথ্য সংগ্রহ, সোর্স তৈরির আধুনিক কৌশল, ফ্যাক্ট চেকিং ও ডিজিটাল টুলস দিয়ে ভুয়া তথ্য ফিল্টারিং।
                 </p>
             </div>
@@ -506,8 +518,8 @@
                 <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center text-lg sm:text-xl">
                     <i class="fa-solid fa-newspaper"></i>
                 </div>
-                <h3 class="font-bold text-sm sm:text-base text-slate-900">রিপোর্ট লেখা ও ক্রাইম রিপোর্টিং</h3>
-                <p class="text-xs text-slate-600 leading-relaxed">
+                <h3 class="font-bold text-base sm:text-lg text-slate-900">রিপোর্ট লেখা ও ক্রাইম রিপোর্টিং</h3>
+                <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
                     ইনভার্টেড পিরামিড পদ্ধতি, আকর্ষণীয় শিরোনাম তৈরি, ক্রাইম সিন কভার ও গভীর অনুসন্ধানী প্রতিবেদন লেখার কৌশল।
                 </p>
             </div>
@@ -516,8 +528,8 @@
                 <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg sm:text-xl">
                     <i class="fa-solid fa-user-secret"></i>
                 </div>
-                <h3 class="font-bold text-sm sm:text-base text-slate-900">অনুসন্ধানী সাংবাদিকতার কৌশল</h3>
-                <p class="text-xs text-slate-600 leading-relaxed">
+                <h3 class="font-bold text-base sm:text-lg text-slate-900">অনুসন্ধানী সাংবাদিকতার কৌশল</h3>
+                <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
                     গোপনীয় নথিপত্র অনুসন্ধান, দুর্নীতির প্রমাণ সংগ্রহ এবং সাংবাদিকের ব্যক্তিগত সুরক্ষার গুরুত্বপূর্ণ গাইডলাইন।
                 </p>
             </div>
@@ -526,8 +538,8 @@
                 <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center text-lg sm:text-xl">
                     <i class="fa-solid fa-scale-balanced"></i>
                 </div>
-                <h3 class="font-bold text-sm sm:text-base text-slate-900">সংবিধান ও সাংবাদিকতার আইন</h3>
-                <p class="text-xs text-slate-600 leading-relaxed">
+                <h3 class="font-bold text-base sm:text-lg text-slate-900">সংবিধান ও সাংবাদিকতার আইন</h3>
+                <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
                     সাংবাদিকের সাংবিধানিক অধিকার, গণমাধ্যমের স্বাধীনতা, মানহানি মামলা থেকে বাঁচার কৌশল ও আদালত রিপোর্টিং।
                 </p>
             </div>
@@ -536,8 +548,8 @@
                 <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center text-lg sm:text-xl">
                     <i class="fa-solid fa-tv"></i>
                 </div>
-                <h3 class="font-bold text-sm sm:text-base text-slate-900">নিউজ প্রেজেন্টেশন ও টেলিপ্রম্পটার</h3>
-                <p class="text-xs text-slate-600 leading-relaxed">
+                <h3 class="font-bold text-base sm:text-lg text-slate-900">নিউজ প্রেজেন্টেশন ও টেলিপ্রম্পটার</h3>
+                <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
                     টেলিভিশন ও ডিজিটাল স্টুডিওতে টেলিপ্রম্পটার ব্যবহার, ক্যামেরা ফেসিং এবং লাইভ ব্রডকাস্টিংয়ে সাবলীল কথা বলা।
                 </p>
             </div>
@@ -546,8 +558,8 @@
                 <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center text-lg sm:text-xl">
                     <i class="fa-solid fa-microphone"></i>
                 </div>
-                <h3 class="font-bold text-sm sm:text-base text-slate-900">সাক্ষাৎকার ও লাইভ ক্যামেরা ট্রেনিং</h3>
-                <p class="text-xs text-slate-600 leading-relaxed">
+                <h3 class="font-bold text-base sm:text-lg text-slate-900">সাক্ষাৎকার ও লাইভ ক্যামেরা ট্রেনিং</h3>
+                <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
                     গুরুত্বপূর্ণ ব্যক্তিদের মুখোমুখি সাক্ষাৎকার গ্রহণ, ক্রস-কোশ্চেনিং এবং ব্রেকিং নিউজে স্পট রিপোর্টিং কলাকৌশল।
                 </p>
             </div>
@@ -569,7 +581,7 @@
             <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">
                 কোর্সের সম্মানিত প্রশিক্ষকবৃন্দ
             </h2>
-            <p class="text-slate-500 text-xs sm:text-sm mt-1">
+            <p class="text-slate-600 text-sm sm:text-base mt-2">
                 দেশবরেণ্য ক্রাইম রিপোর্টার, সুপ্রিম কোর্টের আইনজীবী ও টিভি উপস্থাপকের সরাসরি দিকনির্দেশনা
             </p>
         </div>
@@ -586,16 +598,16 @@
                         <div>
                             <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 uppercase">সাংবাদিকতা ও ক্রাইম</span>
                             <h3 class="text-base sm:text-lg font-bold text-slate-900 mt-0.5">সাংবাদিক নাজীর আহম্মেদ খান</h3>
-                            <p class="text-xs text-emerald-700 font-semibold">সিনিয়র ক্রাইম রিপোর্টার</p>
+                            <p class="text-xs sm:text-sm text-emerald-700 font-semibold">সিনিয়র ক্রাইম রিপোর্টার</p>
                         </div>
                     </div>
 
-                    <p class="text-xs text-slate-600 leading-relaxed">
+                    <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
                         ২০০৮ সাল থেকে বিভিন্ন গণমাধ্যমে কাজের অভিজ্ঞতা এবং দীর্ঘদিনের ক্রাইম রিপোর্টিংয়ের বাস্তব অভিজ্ঞতা থেকে তিনি শেখাবেন সংবাদ সংগ্রহ, তথ্য যাচাই, সোর্স ম্যানেজমেন্ট, ক্রাইম রিপোর্টিং ও সংবাদ প্রতিবেদন তৈরির কৌশল।
                     </p>
                 </div>
 
-                <div class="pt-3 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
+                <div class="pt-3 border-t border-slate-200 flex items-center justify-between text-xs sm:text-sm text-slate-500">
                     <span class="font-semibold text-slate-700"><i class="fa-solid fa-clock mr-1 text-emerald-600"></i> ২০০৮ সাল থেকে অভিজ্ঞ</span>
                     <span class="text-emerald-700 font-bold">কোর্স ব্যবস্থাপক</span>
                 </div>
@@ -611,16 +623,16 @@
                         <div>
                             <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-100 text-teal-800 uppercase">আইন ও সংবিধান</span>
                             <h3 class="text-base sm:text-lg font-bold text-slate-900 mt-0.5">ব্যারিস্টার মেহেদী হাসান</h3>
-                            <p class="text-xs text-teal-700 font-semibold">আইনজীবী, বাংলাদেশ সুপ্রিম কোর্ট</p>
+                            <p class="text-xs sm:text-sm text-teal-700 font-semibold">আইনজীবী, বাংলাদেশ সুপ্রিম কোর্ট</p>
                         </div>
                     </div>
 
-                    <p class="text-xs text-slate-600 leading-relaxed">
+                    <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
                         তাঁর কাছ থেকে জানতে পারবেন সাংবাদিকের আইনগত অধিকার ও দায়িত্ব, সংবিধান, মানহানি, ব্যক্তিগত গোপনীয়তা, আদালতবিষয়ক রিপোর্টিং এবং সংবাদ প্রকাশের ক্ষেত্রে প্রয়োজনীয় আইনগত সতর্কতা।
                     </p>
                 </div>
 
-                <div class="pt-3 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
+                <div class="pt-3 border-t border-slate-200 flex items-center justify-between text-xs sm:text-sm text-slate-500">
                     <span class="font-semibold text-slate-700"><i class="fa-solid fa-scale-balanced mr-1 text-teal-600"></i> সুপ্রিম কোর্ট আইনজীবী</span>
                     <span class="text-teal-700 font-bold">আইন বিশেষজ্ঞ</span>
                 </div>
@@ -636,11 +648,11 @@
                         <div>
                             <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-800 uppercase">উপস্থাপনা ও ভয়েস</span>
                             <h3 class="text-base sm:text-lg font-bold text-slate-900 mt-0.5">আরিফ সরকার</h3>
-                            <p class="text-xs text-rose-700 font-semibold">সংবাদ উপস্থাপক (জি টিভিসহ বিভিন্ন চ্যানেল)</p>
+                            <p class="text-xs sm:text-sm text-rose-700 font-semibold">সংবাদ উপস্থাপক (জি টিভিসহ বিভিন্ন চ্যানেল)</p>
                         </div>
                     </div>
 
-                    <p class="text-xs text-slate-600 leading-relaxed">
+                    <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
                         জি টিভিসহ বিভিন্ন টেলিভিশন চ্যানেলের উপস্থাপক হিসেবে রয়েছে দীর্ঘদিনের বাস্তব অভিজ্ঞতা। তিনি শেখাবেন সংবাদ উপস্থাপনা, শুদ্ধ উচ্চারণ, কণ্ঠস্বর নিয়ন্ত্রণ, টেলিপ্রম্পটার ব্যবহার, সাক্ষাৎকার পরিচালনা ও ক্যামেরার সামনে সাবলীল কথা বলার কৌশল।
                     </p>
                 </div>
@@ -668,7 +680,7 @@
             <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">
                 কোর্স কারিকুলাম ও ১২টি বিশেষায়িত মডিউল
             </h2>
-            <p class="text-slate-500 text-xs sm:text-sm mt-1">
+            <p class="text-slate-600 text-sm sm:text-base mt-2">
                 সাংবাদিকতা, আইন এবং সংবাদ উপস্থাপনার সমন্বিত পূর্ণাঙ্গ প্রশিক্ষণ রূপরেখা
             </p>
             <div class="flex items-center justify-center gap-2 mt-4 text-xs">
@@ -705,8 +717,8 @@
 
                     <div x-show="openMod === {{ $mod->order }} || openMod === 'all'" 
                          x-transition 
-                         class="p-4 sm:p-5 bg-slate-50/70 border-t border-slate-100 text-xs text-slate-700 space-y-2.5">
-                        <p class="leading-relaxed text-slate-600">{{ $mod->description }}</p>
+                         class="p-4 sm:p-5 bg-slate-50/70 border-t border-slate-100 text-sm sm:text-base text-slate-700 space-y-2.5">
+                        <p class="leading-relaxed text-slate-700">{{ $mod->description }}</p>
                         
                         <div class="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/60">
                             <span class="text-[11px] text-slate-500 font-medium">
@@ -737,40 +749,43 @@
             <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">
                 কোর্স ফি ও বিশেষ ছাড়ের সুবিধা
             </h2>
-            <p class="text-slate-500 text-xs sm:text-sm mt-1">
+            <p class="text-slate-600 text-sm sm:text-base mt-2">
                 @if($heroIsOpen)
-                    ঘরে বসেই বিকাশ, নগদ বা রকেটের মাধ্যমে মাত্র ৳{{ $heroPriceBn }} টাকায় ভর্তি নিশ্চিত করুন
+                    ঘরে বসেই বিকাশ, নগদ বা রকেটের মাধ্যমে ৭ ডিসেম্বরের মধ্যে ভর্তি হলে অতিরিক্ত ছাড়ে মাত্র ৳{{ $heroPriceBn }} টাকায় ভর্তি নিশ্চিত করুন
                 @else
                     বিকাশ, নগদ ও রকেট পেমেন্ট সাপোর্টেড — বর্তমানে {{ $heroBatchName }}-এর অনলাইন ভর্তি বন্ধ রয়েছে
                 @endif
             </p>
         </div>
 
-        <div class="bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-900 text-white rounded-3xl p-5 sm:p-10 shadow-2xl border border-emerald-500/40 space-y-6 sm:space-y-8">
+        <div class="bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-900 text-white rounded-3xl p-5 sm:p-10 shadow-2xl border-2 border-amber-400/50 space-y-6 sm:space-y-8">
             
             <div class="flex flex-col sm:flex-row items-center justify-between pb-6 border-b border-slate-800 gap-4 text-center sm:text-left">
                 <div>
                     @if($heroIsOpen)
-                        <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-400 text-slate-950">
-                            {{ $heroBadgeText }}
+                        <span class="px-3.5 py-1 rounded-full text-xs font-black bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 shadow">
+                            <i class="fa-solid fa-fire text-rose-600 mr-1"></i> ৭ ডিসেম্বর পর্যন্ত অতিরিক্ত ছাড়!
                         </span>
                     @else
                         <span class="px-3 py-1 rounded-full text-xs font-bold bg-rose-600 text-white">
                             <i class="fa-solid fa-lock text-[10px] mr-1"></i> {{ $heroBatchName }} — ভর্তি বন্ধ
                         </span>
                     @endif
-                    <h3 class="text-xl sm:text-2xl font-bold mt-2 text-white">{{ $flagshipCourse->bangla_title ?? 'সাংবাদিকতা, আইন ও উপস্থাপনা' }}</h3>
-                    <p class="text-xs text-slate-300 mt-1">১ মাসের প্রশিক্ষণ কোর্স • মোট ১২টি অনলাইন লাইভ ক্লাস</p>
+                    <h3 class="text-xl sm:text-2xl font-bold mt-2.5 text-white">{{ $flagshipCourse->bangla_title ?? 'সাংবাদিকতা, আইন ও উপস্থাপনা' }}</h3>
+                    <p class="text-sm text-slate-300 mt-1">১ মাসের প্রশিক্ষণ কোর্স • মোট ১২টি অনলাইন লাইভ ক্লাস</p>
                 </div>
                 <div class="text-center sm:text-right">
-                    <div class="flex items-baseline justify-center sm:justify-end gap-2.5">
+                    <div class="flex items-baseline justify-center sm:justify-end gap-2.5 flex-wrap">
                         <span class="text-4xl sm:text-5xl font-black text-amber-400">৳{{ $heroPriceBn }}</span>
-                        @if($heroRegularPrice > $heroPrice)
-                            <span class="text-base text-slate-400 line-through">৳{{ $heroRegularPriceBn }}</span>
+                        @if($heroStandardDiscountPrice > $heroPrice)
+                            <span class="text-base text-slate-200 line-through font-semibold">৳{{ $heroStandardDiscountPriceBn }}</span>
+                        @endif
+                        @if($heroRegularPrice > $heroStandardDiscountPrice)
+                            <span class="text-sm text-slate-400 line-through">আসল ফি: ৳{{ $heroRegularPriceBn }}</span>
                         @endif
                     </div>
                     @if($heroIsOpen)
-                        <span class="text-xs text-rose-400 font-semibold block mt-1">৭ ডিসেম্বরের মধ্যে ভর্তি হলে অতিরিক্ত ছাড়ে মাত্র ৳{{ $heroPriceBn }} (কোর্স ফি ৳{{ $heroRegularPriceBn }})</span>
+                        <span class="text-xs sm:text-sm text-amber-300 font-bold block mt-1.5">৭ ডিসেম্বরের মধ্যে ভর্তি হলে অতিরিক্ত ছাড়ে মাত্র ৳{{ $heroPriceBn }}! (পরে নিয়মিত ডিসকাউন্ট ৳{{ $heroStandardDiscountPriceBn }})</span>
                         <div x-data="batchCountdown('{{ $countdownTargetIso }}')" class="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs shadow-inner">
                             <i class="fa-regular fa-clock text-rose-400 animate-pulse"></i>
                             <span class="text-[11px] font-semibold">ভর্তি বাকি:</span>
@@ -785,7 +800,7 @@
             </div>
 
             <!-- Features Included -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-slate-300">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm sm:text-base text-slate-200">
                 <div class="flex items-center gap-2">
                     <i class="fa-solid fa-circle-check text-emerald-400"></i>
                     <span>১২টি পূর্ণাঙ্গ লাইভ ক্লাস (Zoom & Google Meet)</span>
@@ -868,7 +883,7 @@
             </h2>
         </div>
 
-        <div class="space-y-3 text-xs sm:text-sm">
+        <div class="space-y-3 text-sm sm:text-base">
             
             <div class="bg-white border border-slate-200 rounded-xl overflow-hidden">
                 <button @click="openFaq = (openFaq === 1 ? null : 1)" class="w-full p-4 sm:p-5 text-left flex items-center justify-between font-bold text-slate-900 hover:bg-emerald-50/40 transition">
@@ -936,7 +951,7 @@
         <h2 class="text-2xl sm:text-4xl font-black">
             সাংবাদিকতা ও উপস্থাপনায় নিজেকে একধাপ এগিয়ে রাখুন
         </h2>
-        <p class="text-emerald-100 text-xs sm:text-sm max-w-xl mx-auto">
+        <p class="text-emerald-100 text-sm sm:text-base max-w-xl mx-auto leading-relaxed">
             @if($heroIsOpen)
                 {{ $heroBatchName }}-এর {{ $heroSeatLimitBn }}টি সীমিত আসনের মধ্যে আপনার আসনটি নিশ্চিত করতে আজই ভর্তি সম্পন্ন করুন।
             @else
