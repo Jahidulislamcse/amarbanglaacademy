@@ -850,6 +850,11 @@
                                     <i class="fa-solid fa-award"></i>
                                     <span>সনদপত্র দেখুন ও প্রিন্ট করুন</span>
                                 </a>
+                                <button type="button" onclick="openPhotocardModal('studentPhotocardModal')"
+                                   class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-amber-500/20 transition cursor-pointer">
+                                    <i class="fa-solid fa-camera-retro"></i>
+                                    <span>ফটোকার্ড ডাউনলোড</span>
+                                </button>
                                 <a href="{{ route('certificates.verify', $certificate->certificate_number) }}" target="_blank"
                                    class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold text-xs transition">
                                     <i class="fa-solid fa-shield-check text-emerald-400"></i>
@@ -857,6 +862,14 @@
                                 </a>
                             </div>
                         </div>
+
+                        <x-photocard-generator
+                            modalId="studentPhotocardModal"
+                            :studentName="$certificate->student_name"
+                            :courseTitle="$certificate->course_title"
+                            :batchName="$certificate->batch_name ?? '১ম ব্যাচ'"
+                            :certificateNumber="$certificate->certificate_number"
+                        />
 
                         <!-- Right QR & Visual Mockup -->
                         <div class="lg:col-span-4 flex flex-col items-center justify-center p-4 rounded-2xl bg-slate-900/90 border border-slate-800 text-center">

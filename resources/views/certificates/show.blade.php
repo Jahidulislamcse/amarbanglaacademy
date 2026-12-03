@@ -162,6 +162,10 @@
                         class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">
                     <i class="fa-regular fa-copy"></i> লিংক কপি
                 </button>
+                <button type="button" onclick="openPhotocardModal('certPhotocardModal')"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow-sm transition cursor-pointer">
+                    <i class="fa-solid fa-camera-retro"></i> ফটোকার্ড তৈরি করুন
+                </button>
                 <button type="button" onclick="openDownloadWarningModal()"
                         class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 text-xs font-extrabold shadow-md transition cursor-pointer">
                     <i class="fa-solid fa-print"></i> প্রিন্ট / PDF সংরক্ষণ
@@ -392,6 +396,14 @@
             window.print();
         }
     </script>
+
+    <x-photocard-generator
+        modalId="certPhotocardModal"
+        :studentName="$certificate->student_name"
+        :courseTitle="$certificate->course_title"
+        :batchName="$certificate->batch_name ?? '১ম ব্যাচ'"
+        :certificateNumber="$certificate->certificate_number"
+    />
 
     @if($autoPrint ?? false)
     <script>

@@ -243,6 +243,9 @@ class CertificateSystemTest extends TestCase
         $response->assertSee('ব্যারিস্টার মেহেদী হাসান');
         $response->assertSee('আরিফ সরকার');
         $response->assertSee('মো: জাহিদুল ইসলাম');
+        $response->assertSee('ফটোকার্ড তৈরি করুন');
+        $response->assertSee('certPhotocardModal');
+        $response->assertSee('ফটোকার্ড ডাউনলোড করুন (PNG)');
         $response->assertSee('ABA-2026-B1-PRINT01');
     }
 
@@ -269,6 +272,8 @@ class CertificateSystemTest extends TestCase
         $response->assertSee('অভিনন্দন! আপনার সনদপত্র ইস্যু করা হয়েছে');
         $response->assertSee('ABA-2026-B1-DASH01');
         $response->assertSee(route('certificates.show', 'ABA-2026-B1-DASH01'));
+        $response->assertSee('ফটোকার্ড ডাউনলোড');
+        $response->assertSee('studentPhotocardModal');
     }
 
     public function test_student_dashboard_displays_progress_when_certificate_not_yet_issued(): void
