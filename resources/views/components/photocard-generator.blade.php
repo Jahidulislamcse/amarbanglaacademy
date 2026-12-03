@@ -189,80 +189,134 @@
         const certNumber = canvas.dataset.cert || '';
         const siteUrl = canvas.dataset.site || 'amarbanglaacademy.com';
 
-        // 1. Background gradient
-        const bgGrad = ctx.createLinearGradient(0, 0, W, H);
-        bgGrad.addColorStop(0, '#022c22');
-        bgGrad.addColorStop(0.5, '#0f172a');
-        bgGrad.addColorStop(1, '#064e3b');
+        // 1. Deep Royal Emerald-Obsidian Studio Background
+        const bgGrad = ctx.createRadialGradient(W * 0.5, H * 0.34, 80, W * 0.5, H * 0.5, W * 0.78);
+        bgGrad.addColorStop(0, '#065f46');
+        bgGrad.addColorStop(0.45, '#03281f');
+        bgGrad.addColorStop(1, '#050b16');
         ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, W, H);
 
-        // Ambient glow circles
+        // Subtle diagonal editorial light beams & geometric grid accents
         ctx.save();
-        ctx.fillStyle = 'rgba(245, 158, 11, 0.12)';
+        const beamGrad = ctx.createLinearGradient(0, 0, W, H);
+        beamGrad.addColorStop(0, 'rgba(251, 191, 36, 0.08)');
+        beamGrad.addColorStop(0.5, 'rgba(16, 185, 129, 0.03)');
+        beamGrad.addColorStop(1, 'rgba(251, 191, 36, 0.07)');
+        ctx.fillStyle = beamGrad;
         ctx.beginPath();
-        ctx.arc(W * 0.88, H * 0.14, 210, 0, Math.PI * 2);
+        ctx.moveTo(0, 0);
+        ctx.lineTo(W * 0.45, 0);
+        ctx.lineTo(W, H * 0.65);
+        ctx.lineTo(W, H);
+        ctx.lineTo(W * 0.55, H);
+        ctx.lineTo(0, H * 0.35);
+        ctx.closePath();
         ctx.fill();
 
-        ctx.fillStyle = 'rgba(16, 185, 129, 0.14)';
-        ctx.beginPath();
-        ctx.arc(W * 0.12, H * 0.82, 240, 0, Math.PI * 2);
-        ctx.fill();
+        // Subtle decorative dots top-right & bottom-left
+        ctx.fillStyle = 'rgba(251, 191, 36, 0.14)';
+        for (let r = 0; r < 5; r++) {
+            for (let c = 0; c < 5; c++) {
+                ctx.beginPath();
+                ctx.arc(W - 140 + c * 18, 175 + r * 18, 2.5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
         ctx.restore();
 
-        // Outer gold border frame
-        ctx.strokeStyle = '#d97706';
-        ctx.lineWidth = 6;
-        drawRoundedRect(ctx, 26, 26, W - 52, H - 52, 28);
+        // 2. Brushed Metallic Gold Outer Frame + Inner Hairline
+        const goldBorder = ctx.createLinearGradient(0, 0, W, H);
+        goldBorder.addColorStop(0, '#fde68a');
+        goldBorder.addColorStop(0.3, '#d97706');
+        goldBorder.addColorStop(0.65, '#fef08a');
+        goldBorder.addColorStop(1, '#b45309');
+
+        ctx.strokeStyle = goldBorder;
+        ctx.lineWidth = 7;
+        drawRoundedRect(ctx, 24, 24, W - 48, H - 48, 30);
         ctx.stroke();
 
-        ctx.strokeStyle = 'rgba(16, 185, 129, 0.5)';
+        ctx.strokeStyle = 'rgba(167, 243, 208, 0.35)';
         ctx.lineWidth = 2;
         drawRoundedRect(ctx, 38, 38, W - 76, H - 76, 22);
         ctx.stroke();
 
-        // 2. Top Header: Logo Pill + Title
+        // 3. Top Header: White Logo Card (left) + Graduate Badge (right)
         if (state.logoImg) {
+            ctx.save();
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+            ctx.shadowBlur = 16;
+            ctx.shadowOffsetY = 6;
             ctx.fillStyle = '#ffffff';
-            drawRoundedRect(ctx, 64, 62, 210, 74, 16);
+            drawRoundedRect(ctx, 64, 58, 224, 76, 18);
             ctx.fill();
-            const ratio = Math.min(182 / state.logoImg.width, 54 / state.logoImg.height);
+            ctx.restore();
+
+            const ratio = Math.min(194 / state.logoImg.width, 54 / state.logoImg.height);
             const lw = state.logoImg.width * ratio;
             const lh = state.logoImg.height * ratio;
-            ctx.drawImage(state.logoImg, 64 + (210 - lw) / 2, 62 + (74 - lh) / 2, lw, lh);
+            ctx.drawImage(state.logoImg, 64 + (224 - lw) / 2, 58 + (76 - lh) / 2, lw, lh);
         }
 
-        ctx.textAlign = 'right';
-        ctx.fillStyle = '#fbbf24';
-        ctx.font = 'bold 24px "Hind Siliguri", sans-serif';
-        ctx.fillText('আমার বাংলা একাডেমি', W - 68, 92);
-        ctx.fillStyle = '#a7f3d0';
-        ctx.font = '600 18px "Hind Siliguri", sans-serif';
-        ctx.fillText('অফিসিয়াল কোর্স সমাপনী ফটোকার্ড', W - 68, 122);
-
-        // 3. Center Portrait Frame
-        const cx = W / 2;
-        const cy = 350;
-        const radius = 165;
-
-        // Outer gold ring
+        // Top-right Official Graduate Pill
         ctx.save();
+        ctx.fillStyle = 'rgba(251, 191, 36, 0.14)';
+        drawRoundedRect(ctx, W - 360, 62, 296, 68, 18);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.65)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#fde68a';
+        ctx.font = '800 22px "Hind Siliguri", sans-serif';
+        ctx.fillText('কোর্স সমাপনী সম্মাননা', W - 82, 92);
+        ctx.fillStyle = '#a7f3d0';
+        ctx.font = '700 17px "Hind Siliguri", sans-serif';
+        ctx.fillText((certNumber ? certNumber + '  •  ' : '') + batchName, W - 82, 118);
+        ctx.restore();
+
+        // 4. Studio-Lit Portrait Frame
+        const cx = W / 2;
+        const cy = 335;
+        const radius = 172;
+
+        // Soft golden studio halo behind portrait
+        ctx.save();
+        const haloGrad = ctx.createRadialGradient(cx, cy, radius * 0.7, cx, cy, radius + 65);
+        haloGrad.addColorStop(0, 'rgba(251, 191, 36, 0.35)');
+        haloGrad.addColorStop(0.6, 'rgba(16, 185, 129, 0.14)');
+        haloGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = haloGrad;
         ctx.beginPath();
-        ctx.arc(cx, cy, radius + 12, 0, Math.PI * 2);
+        ctx.arc(cx, cy, radius + 65, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Outer metallic gold ring
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius + 13, 0, Math.PI * 2);
         const ringGrad = ctx.createLinearGradient(cx - radius, cy - radius, cx + radius, cy + radius);
-        ringGrad.addColorStop(0, '#fbbf24');
-        ringGrad.addColorStop(0.5, '#10b981');
-        ringGrad.addColorStop(1, '#f59e0b');
+        ringGrad.addColorStop(0, '#fef08a');
+        ringGrad.addColorStop(0.35, '#f59e0b');
+        ringGrad.addColorStop(0.7, '#10b981');
+        ringGrad.addColorStop(1, '#fbbf24');
         ctx.fillStyle = ringGrad;
         ctx.fill();
 
-        // Inner circular clip for user image
+        // Crisp white inner mat
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius + 5, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+
+        // Inner circular clip for user photo
         ctx.beginPath();
         ctx.arc(cx, cy, radius, 0, Math.PI * 2);
         ctx.closePath();
         ctx.clip();
 
-        ctx.fillStyle = '#1e293b';
+        ctx.fillStyle = '#0f172a';
         ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
 
         if (state.userImg) {
@@ -273,62 +327,102 @@
             const dh = img.height * finalScale;
             ctx.drawImage(img, cx - dw / 2, cy - dh / 2 + offsetY, dw, dh);
         } else {
-            ctx.fillStyle = '#64748b';
+            ctx.fillStyle = '#94a3b8';
             ctx.textAlign = 'center';
-            ctx.font = 'bold 24px "Hind Siliguri", sans-serif';
-            ctx.fillText('আপনার ছবি', cx, cy - 6);
-            ctx.font = '500 18px "Hind Siliguri", sans-serif';
-            ctx.fillText('বাম পাশ থেকে আপলোড করুন', cx, cy + 26);
+            ctx.font = 'bold 26px "Hind Siliguri", sans-serif';
+            ctx.fillText('আপনার ছবি এখানে', cx, cy - 8);
+            ctx.font = '500 19px "Hind Siliguri", sans-serif';
+            ctx.fillStyle = '#64748b';
+            ctx.fillText('বাম পাশ থেকে ছবি আপলোড করুন', cx, cy + 28);
         }
         ctx.restore();
 
-        // 4. Completion Badge
-        ctx.fillStyle = '#f59e0b';
-        drawRoundedRect(ctx, cx - 190, 542, 380, 46, 23);
+        // 5. Overlapping Gold Metallic Ribbon Badge across bottom of portrait
+        ctx.save();
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+        ctx.shadowBlur = 18;
+        ctx.shadowOffsetY = 6;
+        const ribbonGrad = ctx.createLinearGradient(cx - 230, 496, cx + 230, 548);
+        ribbonGrad.addColorStop(0, '#f59e0b');
+        ribbonGrad.addColorStop(0.5, '#fde047');
+        ribbonGrad.addColorStop(1, '#d97706');
+        ctx.fillStyle = ribbonGrad;
+        drawRoundedRect(ctx, cx - 230, 494, 460, 52, 26);
         ctx.fill();
+        ctx.restore();
+
         ctx.textAlign = 'center';
         ctx.fillStyle = '#022c22';
-        ctx.font = '800 22px "Hind Siliguri", sans-serif';
-        ctx.fillText('সফলভাবে কোর্স সম্পন্ন করেছি!', cx, 573);
+        ctx.font = '800 23px "Hind Siliguri", sans-serif';
+        ctx.fillText('★  সফলভাবে কোর্স সম্পন্ন করেছি!  ★', cx, 528);
 
-        // 5. Student Name & Course Info
+        // 6. Student Name (auto-scaled so long names never clip)
+        let nameFontSize = 48;
+        ctx.font = `800 ${nameFontSize}px "Hind Siliguri", sans-serif`;
+        while (ctx.measureText(studentName).width > W - 150 && nameFontSize > 28) {
+            nameFontSize -= 2;
+            ctx.font = `800 ${nameFontSize}px "Hind Siliguri", sans-serif`;
+        }
+        ctx.save();
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
+        ctx.shadowBlur = 12;
         ctx.fillStyle = '#ffffff';
-        ctx.font = '800 44px "Hind Siliguri", sans-serif';
-        ctx.fillText(studentName, cx, 646);
+        ctx.fillText(studentName, cx, 610);
+        ctx.restore();
 
-        ctx.fillStyle = '#34d399';
-        ctx.font = '800 32px "Hind Siliguri", sans-serif';
-        ctx.fillText('“' + courseTitle + '”', cx, 700);
-
-        ctx.fillStyle = '#cbd5e1';
-        ctx.font = '600 22px "Hind Siliguri", sans-serif';
-        const subText = '১ মাস মেয়াদী অনলাইন ব্যবহারিক প্রশিক্ষণ কোর্স • ' + batchName + (certNumber ? ' • ' + certNumber : '');
-        ctx.fillText(subText, cx, 742);
-
-        // 6. Promotional Course Banner at Bottom
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
-        drawRoundedRect(ctx, 64, 790, W - 128, 210, 24);
+        // 7. Frosted Glass Course Showcase Card
+        ctx.save();
+        ctx.fillStyle = 'rgba(6, 78, 59, 0.48)';
+        drawRoundedRect(ctx, 88, 636, W - 176, 114, 20);
         ctx.fill();
-        ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = 'rgba(52, 211, 153, 0.45)';
+        ctx.lineWidth = 1.5;
         ctx.stroke();
 
-        ctx.fillStyle = '#fbbf24';
-        ctx.font = '800 26px "Hind Siliguri", sans-serif';
-        ctx.fillText('সাংবাদিকতা, আইন ও উপস্থাপনায় ক্যারিয়ার গড়তে চান?', cx, 842);
+        ctx.fillStyle = '#6ee7b7';
+        ctx.font = '800 32px "Hind Siliguri", sans-serif';
+        ctx.fillText('“' + courseTitle + '”', cx, 686);
 
         ctx.fillStyle = '#e2e8f0';
         ctx.font = '600 21px "Hind Siliguri", sans-serif';
-        ctx.fillText('১২টি লাইভ ক্লাস, রেকর্ডিং ও সার্টিফিকেটসহ ভর্তি চলছে আমার বাংলা একাডেমিতে!', cx, 884);
+        ctx.fillText('১ মাস মেয়াদী প্র্যাকটিক্যাল অনলাইন প্রশিক্ষণ  •  আমার বাংলা একাডেমি', cx, 726);
+        ctx.restore();
 
-        // CTA Pill inside promo box
-        ctx.fillStyle = '#059669';
-        drawRoundedRect(ctx, 130, 914, W - 260, 56, 16);
+        // 8. High-Contrast Promotional Footer Banner
+        ctx.save();
+        const promoGrad = ctx.createLinearGradient(64, 778, W - 64, 1004);
+        promoGrad.addColorStop(0, 'rgba(15, 23, 42, 0.96)');
+        promoGrad.addColorStop(1, 'rgba(2, 44, 34, 0.96)');
+        ctx.fillStyle = promoGrad;
+        drawRoundedRect(ctx, 64, 778, W - 128, 224, 24);
         ctx.fill();
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.65)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = '#fde047';
+        ctx.font = '800 28px "Hind Siliguri", sans-serif';
+        ctx.fillText('সাংবাদিকতা, আইন ও উপস্থাপনায় নিজেকে গড়তে চান?', cx, 830);
+
+        ctx.fillStyle = '#f1f5f9';
+        ctx.font = '600 21px "Hind Siliguri", sans-serif';
+        ctx.fillText('১২টি লাইভ ক্লাস, রেকর্ডিং ও অফিসিয়াল সার্টিফিকেটসহ নতুন ব্যাচে ভর্তি চলছে!', cx, 872);
+
+        // Bright Emerald-Gold Action Bar
+        const ctaGrad = ctx.createLinearGradient(110, 904, W - 110, 972);
+        ctaGrad.addColorStop(0, '#059669');
+        ctaGrad.addColorStop(1, '#0d9488');
+        ctx.fillStyle = ctaGrad;
+        drawRoundedRect(ctx, 110, 904, W - 220, 68, 18);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(253, 224, 71, 0.65)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
 
         ctx.fillStyle = '#ffffff';
-        ctx.font = '800 22px "Hind Siliguri", sans-serif';
-        ctx.fillText('ভিজিট: ' + siteUrl + '  |  হেল্পলাইন: ০১৩৩২-৫৪৯৫৪৯', cx, 950);
+        ctx.font = '800 23px "Hind Siliguri", sans-serif';
+        ctx.fillText('ভর্তি হতে ভিজিট: ' + siteUrl + '   |   হেল্পলাইন: ০১৩৩২-৫৪৯৫৪৯', cx, 946);
+        ctx.restore();
     }
 
     function downloadPhotocard(modalId, certNumber) {
