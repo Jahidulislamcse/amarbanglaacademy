@@ -281,50 +281,50 @@
                     </div>
 
                     <!-- ================= FOOTER / SIGNATURES SECTION ================= -->
-                    <div class="relative z-10 px-6 pb-2 space-y-2">
+                    <div class="relative z-10 px-10 pb-1 space-y-1.5">
                         <!-- 3 Instructor Signatures -->
-                        <div class="grid grid-cols-3 items-end gap-6 text-center">
+                        <div class="grid grid-cols-3 items-end gap-4 text-center">
 
                             <!-- Signatory 1: Lead Manager & Senior Crime Reporter -->
-                            <div class="space-y-1">
-                                <div class="h-9 flex items-end justify-center font-signature text-xl text-slate-800">
+                            <div class="space-y-0.5">
+                                <div class="h-6 flex items-end justify-center font-signature text-base text-slate-800">
                                     Nazir Ahmed Khan
                                 </div>
-                                <div class="w-40 h-0.5 bg-slate-400 mx-auto"></div>
-                                <div class="font-extrabold text-xs text-slate-900 leading-tight">
+                                <div class="w-28 h-px bg-slate-400 mx-auto"></div>
+                                <div class="font-bold text-[11px] text-slate-900 leading-tight">
                                     সাংবাদিক নাজীর আহম্মেদ খান
                                 </div>
-                                <div class="text-[10px] text-slate-600 leading-tight">
+                                <div class="text-[9px] text-slate-600 leading-tight">
                                     ব্যবস্থাপক ও প্রধান প্রশিক্ষক<br>
                                     আমার বাংলা একাডেমি
                                 </div>
                             </div>
 
                             <!-- Signatory 2: Supreme Court Advocate & Trainer -->
-                            <div class="space-y-1">
-                                <div class="h-9 flex items-end justify-center font-signature text-xl text-slate-800">
+                            <div class="space-y-0.5">
+                                <div class="h-6 flex items-end justify-center font-signature text-base text-slate-800">
                                     Mehedi Hasan
                                 </div>
-                                <div class="w-40 h-0.5 bg-slate-400 mx-auto"></div>
-                                <div class="font-extrabold text-xs text-slate-900 leading-tight">
+                                <div class="w-28 h-px bg-slate-400 mx-auto"></div>
+                                <div class="font-bold text-[11px] text-slate-900 leading-tight">
                                     ব্যারিস্টার মেহেদী হাসান
                                 </div>
-                                <div class="text-[10px] text-slate-600 leading-tight">
+                                <div class="text-[9px] text-slate-600 leading-tight">
                                     প্রশিক্ষক ও অ্যাডভোকেট<br>
                                     বাংলাদেশ সুপ্রিম কোর্ট
                                 </div>
                             </div>
 
                             <!-- Signatory 3: TV News Presenter & Trainer -->
-                            <div class="space-y-1">
-                                <div class="h-9 flex items-end justify-center font-signature text-xl text-slate-800">
+                            <div class="space-y-0.5">
+                                <div class="h-6 flex items-end justify-center font-signature text-base text-slate-800">
                                     Arif Sarkar
                                 </div>
-                                <div class="w-40 h-0.5 bg-slate-400 mx-auto"></div>
-                                <div class="font-extrabold text-xs text-slate-900 leading-tight">
+                                <div class="w-28 h-px bg-slate-400 mx-auto"></div>
+                                <div class="font-bold text-[11px] text-slate-900 leading-tight">
                                     আরিফ সরকার
                                 </div>
-                                <div class="text-[10px] text-slate-600 leading-tight">
+                                <div class="text-[9px] text-slate-600 leading-tight">
                                     প্রশিক্ষক ও সংবাদ উপস্থাপক<br>
                                     আমার বাংলা একাডেমি
                                 </div>
@@ -333,16 +333,16 @@
                         </div>
 
                         <!-- Bottom Seal & Online Verification Strip -->
-                        <div class="flex items-center justify-center gap-3 pt-1">
-                            <div class="gold-seal w-12 h-12 rounded-full flex items-center justify-center border-2 border-amber-300 p-0.5 relative shadow-inner shrink-0">
+                        <div class="flex items-center justify-center gap-2 pt-0.5">
+                            <div class="gold-seal w-9 h-9 rounded-full flex items-center justify-center border border-amber-300 p-0.5 relative shadow-inner shrink-0">
                                 <div class="w-full h-full rounded-full border border-dashed border-amber-900/60 flex flex-col items-center justify-center text-center text-amber-950">
-                                    <i class="fa-solid fa-award text-xs text-amber-950"></i>
-                                    <span class="text-[5px] font-black uppercase tracking-tighter leading-none">
+                                    <i class="fa-solid fa-award text-[10px] text-amber-950"></i>
+                                    <span class="text-[4.5px] font-black uppercase tracking-tighter leading-none">
                                         VERIFIED
                                     </span>
                                 </div>
                             </div>
-                            <div class="text-[9px] font-medium text-slate-500">
+                            <div class="text-[8.5px] font-medium text-slate-500">
                                 অনলাইন ভেরিফিকেশন: <span class="font-mono text-emerald-800 font-bold">{{ route('certificates.verify', $certificate->certificate_number) }}</span>
                             </div>
                         </div>
