@@ -241,7 +241,8 @@ class CertificateSystemTest extends TestCase
         $response->assertSee('ন্যাশনাল জার্নালিস্ট ক্লাব-এর অনুমোদন সম্পূর্ণরূপে সম্পন্ন হয়ে সনদপত্রে যুক্ত হওয়ার পর সার্টিফিকেটটি ডাউনলোড করার জন্য আমরা পরামর্শ দিচ্ছি।');
         $response->assertSee('সাংবাদিক নাজীর আহম্মেদ খান');
         $response->assertSee('ব্যারিস্টার মেহেদী হাসান');
-        $response->assertSee('আরিফ সরকার');
+        $response->assertSee('আরিফুল হক সরকার');
+        $response->assertSee('Ariful Haq Sorkar');
         $response->assertSee('মো: জাহিদুল ইসলাম');
         $response->assertSee('ফটোকার্ড তৈরি করুন');
         $response->assertSee('certPhotocardModal');

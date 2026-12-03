@@ -330,11 +330,11 @@
                             <!-- Signatory 3: TV News Presenter & Trainer -->
                             <div class="space-y-0.5">
                                 <div class="h-6 flex items-end justify-center font-signature text-base text-slate-800">
-                                    Arif Sarkar
+                                    Ariful Haq Sorkar
                                 </div>
                                 <div class="w-28 h-px bg-slate-400 mx-auto"></div>
                                 <div class="font-bold text-[11px] text-slate-900 leading-tight">
-                                    আরিফ সরকার
+                                    আরিফুল হক সরকার
                                 </div>
                                 <div class="text-[9px] text-slate-600 leading-tight">
                                     প্রশিক্ষক ও সংবাদ উপস্থাপক<br>

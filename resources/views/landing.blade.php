@@ -2,7 +2,7 @@
 
 @section('title', 'সাংবাদিকতা, আইন ও উপস্থাপনা - আমার বাংলা একাডেমি ও ন্যাশনাল জার্নালিস্ট ক্লাব')
 
-@section('meta_description', 'আমার বাংলা একাডেমী নিয়ে এসেছে ১ মাসের ব্যবহারিক অনলাইন প্রশিক্ষণ কোর্স: সাংবাদিকতা, আইন ও উপস্থাপনা। প্রশিক্ষক: সাংবাদিক নাজীর আহম্মেদ খান, ব্যারিস্টার মেহেদী হাসান ও আরিফ সরকার।')
+@section('meta_description', 'আমার বাংলা একাডেমী নিয়ে এসেছে ১ মাসের ব্যবহারিক অনলাইন প্রশিক্ষণ কোর্স: সাংবাদিকতা, আইন ও উপস্থাপনা। প্রশিক্ষক: সাংবাদিক নাজীর আহম্মেদ খান, ব্যারিস্টার মেহেদী হাসান ও আরিফুল হক সরকার।')
 
 @section('content')
 
@@ -269,8 +269,8 @@
                         <span>ব্যারিস্টার মেহেদী হাসান</span>
                     </span>
                     <span class="flex items-center gap-1.5">
-                        <img src="{{ asset('images/instructors/arif-sarkar.jpg') }}" alt="আরিফ সরকার" class="w-5 h-5 rounded-full object-cover border border-rose-400">
-                        <span>আরিফ সরকার</span>
+                        <img src="{{ asset('images/instructors/arif-sarkar.jpg') }}" alt="আরিফুল হক সরকার" class="w-5 h-5 rounded-full object-cover border border-rose-400">
+                        <span>আরিফুল হক সরকার</span>
                     </span>
                 </div>
 
@@ -643,11 +643,11 @@
                 <div class="space-y-3">
                     <div class="flex items-center gap-3.5">
                         <img src="{{ asset('images/instructors/arif-sarkar.jpg') }}" 
-                             alt="আরিফ সরকার" 
+                             alt="আরিফুল হক সরকার" 
                              class="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover object-top border-2 border-rose-500 shadow-md flex-shrink-0">
                         <div>
                             <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-800 uppercase">উপস্থাপনা ও ভয়েস</span>
-                            <h3 class="text-base sm:text-lg font-bold text-slate-900 mt-0.5">আরিফ সরকার</h3>
+                            <h3 class="text-base sm:text-lg font-bold text-slate-900 mt-0.5">আরিফুল হক সরকার</h3>
                             <p class="text-xs sm:text-sm text-rose-700 font-semibold">সংবাদ উপস্থাপক (জি টিভিসহ বিভিন্ন চ্যানেল)</p>
                         </div>
                     </div>
