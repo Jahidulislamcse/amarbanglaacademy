@@ -247,6 +247,7 @@ class CertificateSystemTest extends TestCase
         $response->assertSee('certPhotocardModal');
         $response->assertSee('ফটোকার্ড ডাউনলোড করুন (PNG)');
         $response->assertSee('ABA-2026-B1-PRINT01');
+        $response->assertDontSee('হাজিরা:');
     }
 
     public function test_student_dashboard_displays_certificate_when_issued(): void

@@ -265,18 +265,12 @@
                             কোর্সের তাত্ত্বিক ও ব্যবহারিক প্রশিক্ষণ (ব্যাচ: {{ $certificate->batch_name ?? '১ম ব্যাচ' }}) সাফল্যের সাথে সম্পন্ন করেছেন।
                         </p>
 
-                        <!-- Performance & Attendance Pill -->
+                        <!-- Performance & Issue Date Pill -->
                         <div class="mt-3.5 flex items-center justify-center gap-4 flex-wrap text-xs">
                             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100/80 text-emerald-900 border border-emerald-300 font-bold">
                                 <i class="fa-solid fa-award text-amber-600"></i>
                                 <span>মূল্যায়ন: {{ $certificate->grade_text ?? 'কৃতিত্বের সাথে উত্তীর্ণ' }}</span>
                             </span>
-                            @if($certificate->attendance_percentage)
-                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100/80 text-amber-900 border border-amber-300 font-bold">
-                                <i class="fa-solid fa-calendar-check text-emerald-700"></i>
-                                <span>হাজিরা: {{ $certificate->attendance_percentage }}%</span>
-                            </span>
-                            @endif
                             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-300 font-bold">
                                 <i class="fa-regular fa-calendar text-slate-600"></i>
                                 <span>ইস্যুর তারিখ: {{ $certificate->formatted_issue_date_bn }}</span>
