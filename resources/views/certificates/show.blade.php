@@ -281,7 +281,7 @@
                     </div>
 
                     <!-- ================= FOOTER / SIGNATURES SECTION ================= -->
-                    <div class="relative z-10 px-10 pb-1 space-y-1.5">
+                    <div class="relative z-10 px-10 pb-1 mt-8 pt-4 space-y-1.5">
                         <!-- 3 Instructor Signatures -->
                         <div class="grid grid-cols-3 items-end gap-4 text-center">
 
