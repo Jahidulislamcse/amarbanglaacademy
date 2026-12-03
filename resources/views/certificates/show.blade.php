@@ -162,8 +162,8 @@
                         class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">
                     <i class="fa-regular fa-copy"></i> লিংক কপি
                 </button>
-                <button type="button" onclick="window.print()"
-                        class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 text-xs font-extrabold shadow-md transition">
+                <button type="button" onclick="openDownloadWarningModal()"
+                        class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 text-xs font-extrabold shadow-md transition cursor-pointer">
                     <i class="fa-solid fa-print"></i> প্রিন্ট / PDF সংরক্ষণ
                 </button>
             </div>
@@ -352,6 +352,46 @@
             </div>
         </div>
     </main>
+
+    <!-- Download / Print Authorization Warning Modal -->
+    <div id="downloadWarningModal" class="no-print hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-xs">
+        <div class="w-full max-w-md rounded-2xl bg-white border border-amber-300 shadow-2xl p-6 space-y-4 text-slate-800">
+            <div class="flex items-start gap-3">
+                <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl shrink-0">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <div>
+                    <h3 class="text-base font-black text-slate-900">সার্টিফিকেট ডাউনলোড সংক্রান্ত পরামর্শ</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+                        ন্যাশনাল জার্নালিস্ট ক্লাব-এর অনুমোদন সম্পূর্ণরূপে সম্পন্ন হয়ে সনদপত্রে যুক্ত হওয়ার পর সার্টিফিকেটটি ডাউনলোড করার জন্য আমরা পরামর্শ দিচ্ছি।
+                    </p>
+                </div>
+            </div>
+            <div class="flex flex-col sm:flex-row items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                <button type="button" onclick="closeDownloadWarningModal()"
+                        class="w-full sm:w-auto px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50 transition cursor-pointer">
+                    বাতিল করুন
+                </button>
+                <button type="button" onclick="proceedCertificatePrint()"
+                        class="w-full sm:w-auto px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold shadow transition cursor-pointer">
+                    <i class="fa-solid fa-print mr-1"></i> তবুও প্রিন্ট / ডাউনলোড করুন
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openDownloadWarningModal() {
+            document.getElementById('downloadWarningModal').classList.remove('hidden');
+        }
+        function closeDownloadWarningModal() {
+            document.getElementById('downloadWarningModal').classList.add('hidden');
+        }
+        function proceedCertificatePrint() {
+            closeDownloadWarningModal();
+            window.print();
+        }
+    </script>
 
     @if($autoPrint ?? false)
     <script>

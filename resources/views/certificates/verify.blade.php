@@ -155,11 +155,11 @@
                             <i class="fa-solid fa-award"></i>
                             <span>সনদপত্র দেখুন</span>
                         </a>
-                        <a href="{{ route('certificates.download', $certificate->certificate_number) }}" target="_blank"
-                           class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs sm:text-sm border border-slate-700 transition">
+                        <button type="button" onclick="document.getElementById('verifyDownloadWarningModal').classList.remove('hidden')"
+                           class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs sm:text-sm border border-slate-700 transition cursor-pointer">
                             <i class="fa-solid fa-print"></i>
                             <span>প্রিন্ট / PDF</span>
-                        </a>
+                        </button>
                     </div>
                 </div>
 
@@ -217,6 +217,34 @@
                     </div>
                 </div>
 
+            </div>
+
+            <!-- Download Warning Modal -->
+            <div id="verifyDownloadWarningModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-xs">
+                <div class="w-full max-w-md rounded-2xl bg-slate-900 border border-amber-500/40 shadow-2xl p-6 space-y-4 text-slate-100">
+                    <div class="flex items-start gap-3">
+                        <div class="w-11 h-11 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-xl shrink-0">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-base font-black text-white">সার্টিফিকেট ডাউনলোড সংক্রান্ত পরামর্শ</h3>
+                            <p class="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed">
+                                ন্যাশনাল জার্নালিস্ট ক্লাব-এর অনুমোদন সম্পূর্ণরূপে সম্পন্ন হয়ে সনদপত্রে যুক্ত হওয়ার পর সার্টিফিকেটটি ডাউনলোড করার জন্য আমরা পরামর্শ দিচ্ছি।
+                            </p>
+                        </div>
+                    </div>
+                    <div class="flex flex-col sm:flex-row items-center justify-end gap-2 pt-2 border-t border-slate-800">
+                        <button type="button" onclick="document.getElementById('verifyDownloadWarningModal').classList.add('hidden')"
+                                class="w-full sm:w-auto px-4 py-2 rounded-xl border border-slate-700 text-xs font-bold text-slate-300 hover:bg-slate-800 transition cursor-pointer">
+                            বাতিল করুন
+                        </button>
+                        <a href="{{ route('certificates.download', $certificate->certificate_number) }}" target="_blank"
+                           onclick="document.getElementById('verifyDownloadWarningModal').classList.add('hidden')"
+                           class="w-full sm:w-auto text-center px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold shadow transition">
+                            <i class="fa-solid fa-print mr-1"></i> তবুও প্রিন্ট / ডাউনলোড করুন
+                        </a>
+                    </div>
+                </div>
             </div>
 
         @elseif($certificate && $certificate->isRevoked())
