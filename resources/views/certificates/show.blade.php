@@ -44,13 +44,14 @@
             font-family: 'Great Vibes', cursive;
         }
 
-        /* Landscape A4 exact dimensions: 297mm x 210mm */
+        /* Landscape A4 exact dimensions: 297mm x 210mm with 5mm safe print frame */
         .cert-container {
             width: 297mm;
             height: 210mm;
             max-width: 297mm;
             max-height: 210mm;
             margin: 0 auto;
+            padding: 5mm;
             position: relative;
             background: #ffffff;
             box-sizing: border-box;
@@ -79,7 +80,18 @@
             .no-print {
                 display: none !important;
             }
+            main.cert-print-main {
+                padding: 0 !important;
+                margin: 0 !important;
+                width: 297mm !important;
+                height: 210mm !important;
+                display: block !important;
+            }
             .cert-wrapper {
+                width: 297mm !important;
+                height: 210mm !important;
+                margin: 0 !important;
+                padding: 0 !important;
                 box-shadow: none !important;
                 border-radius: 0 !important;
             }
@@ -88,6 +100,7 @@
                 height: 210mm !important;
                 max-width: 297mm !important;
                 max-height: 210mm !important;
+                padding: 5mm !important;
                 margin: 0 !important;
                 page-break-after: avoid;
                 page-break-inside: avoid;
@@ -175,10 +188,11 @@
     </header>
 
     <!-- Certificate Sheet Canvas (Exact Landscape Layout) -->
-    <main class="py-4 sm:py-8 no-print:px-2 flex justify-center">
+    <main class="cert-print-main py-4 sm:py-8 px-2 flex justify-center">
         <div class="cert-wrapper bg-white rounded-lg overflow-hidden">
-            <div class="cert-container cert-outer-border">
-                <div class="cert-inner-border h-full flex flex-col justify-between relative bg-gradient-to-br from-amber-50/20 via-white to-emerald-50/20">
+            <div class="cert-container">
+                <div class="cert-outer-border">
+                    <div class="cert-inner-border h-full flex flex-col justify-between relative bg-gradient-to-br from-amber-50/20 via-white to-emerald-50/20">
 
                     <!-- Corner Ornaments -->
                     <div class="corner-ornament corner-tl"></div>
@@ -261,7 +275,7 @@
                         <!-- Course Completion Statement -->
                         <p class="text-xs sm:text-sm text-slate-700 max-w-3xl mx-auto leading-relaxed mt-2">
                             সফলতার সাথে <strong>আমার বাংলা একাডেমি</strong> কর্তৃক পরিচালিত ১ মাস মেয়াদী
-                            <strong class="text-emerald-900 font-extrabold">"{{ $certificate->course_title }}"</strong>
+                            <strong class="text-emerald-900 font-extrabold">"{{ $certificate->course?->bangla_title ?? $certificate->course_title }}"</strong>
                             কোর্সের তাত্ত্বিক ও ব্যবহারিক প্রশিক্ষণ (ব্যাচ: {{ $certificate->batch_name ?? '১ম ব্যাচ' }}) সাফল্যের সাথে সম্পন্ন করেছেন।
                         </p>
 
@@ -345,7 +359,6 @@
                             </div>
                         </div>
                     </div>
-
                 </div>
             </div>
         </div>

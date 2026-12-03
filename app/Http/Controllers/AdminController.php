@@ -2265,7 +2265,7 @@ class AdminController extends Controller
             : ($user->attendanceStatsForCourse($course?->id, $enrollment->batch_id)['percentage'] ?? 100);
 
         $studentName = !empty($validated['student_name']) ? trim($validated['student_name']) : $enrollment->student_name;
-        $courseTitle = $course?->title ?? 'সাংবাদিকতা, আইন ও উপস্থাপনা';
+        $courseTitle = $course?->bangla_title ?? $course?->title ?? 'সাংবাদিকতা, আইন ও উপস্থাপনা';
         $batchName = $batch?->name ?? '১ম ব্যাচ';
         $issueDate = !empty($validated['issue_date']) ? Carbon::parse($validated['issue_date']) : Carbon::today();
         $gradeText = !empty($validated['grade_text']) ? trim($validated['grade_text']) : 'কৃতিত্বের সাথে উত্তীর্ণ';
