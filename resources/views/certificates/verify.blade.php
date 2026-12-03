@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>সনদপত্র যাচাইকরণ - আমার বাংলা একাডেমি ও ন্যাশনাল জার্নালিস্ট ক্লাব</title>
+    <title>সনদপত্র যাচাইকরণ - আমার বাংলা একাডেমি</title>
 
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
@@ -61,7 +61,7 @@
                 </div>
                 <div class="leading-tight">
                     <div class="text-sm sm:text-base font-extrabold text-white">আমার বাংলা একাডেমি</div>
-                    <div class="text-[11px] text-amber-400 font-medium">ন্যাশনাল জার্নালিস্ট ক্লাব অনুমোদিত</div>
+                    <div class="text-[11px] text-amber-400 font-medium">অফিসিয়াল সার্টিফিকেট পোর্টাল</div>
                 </div>
             </a>
 
@@ -97,7 +97,7 @@
                     সনদপত্রের সত্যতা যাচাই করুন
                 </h1>
                 <p class="text-xs sm:text-sm text-slate-400">
-                    আমার বাংলা একাডেমি ও ন্যাশনাল জার্নালিস্ট ক্লাব কর্তৃক প্রদত্ত অফিসিয়াল সার্টিফিকেটের ইউনিক আইডি দিয়ে সরাসরি যাচাই করুন।
+                    আমার বাংলা একাডেমি কর্তৃক প্রদত্ত অফিসিয়াল সার্টিফিকেটের ইউনিক আইডি দিয়ে সরাসরি যাচাই করুন।
                 </p>
             </div>
 
@@ -208,7 +208,7 @@
                         </div>
                         <div class="text-xs">
                             <div class="font-bold text-white">আমার বাংলা একাডেমি</div>
-                            <div class="text-emerald-300">পৃষ্ঠপোষকতায়: ন্যাশনাল জার্নালিস্ট ক্লাব</div>
+                            <div class="text-emerald-300">অফিসিয়াল কোর্স সমাপনী সনদপত্র</div>
                         </div>
                     </div>
 
@@ -281,8 +281,8 @@
                     <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center mx-auto text-lg">
                         <i class="fa-solid fa-award"></i>
                     </div>
-                    <div class="font-bold text-white text-sm">ন্যাশনাল জার্নালিস্ট ক্লাব</div>
-                    <div class="text-xs text-slate-400">প্রতিটি সার্টিফিকেট ন্যাশনাল জার্নালিস্ট ক্লাব ও আমার বাংলা একাডেমির দ্বৈত স্বীকৃতিপ্রাপ্ত।</div>
+                    <div class="font-bold text-white text-sm">আমার বাংলা একাডেমি</div>
+                    <div class="text-xs text-slate-400">প্রতিটি সার্টিফিকেট আমার বাংলা একাডেমির অফিসিয়াল রেকর্ড দ্বারা স্বীকৃত ও যাচাইযোগ্য।</div>
                 </div>
 
                 <div class="p-5 rounded-2xl bg-slate-950/60 border border-slate-800 text-center space-y-2">
@@ -300,7 +300,7 @@
     <!-- Footer -->
     <footer class="border-t border-slate-800 py-6 text-center text-xs text-slate-500">
         <div class="max-w-5xl mx-auto px-4 space-y-1">
-            <div>&copy; {{ date('Y') }} আমার বাংলা একাডেমি ও ন্যাশনাল জার্নালিস্ট ক্লাব। সর্বস্বত্ব সংরক্ষিত।</div>
+            <div>&copy; {{ date('Y') }} আমার বাংলা একাডেমি। সর্বস্বত্ব সংরক্ষিত।</div>
             <div>ব্যবস্থাপনায়: সাংবাদিক নাজীর আহম্মেদ খান | হটলাইন: ০১৩৩২-৫৪৯৫৪৯</div>
         </div>
     </footer>

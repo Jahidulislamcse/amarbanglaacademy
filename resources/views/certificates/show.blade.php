@@ -44,15 +44,17 @@
             font-family: 'Great Vibes', cursive;
         }
 
-        /* Landscape A4 exact dimensions in pixels at 96 DPI: 1123px x 794px */
+        /* Landscape A4 exact dimensions: 297mm x 210mm */
         .cert-container {
             width: 297mm;
-            min-height: 210mm;
+            height: 210mm;
             max-width: 297mm;
+            max-height: 210mm;
             margin: 0 auto;
             position: relative;
             background: #ffffff;
             box-sizing: border-box;
+            overflow: hidden;
         }
 
         @media screen {
@@ -66,19 +68,27 @@
         }
 
         @media print {
-            body {
+            html, body {
+                width: 297mm !important;
+                height: 210mm !important;
                 background: #ffffff !important;
                 padding: 0 !important;
                 margin: 0 !important;
+                overflow: hidden !important;
             }
             .no-print {
                 display: none !important;
             }
+            .cert-wrapper {
+                box-shadow: none !important;
+                border-radius: 0 !important;
+            }
             .cert-container {
-                width: 100vw !important;
-                height: 100vh !important;
-                max-width: none !important;
-                min-height: 100vh !important;
+                width: 297mm !important;
+                height: 210mm !important;
+                max-width: 297mm !important;
+                max-height: 210mm !important;
+                margin: 0 !important;
                 page-break-after: avoid;
                 page-break-inside: avoid;
             }
@@ -89,12 +99,18 @@
             border: 4px solid #b45309; /* amber-700 */
             padding: 8px;
             background: #ffffff;
+            width: 100%;
+            height: 100%;
+            box-sizing: border-box;
         }
 
         .cert-inner-border {
             border: 2px solid #047857; /* emerald-700 */
-            padding: 16px;
+            padding: 14px 18px;
             position: relative;
+            width: 100%;
+            height: 100%;
+            box-sizing: border-box;
         }
 
         .corner-ornament {
@@ -181,10 +197,10 @@
                                      class="h-12 w-auto object-contain">
                             </div>
 
-                            <!-- Center Academy & Patronage Titles -->
+                            <!-- Center Academy Title -->
                             <div class="text-center flex-1">
                                 <div class="text-[11px] uppercase tracking-[0.25em] font-extrabold text-amber-800">
-                                    গণপ্রজাতন্ত্রী বাংলাদেশ সরকার অনুমোদিত
+                                    অফিসিয়াল অনলাইন প্রশিক্ষণ ইনস্টিটিউট
                                 </div>
                                 <h1 class="text-2xl sm:text-3xl font-black text-emerald-900 tracking-tight mt-0.5">
                                     আমার বাংলা একাডেমি
@@ -192,7 +208,7 @@
                                 <div class="flex items-center justify-center gap-2 mt-1">
                                     <span class="h-px w-8 bg-amber-600"></span>
                                     <p class="text-xs font-bold text-slate-700">
-                                        পৃষ্ঠপোষকতায়: <span class="text-amber-800">ন্যাশনাল জার্নালিস্ট ক্লাব</span>
+                                        সাংবাদিকতা, আইন ও উপস্থাপনা প্রশিক্ষণ পোর্টাল
                                     </p>
                                     <span class="h-px w-8 bg-amber-600"></span>
                                 </div>
@@ -240,7 +256,7 @@
 
                         <!-- Course Completion Statement -->
                         <p class="text-xs sm:text-sm text-slate-700 max-w-3xl mx-auto leading-relaxed mt-2">
-                            সফলতার সাথে <strong>আমার বাংলা একাডেমি</strong> ও <strong>ন্যাশনাল জার্নালিস্ট ক্লাব</strong>-এর যৌথ উদ্যোগে পরিচালিত ৩ মাস মেয়াদী
+                            সফলতার সাথে <strong>আমার বাংলা একাডেমি</strong> কর্তৃক পরিচালিত ১ মাস মেয়াদী
                             <strong class="text-emerald-900 font-extrabold">"{{ $certificate->course_title }}"</strong>
                             কোর্সের তাত্ত্বিক ও ব্যবহারিক প্রশিক্ষণ (ব্যাচ: {{ $certificate->batch_name ?? '১ম ব্যাচ' }}) সাফল্যের সাথে সম্পন্ন করেছেন।
                         </p>
@@ -265,51 +281,31 @@
                     </div>
 
                     <!-- ================= FOOTER / SIGNATURES SECTION ================= -->
-                    <div class="relative z-10 px-8 pb-3">
-                        <div class="grid grid-cols-4 items-end gap-4 text-center">
+                    <div class="relative z-10 px-6 pb-2 space-y-2">
+                        <!-- 3 Instructor Signatures -->
+                        <div class="grid grid-cols-3 items-end gap-6 text-center">
 
-                            <!-- Signatory 1: Lead Manager & NJC President -->
+                            <!-- Signatory 1: Lead Manager & Senior Crime Reporter -->
                             <div class="space-y-1">
-                                <div class="h-10 flex items-end justify-center font-signature text-xl text-slate-800">
+                                <div class="h-9 flex items-end justify-center font-signature text-xl text-slate-800">
                                     Nazir Ahmed Khan
                                 </div>
-                                <div class="w-36 h-0.5 bg-slate-400 mx-auto"></div>
+                                <div class="w-40 h-0.5 bg-slate-400 mx-auto"></div>
                                 <div class="font-extrabold text-xs text-slate-900 leading-tight">
                                     সাংবাদিক নাজীর আহম্মেদ খান
                                 </div>
                                 <div class="text-[10px] text-slate-600 leading-tight">
-                                    ব্যবস্থাপক, আমার বাংলা একাডেমি<br>
-                                    ও সভাপতি, ন্যাশনাল জার্নালিস্ট ক্লাব
-                                </div>
-                            </div>
-
-                            <!-- Center: Gold Foil Official Medallion / Seal -->
-                            <div class="flex flex-col items-center justify-center col-span-2">
-                                <div class="gold-seal w-20 h-20 rounded-full flex items-center justify-center border-2 border-amber-300 p-1 relative shadow-inner">
-                                    <div class="w-full h-full rounded-full border border-dashed border-amber-900/60 flex flex-col items-center justify-center text-center text-amber-950">
-                                        <i class="fa-solid fa-award text-base text-amber-950"></i>
-                                        <span class="text-[7px] font-black uppercase tracking-tighter leading-none mt-0.5">
-                                            AMAR BANGLA
-                                        </span>
-                                        <span class="text-[6px] font-bold tracking-widest uppercase">
-                                            SEAL
-                                        </span>
-                                        <span class="text-[5px] font-black tracking-tight leading-none text-emerald-950">
-                                            NJC APPROVED
-                                        </span>
-                                    </div>
-                                </div>
-                                <div class="text-[9px] font-medium text-slate-500 mt-1">
-                                    অনলাইন ভেরিফিকেশন: <span class="font-mono text-emerald-800 font-bold">{{ route('certificates.verify', $certificate->certificate_number) }}</span>
+                                    ব্যবস্থাপক ও প্রধান প্রশিক্ষক<br>
+                                    আমার বাংলা একাডেমি
                                 </div>
                             </div>
 
                             <!-- Signatory 2: Supreme Court Advocate & Trainer -->
                             <div class="space-y-1">
-                                <div class="h-10 flex items-end justify-center font-signature text-xl text-slate-800">
+                                <div class="h-9 flex items-end justify-center font-signature text-xl text-slate-800">
                                     Mehedi Hasan
                                 </div>
-                                <div class="w-36 h-0.5 bg-slate-400 mx-auto"></div>
+                                <div class="w-40 h-0.5 bg-slate-400 mx-auto"></div>
                                 <div class="font-extrabold text-xs text-slate-900 leading-tight">
                                     ব্যারিস্টার মেহেদী হাসান
                                 </div>
@@ -319,6 +315,36 @@
                                 </div>
                             </div>
 
+                            <!-- Signatory 3: TV News Presenter & Trainer -->
+                            <div class="space-y-1">
+                                <div class="h-9 flex items-end justify-center font-signature text-xl text-slate-800">
+                                    Arif Sarkar
+                                </div>
+                                <div class="w-40 h-0.5 bg-slate-400 mx-auto"></div>
+                                <div class="font-extrabold text-xs text-slate-900 leading-tight">
+                                    আরিফ সরকার
+                                </div>
+                                <div class="text-[10px] text-slate-600 leading-tight">
+                                    প্রশিক্ষক ও সংবাদ উপস্থাপক<br>
+                                    আমার বাংলা একাডেমি
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- Bottom Seal & Online Verification Strip -->
+                        <div class="flex items-center justify-center gap-3 pt-1">
+                            <div class="gold-seal w-12 h-12 rounded-full flex items-center justify-center border-2 border-amber-300 p-0.5 relative shadow-inner shrink-0">
+                                <div class="w-full h-full rounded-full border border-dashed border-amber-900/60 flex flex-col items-center justify-center text-center text-amber-950">
+                                    <i class="fa-solid fa-award text-xs text-amber-950"></i>
+                                    <span class="text-[5px] font-black uppercase tracking-tighter leading-none">
+                                        VERIFIED
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="text-[9px] font-medium text-slate-500">
+                                অনলাইন ভেরিফিকেশন: <span class="font-mono text-emerald-800 font-bold">{{ route('certificates.verify', $certificate->certificate_number) }}</span>
+                            </div>
                         </div>
                     </div>
 

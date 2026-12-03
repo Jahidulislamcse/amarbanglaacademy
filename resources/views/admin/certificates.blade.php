@@ -10,7 +10,7 @@
         <div>
             <div class="text-xs font-bold text-emerald-600 uppercase tracking-wider flex items-center gap-1.5">
                 <i class="fa-solid fa-award"></i>
-                <span>ন্যাশনাল জার্নালিস্ট ক্লাব ও আমার বাংলা একাডেমি</span>
+                <span>আমার বাংলা একাডেমি</span>
             </div>
             <h2 class="text-xl sm:text-2xl font-black text-slate-900 mt-0.5">
                 সার্টিফিকেট ও সনদপত্র প্রদান
@@ -341,7 +341,7 @@
                         <div>
                             <h3 class="text-base sm:text-lg font-black text-slate-900" x-text="form.is_edit ? 'সার্টিফিকেট তথ্য সম্পাদনা' : 'নতুন সার্টিফিকেট ইস্যু করুন'">
                             </h3>
-                            <div class="text-xs text-slate-500">ন্যাশনাল জার্নালিস্ট ক্লাব অনুমোদিত সনদ</div>
+                            <div class="text-xs text-slate-500">আমার বাংলা একাডেমি অফিসিয়াল সনদ</div>
                         </div>
                     </div>
                     <button type="button" @click="modalOpen = false" class="text-slate-400 hover:text-slate-600 p-1">

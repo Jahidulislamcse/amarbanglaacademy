@@ -198,7 +198,7 @@ class CertificateSystemTest extends TestCase
         $response->assertSee('মো: জাহিদুল ইসলাম');
         $response->assertSee('সাংবাদিকতা, আইন ও উপস্থাপনা');
         $response->assertSee('ABA-2026-B1-TEST01');
-        $response->assertSee('ন্যাশনাল জার্নালিস্ট ক্লাব');
+        $response->assertDontSee('ন্যাশনাল জার্নালিস্ট ক্লাব');
     }
 
     public function test_public_verification_page_returns_404_for_invalid_certificate_number(): void
@@ -232,9 +232,14 @@ class CertificateSystemTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('Certificate of Completion');
         $response->assertSee('আমার বাংলা একাডেমি');
-        $response->assertSee('ন্যাশনাল জার্নালিস্ট ক্লাব');
+        $response->assertSee('১ মাস মেয়াদী');
+        $response->assertSee('297mm');
+        $response->assertSee('210mm');
+        $response->assertDontSee('ন্যাশনাল জার্নালিস্ট ক্লাব');
+        $response->assertDontSee('NJC APPROVED');
         $response->assertSee('সাংবাদিক নাজীর আহম্মেদ খান');
         $response->assertSee('ব্যারিস্টার মেহেদী হাসান');
+        $response->assertSee('আরিফ সরকার');
         $response->assertSee('মো: জাহিদুল ইসলাম');
         $response->assertSee('ABA-2026-B1-PRINT01');
     }
@@ -269,8 +274,9 @@ class CertificateSystemTest extends TestCase
         $response = $this->actingAs($this->student)->get(route('student.dashboard'));
 
         $response->assertStatus(200);
-        $response->assertSee('ন্যাশনাল জার্নালিস্ট ক্লাব অনুমোদিত অফিসিয়াল সার্টিফিকেট প্রাপ্তির শর্তাবলি');
+        $response->assertSee('অফিসিয়াল কোর্স সার্টিফিকেট প্রাপ্তির শর্তাবলি');
         $response->assertSee('উপস্থিতি (৮০% আবশ্যক)');
+        $response->assertDontSee('ন্যাশনাল জার্নালিস্ট ক্লাব অনুমোদিত');
     }
 
     public function test_student_certificate_redirects_appropriately(): void

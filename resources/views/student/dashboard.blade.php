@@ -797,7 +797,7 @@
                         <span>অফিসিয়াল কোর্স সমাপনী সনদপত্র (Certificate)</span>
                     </h3>
                     <p class="text-xs text-slate-500 mt-0.5">
-                        আমার বাংলা একাডেমি ও ন্যাশনাল জার্নালিস্ট ক্লাব কর্তৃক অনুমোদিত ও ভেরিফায়েবল সনদ
+                        আমার বাংলা একাডেমি কর্তৃক অনুমোদিত ও ভেরিফায়েবল সনদ
                     </p>
                 </div>
                 <div class="flex items-center gap-2">
@@ -883,7 +883,7 @@
                             </div>
                             <div class="space-y-1">
                                 <h4 class="font-extrabold text-slate-900 text-sm sm:text-base">
-                                    ন্যাশনাল জার্নালিস্ট ক্লাব অনুমোদিত অফিসিয়াল সার্টিফিকেট প্রাপ্তির শর্তাবলি
+                                    অফিসিয়াল কোর্স সার্টিফিকেট প্রাপ্তির শর্তাবলি
                                 </h4>
                                 <p class="text-xs text-slate-600 leading-relaxed">
                                     কোর্সের ১২টি লেকচার সমাপ্তির পর ন্যূনতম ৮০% উপস্থিতি ও চূড়ান্ত ব্যবহারিক মূল্যায়নের ভিত্তিতে প্রতিটি শিক্ষার্থীর জন্য ভেরিফায়েবল ডিজিটাল সার্টিফিকেট প্রদান করা হবে।
@@ -918,7 +918,7 @@
 
                         <div class="p-3.5 rounded-xl bg-white border border-slate-200">
                             <div class="text-xs font-bold text-slate-700 mb-1">৩. সনদ অনুমোদন</div>
-                            <div class="text-xs font-bold text-emerald-700">ন্যাশনাল জার্নালিস্ট ক্লাব</div>
+                            <div class="text-xs font-bold text-emerald-700">আমার বাংলা একাডেমি</div>
                             <span class="text-[10px] text-slate-500 block mt-1.5">ব্যবস্থাপনায়: সাংবাদিক নাজীর আহম্মেদ খান</span>
                         </div>
                     </div>
