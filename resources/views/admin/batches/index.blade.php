@@ -223,6 +223,7 @@
                                     'id' => $batch->id,
                                     'name' => $batch->name,
                                     'batch_number' => $batch->batch_number,
+                                    'batch_code' => $batch->display_code,
                                     'start_date' => $batch->start_date ? $batch->start_date->format('Y-m-d') : '',
                                     'start_date_text' => $batch->start_date_text ?? '',
                                     'schedule_text' => $batch->schedule_text ?? '',
@@ -244,6 +245,9 @@
                                     <div class="flex items-center gap-2 flex-wrap">
                                         <span class="px-2 py-0.5 rounded-lg text-[10px] font-black bg-slate-900 text-white font-mono">
                                             #{{ $batch->batch_number }}
+                                        </span>
+                                        <span class="px-2 py-0.5 rounded-lg text-[10px] font-black bg-emerald-50 text-emerald-800 border border-emerald-200 font-mono">
+                                            {{ $batch->display_code }}
                                         </span>
                                         <span class="font-extrabold text-slate-900 text-sm">{{ $batch->name }}</span>
                                     </div>
@@ -433,21 +437,36 @@
                 @csrf
                 <input type="hidden" name="course_id" value="{{ $primaryCourse?->id }}">
 
+                @php
+                    $nextBatchNum = ($batches->max('batch_number') ?? 0) + 1;
+                    $defaultNextBatchName = \App\Models\Batch::formatBatchName($nextBatchNum);
+                    $defaultNextBatchCode = \App\Models\Batch::generateBatchCode($nextBatchNum);
+                @endphp
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div class="sm:col-span-2">
+                    <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1.5">
-                            ব্যাচের নাম <span class="text-rose-500">*</span>
+                            ব্যাচের নাম <span class="text-slate-400 font-normal">(অটো/কাস্টম)</span>
                         </label>
-                        <input type="text" name="name" required
-                               placeholder="যেমন: ২য় ব্যাচ"
+                        <input type="text" name="name"
+                               value="{{ $defaultNextBatchName }}"
+                               placeholder="যেমন: {{ $defaultNextBatchName }}"
                                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                            ব্যাচ কোড <span class="text-slate-400 font-normal">(অটো/কাস্টম)</span>
+                        </label>
+                        <input type="text" name="batch_code"
+                               value="{{ $defaultNextBatchCode }}"
+                               placeholder="যেমন: {{ $defaultNextBatchCode }}"
+                               class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none font-mono uppercase">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1.5">
                             ব্যাচ নম্বর
                         </label>
                         <input type="number" name="batch_number" min="1"
-                               value="{{ ($batches->max('batch_number') ?? 0) + 1 }}"
+                               value="{{ $nextBatchNum }}"
                                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none font-mono">
                     </div>
                 </div>
@@ -575,12 +594,17 @@
                 @method('PUT')
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div class="sm:col-span-2">
+                    <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1.5">
-                            ব্যাচের নাম <span class="text-rose-500">*</span>
+                            ব্যাচের নাম <span class="text-slate-400 font-normal">(অটো/কাস্টম)</span>
                         </label>
-                        <input type="text" name="name" required x-model="editForm.name"
+                        <input type="text" name="name" x-model="editForm.name"
                                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">ব্যাচ কোড</label>
+                        <input type="text" name="batch_code" x-model="editForm.batch_code"
+                               class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none font-mono uppercase">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1.5">ব্যাচ নম্বর</label>
@@ -695,6 +719,7 @@ function batchManager() {
             id: null,
             name: '',
             batch_number: 1,
+            batch_code: '',
             start_date: '',
             start_date_text: '',
             schedule_text: '',
@@ -715,6 +740,7 @@ function batchManager() {
                 id: batch.id,
                 name: batch.name || '',
                 batch_number: batch.batch_number || 1,
+                batch_code: batch.batch_code || '',
                 start_date: batch.start_date || '',
                 start_date_text: batch.start_date_text || '',
                 schedule_text: batch.schedule_text || '',

@@ -272,11 +272,15 @@
                             </h2>
                         </div>
 
+                        @php
+                            $certBatchName = $certificate->batch?->name ?? $certificate->batch_name ?? '১ম ব্যাচ';
+                            $certBatchCode = $certificate->batch?->display_code;
+                        @endphp
                         <!-- Course Completion Statement -->
                         <p class="text-xs sm:text-sm text-slate-700 max-w-3xl mx-auto leading-relaxed mt-2">
                             সফলতার সাথে <strong>আমার বাংলা একাডেমি</strong> কর্তৃক পরিচালিত ১ মাস মেয়াদী
                             <strong class="text-emerald-900 font-extrabold">"{{ $certificate->course?->bangla_title ?? $certificate->course_title }}"</strong>
-                            কোর্সের তাত্ত্বিক ও ব্যবহারিক প্রশিক্ষণ (ব্যাচ: {{ $certificate->batch_name ?? '১ম ব্যাচ' }}) সাফল্যের সাথে সম্পন্ন করেছেন।
+                            কোর্সের তাত্ত্বিক ও ব্যবহারিক প্রশিক্ষণ (ব্যাচ: {{ $certBatchName }}@if($certBatchCode) &bull; <span class="font-mono text-emerald-800 font-bold">{{ $certBatchCode }}</span>@endif) সাফল্যের সাথে সম্পন্ন করেছেন।
                         </p>
 
                         <!-- Performance & Issue Date Pill -->
@@ -407,8 +411,8 @@
     <x-photocard-generator
         modalId="certPhotocardModal"
         :studentName="$certificate->student_name"
-        :courseTitle="$certificate->course_title"
-        :batchName="$certificate->batch_name ?? '১ম ব্যাচ'"
+        :courseTitle="$certificate->course?->bangla_title ?? $certificate->course_title"
+        :batchName="$certificate->batch?->name ?? $certificate->batch_name ?? '১ম ব্যাচ'"
         :certificateNumber="$certificate->certificate_number"
     />
 

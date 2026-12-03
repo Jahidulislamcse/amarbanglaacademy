@@ -229,4 +229,57 @@ class Batch extends Model
         $bn = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
         return str_replace($en, $bn, (string) $number);
     }
+
+    /**
+     * Dynamically generate a Bangla ordinal batch name from batch number (e.g. 1 -> ১ম ব্যাচ, 2 -> ২য় ব্যাচ)
+     */
+    public static function formatBatchName(int $batchNumber): string
+    {
+        $ordinals = [
+            1 => '১ম',
+            2 => '২য়',
+            3 => '৩য়',
+            4 => '৪র্থ',
+            5 => '৫ম',
+            6 => '৬ষ্ঠ',
+            7 => '৭ম',
+            8 => '৮ম',
+            9 => '৯ম',
+            10 => '১০ম',
+        ];
+
+        $prefix = $ordinals[$batchNumber] ?? (self::toBanglaNumber($batchNumber) . 'তম');
+        return "{$prefix} ব্যাচ";
+    }
+
+    /**
+     * Generate a unique batch code (e.g. ABA-B1, ABA-B2)
+     */
+    public static function generateBatchCode(int $batchNumber, ?int $ignoreBatchId = null): string
+    {
+        $base = 'ABA-B' . max(1, $batchNumber);
+        $code = $base;
+        $suffix = 2;
+
+        while (static::where('batch_code', $code)
+            ->when($ignoreBatchId, fn ($q) => $q->where('id', '!=', $ignoreBatchId))
+            ->exists()) {
+            $code = "{$base}-{$suffix}";
+            $suffix++;
+        }
+
+        return $code;
+    }
+
+    /**
+     * Display-ready batch code accessor
+     */
+    public function getDisplayCodeAttribute(): string
+    {
+        if (!empty($this->batch_code)) {
+            return $this->batch_code;
+        }
+
+        return 'ABA-B' . ($this->batch_number ?: $this->id ?: 1);
+    }
 }

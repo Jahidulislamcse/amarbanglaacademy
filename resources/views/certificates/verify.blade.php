@@ -175,8 +175,13 @@
                     <!-- Course Title -->
                     <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
                         <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">কোর্স ও ব্যাচ</div>
-                        <div class="text-base sm:text-lg font-extrabold text-emerald-300 mt-1">{{ $certificate->course_title }}</div>
-                        <div class="text-xs text-amber-400 mt-0.5 font-medium">ব্যাচ: {{ $certificate->batch_name ?? '১ম ব্যাচ' }}</div>
+                        <div class="text-base sm:text-lg font-extrabold text-emerald-300 mt-1">{{ $certificate->course?->bangla_title ?? $certificate->course_title }}</div>
+                        <div class="text-xs text-amber-400 mt-0.5 font-medium">
+                            ব্যাচ: {{ $certificate->batch?->name ?? $certificate->batch_name ?? '১ম ব্যাচ' }}
+                            @if($certificate->batch?->display_code)
+                                <span class="ml-1.5 px-2 py-0.5 rounded bg-slate-800 text-emerald-300 font-mono text-[10px] border border-slate-700">{{ $certificate->batch->display_code }}</span>
+                            @endif
+                        </div>
                     </div>
 
                     <!-- Issue Date & Certificate ID -->

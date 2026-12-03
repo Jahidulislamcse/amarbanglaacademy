@@ -153,6 +153,7 @@ class LmsSeeder extends Seeder
             'course_id' => $course->id,
             'name' => '১ম ব্যাচ',
             'batch_number' => 1,
+            'batch_code' => 'ABA-B1',
             'start_date' => '2026-11-05',
             'start_date_text' => '৫ নভেম্বর ২০২৬',
             'schedule_text' => 'প্রতি বৃহস্পতি, শুক্র ও শনিবার রাত ৯:০০ টা',

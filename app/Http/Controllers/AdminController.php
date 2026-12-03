@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AdminController extends Controller
@@ -119,8 +120,9 @@ class AdminController extends Controller
         $primaryCourse = Course::find($request->input('course_id')) ?? Course::firstOrFail();
 
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:120'],
+            'name' => ['nullable', 'string', 'max:120'],
             'batch_number' => ['nullable', 'integer', 'min:1', 'max:9999'],
+            'batch_code' => ['nullable', 'string', 'max:40', 'unique:batches,batch_code'],
             'start_date' => ['nullable', 'date'],
             'start_date_text' => ['nullable', 'string', 'max:120'],
             'schedule_text' => ['nullable', 'string', 'max:255'],
@@ -133,10 +135,20 @@ class AdminController extends Controller
             'status' => ['nullable', 'string', 'in:upcoming,running,completed'],
             'notes' => ['nullable', 'string', 'max:1000'],
         ], [
-            'name.required' => 'ব্যাচের নাম প্রদান করুন (যেমন: ২য় ব্যাচ)।',
+            'batch_code.unique' => 'এই ব্যাচ কোডটি ইতিমধ্যে ব্যবহৃত হয়েছে। অনুগ্রহ করে ভিন্ন কোড দিন।',
         ]);
 
-        $batchNumber = $validated['batch_number'] ?? ((Batch::where('course_id', $primaryCourse->id)->max('batch_number') ?? 0) + 1);
+        $batchNumber = (int) ($validated['batch_number'] ?? ((Batch::where('course_id', $primaryCourse->id)->max('batch_number') ?? 0) + 1));
+        $batchName = trim((string) ($validated['name'] ?? ''));
+        if ($batchName === '') {
+            $batchName = Batch::formatBatchName($batchNumber);
+        }
+
+        $batchCode = strtoupper(trim((string) ($validated['batch_code'] ?? '')));
+        if ($batchCode === '') {
+            $batchCode = Batch::generateBatchCode($batchNumber);
+        }
+
         $startDate = !empty($validated['start_date']) ? Carbon::parse($validated['start_date']) : null;
         $startDateText = trim((string) ($validated['start_date_text'] ?? ''));
         if (empty($startDateText) && $startDate) {
@@ -152,8 +164,9 @@ class AdminController extends Controller
 
         $batch = Batch::create([
             'course_id' => $primaryCourse->id,
-            'name' => trim($validated['name']),
+            'name' => $batchName,
             'batch_number' => $batchNumber,
+            'batch_code' => $batchCode,
             'start_date' => $startDate,
             'start_date_text' => $startDateText ?: null,
             'schedule_text' => trim((string) ($validated['schedule_text'] ?? '')) ?: ($primaryCourse->live_schedule_text ?: 'প্রতি বৃহস্পতি, শুক্র ও শনিবার রাত ৯:০০ টা'),
@@ -180,8 +193,9 @@ class AdminController extends Controller
     public function updateBatch(Request $request, Batch $batch)
     {
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:120'],
+            'name' => ['nullable', 'string', 'max:120'],
             'batch_number' => ['nullable', 'integer', 'min:1', 'max:9999'],
+            'batch_code' => ['nullable', 'string', 'max:40', Rule::unique('batches', 'batch_code')->ignore($batch->id)],
             'start_date' => ['nullable', 'date'],
             'start_date_text' => ['nullable', 'string', 'max:120'],
             'schedule_text' => ['nullable', 'string', 'max:255'],
@@ -194,8 +208,19 @@ class AdminController extends Controller
             'status' => ['nullable', 'string', 'in:upcoming,running,completed'],
             'notes' => ['nullable', 'string', 'max:1000'],
         ], [
-            'name.required' => 'ব্যাচের নাম প্রদান করুন।',
+            'batch_code.unique' => 'এই ব্যাচ কোডটি ইতিমধ্যে ব্যবহৃত হয়েছে।',
         ]);
+
+        $batchNumber = (int) ($validated['batch_number'] ?? $batch->batch_number);
+        $batchName = trim((string) ($validated['name'] ?? ''));
+        if ($batchName === '') {
+            $batchName = Batch::formatBatchName($batchNumber);
+        }
+
+        $batchCode = strtoupper(trim((string) ($validated['batch_code'] ?? '')));
+        if ($batchCode === '') {
+            $batchCode = $batch->batch_code ?: Batch::generateBatchCode($batchNumber, $batch->id);
+        }
 
         $startDate = !empty($validated['start_date']) ? Carbon::parse($validated['start_date']) : null;
         $startDateText = trim((string) ($validated['start_date_text'] ?? ''));
@@ -207,8 +232,9 @@ class AdminController extends Controller
         $isActive = $request->has('is_active') ? $request->boolean('is_active') : $batch->is_active;
 
         $batch->update([
-            'name' => trim($validated['name']),
-            'batch_number' => $validated['batch_number'] ?? $batch->batch_number,
+            'name' => $batchName,
+            'batch_number' => $batchNumber,
+            'batch_code' => $batchCode,
             'start_date' => $startDate,
             'start_date_text' => $startDateText ?: null,
             'schedule_text' => trim((string) ($validated['schedule_text'] ?? '')) ?: $batch->schedule_text,

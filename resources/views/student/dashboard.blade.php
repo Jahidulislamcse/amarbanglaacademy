@@ -825,7 +825,7 @@
                                     {{ $certificate->student_name }}
                                 </h4>
                                 <p class="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">
-                                    আপনি সাফল্যের সাথে <strong class="text-emerald-400 font-bold">"{{ $certificate->course_title }}"</strong> ({{ $certificate->batch_name ?? '১ম ব্যাচ' }}) কোর্সটি সম্পন্ন করেছেন। আপনার অফিসিয়াল ডিজিটাল ভেরিফায়েবল সার্টিফিকেট প্রস্তুত।
+                                    আপনি সাফল্যের সাথে <strong class="text-emerald-400 font-bold">"{{ $certificate->course?->bangla_title ?? $certificate->course_title }}"</strong> ({{ $certificate->batch?->name ?? $certificate->batch_name ?? '১ম ব্যাচ' }}@if($certificate->batch?->display_code) &bull; {{ $certificate->batch->display_code }}@endif) কোর্সটি সম্পন্ন করেছেন। আপনার অফিসিয়াল ডিজিটাল ভেরিফায়েবল সার্টিফিকেট প্রস্তুত।
                                 </p>
                             </div>
 
@@ -866,8 +866,8 @@
                         <x-photocard-generator
                             modalId="studentPhotocardModal"
                             :studentName="$certificate->student_name"
-                            :courseTitle="$certificate->course_title"
-                            :batchName="$certificate->batch_name ?? '১ম ব্যাচ'"
+                            :courseTitle="$certificate->course?->bangla_title ?? $certificate->course_title"
+                            :batchName="$certificate->batch?->name ?? $certificate->batch_name ?? '১ম ব্যাচ'"
                             :certificateNumber="$certificate->certificate_number"
                         />
 

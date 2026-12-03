@@ -544,4 +544,44 @@ class BatchManagementTest extends TestCase
         $openResponse->assertSee('সেকেন্ড');
         $openResponse->assertSee($batch2->enrollment_target_iso);
     }
+
+    public function test_admin_can_auto_generate_dynamic_batch_name_and_batch_code(): void
+    {
+        $this->actingAs($this->admin)
+            ->post(route('admin.batches.store'), [
+                'course_id' => $this->course->id,
+                'batch_number' => 3,
+                'status' => 'upcoming',
+                'enrollment_open' => '1',
+                'is_active' => '1',
+            ])
+            ->assertSessionHas('success');
+
+        $batch3 = Batch::where('batch_number', 3)->first();
+        $this->assertNotNull($batch3);
+        $this->assertEquals('৩য় ব্যাচ', $batch3->name);
+        $this->assertEquals('ABA-B3', $batch3->batch_code);
+
+        // Custom batch_code & dynamic update
+        $this->actingAs($this->admin)
+            ->put(route('admin.batches.update', $batch3->id), [
+                'name' => 'তৃতীয় স্পেশাল ব্যাচ',
+                'batch_number' => 3,
+                'batch_code' => 'jlp-2026-03',
+                'status' => 'upcoming',
+                'enrollment_open' => '1',
+                'is_active' => '1',
+            ])
+            ->assertSessionHas('success');
+
+        $batch3->refresh();
+        $this->assertEquals('তৃতীয় স্পেশাল ব্যাচ', $batch3->name);
+        $this->assertEquals('JLP-2026-03', $batch3->batch_code);
+
+        // API includes batch_code and supports ?batch_code= filtering
+        $this->getJson('/api/next-batch/students?batch_code=JLP-2026-03')
+            ->assertStatus(200)
+            ->assertJsonPath('batch.name', 'তৃতীয় স্পেশাল ব্যাচ')
+            ->assertJsonPath('batch.batch_code', 'JLP-2026-03');
+    }
 }

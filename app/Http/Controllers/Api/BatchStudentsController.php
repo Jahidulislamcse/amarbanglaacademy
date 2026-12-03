@@ -58,6 +58,7 @@ class BatchStudentsController extends Controller
                 'id' => $batch->id,
                 'name' => $batch->name,
                 'batch_number' => $batch->batch_number,
+                'batch_code' => $batch->display_code,
                 'status' => $batch->status,
                 'enrollment_open' => (bool) $batch->enrollment_open,
                 'start_date' => $batch->start_date?->toDateString(),
@@ -84,6 +85,12 @@ class BatchStudentsController extends Controller
         if ($request->filled('batch_id')) {
             return Batch::where('is_active', true)
                 ->find((int) $request->query('batch_id'));
+        }
+
+        if ($request->filled('batch_code')) {
+            return Batch::where('is_active', true)
+                ->where('batch_code', strtoupper(trim((string) $request->query('batch_code'))))
+                ->first();
         }
 
         if ($request->filled('batch_number')) {
