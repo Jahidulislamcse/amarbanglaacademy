@@ -202,7 +202,7 @@
 
                     <!-- Watermark Logo Overlay in Center Background -->
                     <div class="absolute inset-0 flex items-center justify-center opacity-[0.09] pointer-events-none z-0">
-                        <img src="{{ asset('images/AmarBanglaAcademy.png') }}" alt="" class="w-[420px] h-auto">
+                        <img src="{{ asset('images/AmarBanglaAcademy.png') }}" alt="" class="w-[620px] h-auto">
                     </div>
 
                     <!-- ================= HEADER SECTION ================= -->
