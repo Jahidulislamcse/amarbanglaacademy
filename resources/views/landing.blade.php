@@ -26,8 +26,8 @@
     $heroSeatLimitBn = \App\Models\Batch::toBanglaNumber($heroSeatLimit);
     $heroSeatsRemainingBn = \App\Models\Batch::toBanglaNumber($heroSeatsRemaining);
     $heroSeatsBookedBn = \App\Models\Batch::toBanglaNumber($heroSeatsBooked);
-    $heroOfferLabel = $heroBatch?->offer_label ?: '৭ ডিসেম্বরের মধ্যে ভর্তি হলে অতিরিক্ত ছাড়';
-    $heroBadgeText = $heroBatch?->discount_badge_text ?: '৭ ডিসেম্বর পর্যন্ত অতিরিক্ত ছাড়';
+    $heroOfferLabel = $heroBatch?->offer_label ?: '১৫ ডিসেম্বরের মধ্যে ভর্তি হলে অতিরিক্ত ছাড়';
+    $heroBadgeText = $heroBatch?->discount_badge_text ?: '১৫ ডিসেম্বর পর্যন্ত অতিরিক্ত ছাড়';
 
     $countdownTargetIso = $heroBatch?->enrollment_target_iso ?? now()->addDays(3)->setTime(23, 59, 59)->toIso8601String();
     $targetCarbon = \Carbon\Carbon::parse($countdownTargetIso);
@@ -150,7 +150,7 @@
                             <div class="space-y-1.5">
                                 <div class="flex items-center justify-center sm:justify-start gap-2 flex-wrap">
                                     <span class="px-3 py-1 rounded-full text-xs font-black bg-gradient-to-r from-rose-600 to-amber-500 text-white uppercase tracking-wider shadow-md animate-pulse">
-                                        <i class="fa-solid fa-fire mr-1"></i> ৭ ডিসেম্বর পর্যন্ত অতিরিক্ত ছাড়!
+                                        <i class="fa-solid fa-fire mr-1"></i> ১৫ ডিসেম্বর পর্যন্ত অতিরিক্ত ছাড়!
                                     </span>
                                     @if($heroDiscountPct > 0)
                                         <span class="text-xs font-extrabold text-emerald-300 bg-emerald-900/90 border border-emerald-500/40 px-2.5 py-0.5 rounded-full">মোট {{ $heroDiscountPctBn }}% সাশ্রয়</span>
@@ -171,7 +171,7 @@
 
                                 <p class="text-xs sm:text-sm text-amber-200 font-semibold">
                                     <i class="fa-solid fa-bolt text-amber-400 mr-1"></i>
-                                    ৭ ডিসেম্বরের মধ্যে ভর্তি হলে অতিরিক্ত ৳৫০০ ছাড়ে মাত্র ৳{{ $heroPriceBn }}! (পরবর্তীতে নিয়মিত ডিসকাউন্ট ৳{{ $heroStandardDiscountPriceBn }} প্রযোজ্য হবে)
+                                    ১৫ ডিসেম্বরের মধ্যে ভর্তি হলে অতিরিক্ত ৳৫০০ ছাড়ে মাত্র ৳{{ $heroPriceBn }}! (পরবর্তীতে নিয়মিত ডিসকাউন্ট ৳{{ $heroStandardDiscountPriceBn }} প্রযোজ্য হবে)
                                 </p>
                             </div>
                             <div class="flex-shrink-0">
@@ -751,7 +751,7 @@
             </h2>
             <p class="text-slate-600 text-sm sm:text-base mt-2">
                 @if($heroIsOpen)
-                    ঘরে বসেই বিকাশ, নগদ বা রকেটের মাধ্যমে ৭ ডিসেম্বরের মধ্যে ভর্তি হলে অতিরিক্ত ছাড়ে মাত্র ৳{{ $heroPriceBn }} টাকায় ভর্তি নিশ্চিত করুন
+                    ঘরে বসেই বিকাশ, নগদ বা রকেটের মাধ্যমে ১৫ ডিসেম্বরের মধ্যে ভর্তি হলে অতিরিক্ত ছাড়ে মাত্র ৳{{ $heroPriceBn }} টাকায় ভর্তি নিশ্চিত করুন
                 @else
                     বিকাশ, নগদ ও রকেট পেমেন্ট সাপোর্টেড — বর্তমানে {{ $heroBatchName }}-এর অনলাইন ভর্তি বন্ধ রয়েছে
                 @endif
@@ -764,7 +764,7 @@
                 <div>
                     @if($heroIsOpen)
                         <span class="px-3.5 py-1 rounded-full text-xs font-black bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 shadow">
-                            <i class="fa-solid fa-fire text-rose-600 mr-1"></i> ৭ ডিসেম্বর পর্যন্ত অতিরিক্ত ছাড়!
+                            <i class="fa-solid fa-fire text-rose-600 mr-1"></i> ১৫ ডিসেম্বর পর্যন্ত অতিরিক্ত ছাড়!
                         </span>
                     @else
                         <span class="px-3 py-1 rounded-full text-xs font-bold bg-rose-600 text-white">
@@ -785,7 +785,7 @@
                         @endif
                     </div>
                     @if($heroIsOpen)
-                        <span class="text-xs sm:text-sm text-amber-300 font-bold block mt-1.5">৭ ডিসেম্বরের মধ্যে ভর্তি হলে অতিরিক্ত ছাড়ে মাত্র ৳{{ $heroPriceBn }}! (পরে নিয়মিত ডিসকাউন্ট ৳{{ $heroStandardDiscountPriceBn }})</span>
+                        <span class="text-xs sm:text-sm text-amber-300 font-bold block mt-1.5">১৫ ডিসেম্বরের মধ্যে ভর্তি হলে অতিরিক্ত ছাড়ে মাত্র ৳{{ $heroPriceBn }}! (পরে নিয়মিত ডিসকাউন্ট ৳{{ $heroStandardDiscountPriceBn }})</span>
                         <div x-data="batchCountdown('{{ $countdownTargetIso }}')" class="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs shadow-inner">
                             <i class="fa-regular fa-clock text-rose-400 animate-pulse"></i>
                             <span class="text-[11px] font-semibold">ভর্তি বাকি:</span>

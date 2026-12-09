@@ -126,7 +126,7 @@ class LmsLandingTest extends TestCase
         $home->assertSee('৩,০০০');
         $home->assertSee('১,৪৯৯');
         $home->assertSee('৯৯৯');
-        $home->assertSee('৭ ডিসেম্বরের মধ্যে ভর্তি হলে অতিরিক্ত');
+        $home->assertSee('১৫ ডিসেম্বরের মধ্যে ভর্তি হলে অতিরিক্ত');
 
         // Course detail page
         $detail = $this->get(route('courses.show', $course->slug));
@@ -134,7 +134,7 @@ class LmsLandingTest extends TestCase
         $detail->assertSee('3,000');
         $detail->assertSee('1,499');
         $detail->assertSee('999');
-        $detail->assertSee('৭ ডিসেম্বরের মধ্যে ভর্তি হলে অতিরিক্ত ছাড়ে মাত্র ৳999 টাকা!');
+        $detail->assertSee('১৫ ডিসেম্বরের মধ্যে ভর্তি হলে অতিরিক্ত ছাড়ে মাত্র ৳999 টাকা!');
 
         // Checkout page
         $checkout = $this->get(route('courses.checkout', $course->slug));
@@ -142,6 +142,6 @@ class LmsLandingTest extends TestCase
         $checkout->assertSee('3,000');
         $checkout->assertSee('1,499');
         $checkout->assertSee('999');
-        $checkout->assertSee('৭ ডিসেম্বরের মধ্যে ভর্তি হলে অতিরিক্ত ছাড়ে মাত্র');
+        $checkout->assertSee('১৫ ডিসেম্বরের মধ্যে ভর্তি হলে অতিরিক্ত ছাড়ে মাত্র');
     }
 }

@@ -90,10 +90,10 @@
                         <i class="fa-solid fa-fire text-rose-600 text-[11px]"></i> {{ $layoutOpenBatch->name }}-এ ভর্তি চলছে
                     </span>
                     <span class="hidden md:inline text-xs font-medium text-slate-200">
-                        আসল ফি ৳{{ $layoutRegularPriceBn }} • নিয়মিত ডিসকাউন্ট ৳{{ $layoutStandardDiscountPriceBn }} — <strong class="text-amber-300">৭ ডিসেম্বরের মধ্যে ভর্তি হলে অতিরিক্ত ছাড়ে মাত্র ৳{{ $layoutPriceBn }} টাকা!</strong>
+                        আসল ফি ৳{{ $layoutRegularPriceBn }} • নিয়মিত ডিসকাউন্ট ৳{{ $layoutStandardDiscountPriceBn }} — <strong class="text-amber-300">১৫ ডিসেম্বরের মধ্যে ভর্তি হলে অতিরিক্ত ছাড়ে মাত্র ৳{{ $layoutPriceBn }} টাকা!</strong>
                     </span>
                     <span class="md:hidden text-[11px] sm:text-xs font-semibold text-emerald-100">
-                        ৭ ডিসেম্বরের মধ্যে অতিরিক্ত ছাড়ে মাত্র ৳{{ $layoutPriceBn }}! (নিয়মিত ডিসকাউন্ট ৳{{ $layoutStandardDiscountPriceBn }})
+                        ১৫ ডিসেম্বরের মধ্যে অতিরিক্ত ছাড়ে মাত্র ৳{{ $layoutPriceBn }}! (নিয়মিত ডিসকাউন্ট ৳{{ $layoutStandardDiscountPriceBn }})
                     </span>
                 @else
                     <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-black bg-rose-600 text-white shadow-xs flex-shrink-0">
