@@ -129,6 +129,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/certificates/{certificate}/reissue', [AdminController::class, 'reissueCertificate'])->name('certificates.reissue');
         Route::delete('/certificates/{certificate}', [AdminController::class, 'destroyCertificate'])->name('certificates.destroy');
 
+        // Website Visitors Log
+        Route::get('/visitors', [AdminController::class, 'visitors'])->name('visitors.index');
+        Route::delete('/visitors/clear', [AdminController::class, 'clearVisitors'])->name('visitors.clear');
+
         Route::post('/logout', [AdminController::class, 'logout'])->name('logout');
         Route::get('/logout', [AdminController::class, 'logout']); // allow GET logout
     });

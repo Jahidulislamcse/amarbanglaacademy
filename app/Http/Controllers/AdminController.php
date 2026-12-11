@@ -12,6 +12,7 @@ use App\Models\Enrollment;
 use App\Models\LiveMeeting;
 use App\Models\Payment;
 use App\Models\User;
+use App\Models\VisitorLog;
 use App\Services\EpsGateway;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -2403,5 +2404,62 @@ class AdminController extends Controller
         }
 
         return redirect()->back()->with('success', "সার্টিফিকেট ({$number}) মুছে ফেলা হয়েছে।");
+    }
+
+    /**
+     * Website Visitors Log & Analytics List
+     */
+    public function visitors(Request $request)
+    {
+        $search = trim((string) $request->query('search', ''));
+        $device = trim((string) $request->query('device', ''));
+        $date = trim((string) $request->query('date', ''));
+
+        $query = VisitorLog::with('user:id,name,email,phone')
+            ->when($search !== '', function ($q) use ($search) {
+                $q->where(function ($sub) use ($search) {
+                    $sub->where('ip_address', 'like', "%{$search}%")
+                        ->orWhere('path', 'like', "%{$search}%")
+                        ->orWhere('browser', 'like', "%{$search}%")
+                        ->orWhere('referer', 'like', "%{$search}%");
+                });
+            })
+            ->when($device !== '', fn ($q) => $q->where('device_type', $device))
+            ->when($date !== '', fn ($q) => $q->whereDate('visited_at', $date));
+
+        $visitors = $query->orderByDesc('visited_at')
+            ->orderByDesc('id')
+            ->paginate(30)
+            ->withQueryString();
+
+        $totalVisits = VisitorLog::count();
+        $todayVisits = VisitorLog::whereDate('visited_at', Carbon::today())->count();
+        $uniqueIpsToday = VisitorLog::whereDate('visited_at', Carbon::today())
+            ->whereNotNull('ip_address')
+            ->distinct('ip_address')
+            ->count('ip_address');
+        $mobileVisits = VisitorLog::where('device_type', 'Mobile')->count();
+
+        return view('admin.visitors', compact(
+            'visitors',
+            'totalVisits',
+            'todayVisits',
+            'uniqueIpsToday',
+            'mobileVisits',
+            'search',
+            'device',
+            'date'
+        ));
+    }
+
+    /**
+     * Clear old visitor logs (keeps today's or clears all)
+     */
+    public function clearVisitors(Request $request)
+    {
+        VisitorLog::query()->delete();
+
+        return redirect()->route('admin.visitors.index')
+            ->with('success', 'সকল ভিজিটর লগ সফলভাবে পরিষ্কার করা হয়েছে।');
     }
 }

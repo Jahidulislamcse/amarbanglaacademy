@@ -1,0 +1,71 @@
+<?php
+
+namespace App\Http\Middleware;
+
+use App\Models\VisitorLog;
+use Closure;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Symfony\Component\HttpFoundation\Response;
+
+class TrackWebsiteVisitor
+{
+    /**
+     * Handle an incoming request and record website page visits.
+     */
+    public function handle(Request $request, Closure $next): Response
+    {
+        $response = $next($request);
+
+        if ($this->shouldTrack($request, $response)) {
+            try {
+                $userAgent = $request->userAgent();
+                $path = '/' . ltrim($request->path(), '/');
+
+                VisitorLog::create([
+                    'ip_address' => $request->ip(),
+                    'url' => mb_substr($request->fullUrl(), 0, 500),
+                    'path' => mb_substr($path, 0, 255),
+                    'method' => $request->method(),
+                    'user_agent' => $userAgent,
+                    'device_type' => VisitorLog::detectDeviceType($userAgent),
+                    'browser' => VisitorLog::detectBrowser($userAgent),
+                    'referer' => $request->headers->get('referer') ? mb_substr((string) $request->headers->get('referer'), 0, 500) : null,
+                    'user_id' => Auth::id(),
+                    'session_id' => $request->hasSession() ? $request->session()->getId() : null,
+                    'visited_at' => now(),
+                ]);
+            } catch (\Throwable $e) {
+                // Fail silently so visitor logging never interrupts user navigation
+            }
+        }
+
+        return $response;
+    }
+
+    protected function shouldTrack(Request $request, Response $response): bool
+    {
+        if (!$request->isMethod('GET')) {
+            return false;
+        }
+
+        if ($request->expectsJson() || $request->ajax()) {
+            return false;
+        }
+
+        if ($response->getStatusCode() >= 400) {
+            return false;
+        }
+
+        if ($request->is('admin', 'admin/*', 'api/*', 'storage/*', 'up', '_ignition/*')) {
+            return false;
+        }
+
+        $path = strtolower($request->path());
+        if (preg_match('/\.(css|js|png|jpg|jpeg|gif|ico|svg|webp|woff2?|ttf|map)$/', $path)) {
+            return false;
+        }
+
+        return true;
+    }
+}
