@@ -157,14 +157,15 @@
                         <tr class="hover:bg-slate-50/80 transition">
                             <!-- Visit Date & Time -->
                             <td class="py-3 px-4 whitespace-nowrap">
+                                @php $bdTime = $v->visited_at?->copy()->timezone('Asia/Dhaka'); @endphp
                                 <div class="font-extrabold text-slate-900 text-xs sm:text-sm">
-                                    {{ $v->visited_at?->format('d M, Y') }}
+                                    {{ $bdTime?->format('d M, Y') }}
                                 </div>
                                 <div class="text-xs font-mono font-bold text-emerald-700 mt-0.5">
-                                    {{ $v->visited_at?->format('h:i:s A') }}
+                                    {{ $bdTime?->format('h:i:s A') }}
                                 </div>
                                 <div class="text-[10px] text-slate-400 mt-0.5">
-                                    {{ $v->visited_at?->diffForHumans() }}
+                                    {{ $bdTime?->diffForHumans() }}
                                 </div>
                             </td>
 

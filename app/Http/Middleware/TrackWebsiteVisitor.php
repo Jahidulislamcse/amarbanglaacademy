@@ -32,19 +32,45 @@ class TrackWebsiteVisitor
                     }
                 }
 
-                VisitorLog::create([
-                    'ip_address' => $request->ip(),
-                    'url' => mb_substr($request->fullUrl(), 0, 500),
-                    'path' => mb_substr($path, 0, 255),
-                    'method' => $request->method(),
-                    'user_agent' => $userAgent,
-                    'device_type' => VisitorLog::detectDeviceType($userAgent),
-                    'browser' => VisitorLog::detectBrowser($userAgent),
-                    'referer' => $request->headers->get('referer') ? mb_substr((string) $request->headers->get('referer'), 0, 500) : null,
-                    'user_id' => $userId,
-                    'session_id' => $request->hasSession() ? $request->session()->getId() : null,
-                    'visited_at' => now(),
-                ]);
+                $ipAddress = $request->ip();
+                $sessionId = $request->hasSession() ? $request->session()->getId() : null;
+
+                // Avoid duplicate logs for the same visitor (IP + user) on the same path today;
+                // instead refresh visited_at to the latest visit time.
+                $existing = VisitorLog::where('ip_address', $ipAddress)
+                    ->where('path', mb_substr($path, 0, 255))
+                    ->when(
+                        $userId,
+                        fn ($q) => $q->where('user_id', $userId),
+                        fn ($q) => $q->whereNull('user_id')
+                    )
+                    ->whereDate('visited_at', today())
+                    ->latest('visited_at')
+                    ->first();
+
+                if ($existing) {
+                    $existing->update([
+                        'visited_at' => now(),
+                        'user_agent' => $userAgent,
+                        'device_type' => VisitorLog::detectDeviceType($userAgent),
+                        'browser' => VisitorLog::detectBrowser($userAgent),
+                        'session_id' => $sessionId ?? $existing->session_id,
+                    ]);
+                } else {
+                    VisitorLog::create([
+                        'ip_address' => $ipAddress,
+                        'url' => mb_substr($request->fullUrl(), 0, 500),
+                        'path' => mb_substr($path, 0, 255),
+                        'method' => $request->method(),
+                        'user_agent' => $userAgent,
+                        'device_type' => VisitorLog::detectDeviceType($userAgent),
+                        'browser' => VisitorLog::detectBrowser($userAgent),
+                        'referer' => $request->headers->get('referer') ? mb_substr((string) $request->headers->get('referer'), 0, 500) : null,
+                        'user_id' => $userId,
+                        'session_id' => $sessionId,
+                        'visited_at' => now(),
+                    ]);
+                }
 
                 // Persist lightweight user identifier cookie for 30 days when authenticated
                 if (Auth::check() && method_exists($response, 'withCookie')) {

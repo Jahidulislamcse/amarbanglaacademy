@@ -137,4 +137,13 @@ class VisitorTrackingTest extends TestCase
         $regRes->assertSee('তানভীর আহমেদ');
         $regRes->assertDontSee('/exams');
     }
+
+    public function test_duplicate_visits_from_same_ip_and_path_today_are_deduplicated(): void
+    {
+        $this->withHeaders(['User-Agent' => 'Mozilla/5.0 Edg/122.0'])->get('/')->assertStatus(200);
+        $this->withHeaders(['User-Agent' => 'Mozilla/5.0 Edg/122.0'])->get('/')->assertStatus(200);
+        $this->withHeaders(['User-Agent' => 'Mozilla/5.0 Edg/122.0'])->get('/')->assertStatus(200);
+
+        $this->assertEquals(1, VisitorLog::where('path', '/')->count());
+    }
 }
