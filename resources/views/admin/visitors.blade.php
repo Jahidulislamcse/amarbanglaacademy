@@ -38,7 +38,7 @@
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div class="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-xs">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase tracking-wider text-slate-500">মোট ভিজিট</span>
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-500">মোট ভিজিট (আজ: {{ $todayVisits }})</span>
                 <div class="w-8 h-8 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center text-sm">
                     <i class="fa-solid fa-eye"></i>
                 </div>
@@ -48,15 +48,27 @@
             </div>
         </div>
 
+        <div class="p-4 rounded-2xl bg-amber-50/60 border border-amber-200/80 shadow-xs">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-amber-800">নতুন ভিজিটর (New)</span>
+                <div class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-700 flex items-center justify-center text-sm">
+                    <i class="fa-solid fa-user-plus"></i>
+                </div>
+            </div>
+            <div class="text-2xl sm:text-3xl font-black text-amber-900 mt-2">
+                {{ number_format($newVisits) }} <span class="text-xs font-normal text-amber-700">বার</span>
+            </div>
+        </div>
+
         <div class="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200/80 shadow-xs">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase tracking-wider text-emerald-800">আজকের ভিজিট</span>
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-800">নিবন্ধিত ভিজিটর</span>
                 <div class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-700 flex items-center justify-center text-sm">
-                    <i class="fa-solid fa-calendar-day"></i>
+                    <i class="fa-solid fa-user-check"></i>
                 </div>
             </div>
             <div class="text-2xl sm:text-3xl font-black text-emerald-900 mt-2">
-                {{ number_format($todayVisits) }} <span class="text-xs font-normal text-emerald-700">বার</span>
+                {{ number_format($registeredVisits) }} <span class="text-xs font-normal text-emerald-700">বার</span>
             </div>
         </div>
 
@@ -71,52 +83,60 @@
                 {{ number_format($uniqueIpsToday) }} <span class="text-xs font-normal text-blue-700">জন</span>
             </div>
         </div>
-
-        <div class="p-4 rounded-2xl bg-amber-50/60 border border-amber-200/80 shadow-xs">
-            <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase tracking-wider text-amber-800">মোবাইল ভিজিট</span>
-                <div class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-700 flex items-center justify-center text-sm">
-                    <i class="fa-solid fa-mobile-screen-button"></i>
-                </div>
-            </div>
-            <div class="text-2xl sm:text-3xl font-black text-amber-900 mt-2">
-                {{ number_format($mobileVisits) }} <span class="text-xs font-normal text-amber-700">বার</span>
-            </div>
-        </div>
     </div>
 
     <!-- Filter Bar -->
-    <div class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-xs">
-        <form method="GET" action="{{ route('admin.visitors.index') }}" class="flex flex-col md:flex-row items-center gap-3">
-            <div class="relative w-full md:w-72">
-                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                <input type="text" name="search" value="{{ $search }}"
-                       placeholder="IP, পেজ (/), ব্রাউজার খুঁজুন..."
-                       class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-xs outline-hidden focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20">
+    <div class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-xs space-y-3">
+        <form method="GET" action="{{ route('admin.visitors.index') }}" class="flex flex-col lg:flex-row items-center justify-between gap-3">
+            <div class="flex flex-col sm:flex-row items-center gap-2.5 w-full lg:w-auto flex-wrap">
+                <div class="relative w-full sm:w-64">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                    <input type="text" name="search" value="{{ $search }}"
+                           placeholder="নাম, মোবাইল, IP বা পেজ খুঁজুন..."
+                           class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-xs outline-hidden focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20">
+                </div>
+
+                <input type="hidden" name="type" value="{{ $type }}">
+
+                <select name="device" onchange="this.form.submit()"
+                        class="w-full sm:w-auto px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-slate-50 text-slate-800 outline-hidden focus:border-emerald-600">
+                    <option value="">সকল ডিভাইস</option>
+                    <option value="Mobile" {{ $device === 'Mobile' ? 'selected' : '' }}>Mobile</option>
+                    <option value="Desktop" {{ $device === 'Desktop' ? 'selected' : '' }}>Desktop</option>
+                    <option value="Tablet" {{ $device === 'Tablet' ? 'selected' : '' }}>Tablet</option>
+                    <option value="Bot" {{ $device === 'Bot' ? 'selected' : '' }}>Bot</option>
+                </select>
+
+                <input type="date" name="date" value="{{ $date }}" onchange="this.form.submit()"
+                       class="w-full sm:w-auto px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-slate-50 text-slate-800 outline-hidden focus:border-emerald-600">
+
+                <button type="submit"
+                        class="w-full sm:w-auto px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs transition cursor-pointer">
+                    ফিল্টার
+                </button>
+
+                @if($search !== '' || $device !== '' || $date !== '' || $type !== 'all')
+                    <a href="{{ route('admin.visitors.index') }}" class="text-xs font-bold text-rose-600 hover:text-rose-700 px-2 py-1">
+                        রিসেট
+                    </a>
+                @endif
             </div>
 
-            <select name="device" onchange="this.form.submit()"
-                    class="w-full md:w-auto px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-slate-50 text-slate-800 outline-hidden focus:border-emerald-600">
-                <option value="">সকল ডিভাইস</option>
-                <option value="Mobile" {{ $device === 'Mobile' ? 'selected' : '' }}>Mobile</option>
-                <option value="Desktop" {{ $device === 'Desktop' ? 'selected' : '' }}>Desktop</option>
-                <option value="Tablet" {{ $device === 'Tablet' ? 'selected' : '' }}>Tablet</option>
-                <option value="Bot" {{ $device === 'Bot' ? 'selected' : '' }}>Bot</option>
-            </select>
-
-            <input type="date" name="date" value="{{ $date }}" onchange="this.form.submit()"
-                   class="w-full md:w-auto px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-slate-50 text-slate-800 outline-hidden focus:border-emerald-600">
-
-            <button type="submit"
-                    class="w-full md:w-auto px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs transition cursor-pointer">
-                ফিল্টার করুন
-            </button>
-
-            @if($search !== '' || $device !== '' || $date !== '')
-                <a href="{{ route('admin.visitors.index') }}" class="text-xs font-bold text-rose-600 hover:text-rose-700 px-2 py-1">
-                    রিসেট
+            <!-- Visitor Type Tabs -->
+            <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl w-full lg:w-auto overflow-x-auto text-xs font-bold">
+                <a href="{{ route('admin.visitors.index', ['type' => 'all', 'search' => $search, 'device' => $device, 'date' => $date]) }}"
+                   class="px-3 py-1.5 rounded-lg transition whitespace-nowrap {{ $type === 'all' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900' }}">
+                    সকল ({{ $totalVisits }})
                 </a>
-            @endif
+                <a href="{{ route('admin.visitors.index', ['type' => 'new', 'search' => $search, 'device' => $device, 'date' => $date]) }}"
+                   class="px-3 py-1.5 rounded-lg transition whitespace-nowrap {{ $type === 'new' ? 'bg-white text-amber-800 shadow-xs' : 'text-slate-600 hover:text-slate-900' }}">
+                    নতুন ভিজিটর ({{ $newVisits }})
+                </a>
+                <a href="{{ route('admin.visitors.index', ['type' => 'registered', 'search' => $search, 'device' => $device, 'date' => $date]) }}"
+                   class="px-3 py-1.5 rounded-lg transition whitespace-nowrap {{ $type === 'registered' ? 'bg-white text-emerald-800 shadow-xs' : 'text-slate-600 hover:text-slate-900' }}">
+                    নিবন্ধিত ({{ $registeredVisits }})
+                </a>
+            </div>
         </form>
     </div>
 
@@ -150,18 +170,27 @@
 
                             <!-- IP & User -->
                             <td class="py-3 px-4">
-                                <div class="font-mono font-bold text-slate-800 text-xs">
-                                    {{ $v->ip_address ?? 'N/A' }}
-                                </div>
                                 @if($v->user)
-                                    <span class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
-                                        <i class="fa-solid fa-user text-[9px]"></i>
-                                        <span>{{ $v->user->name }}</span>
-                                    </span>
+                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                        <span class="font-extrabold text-slate-900 text-xs sm:text-sm">{{ $v->user->name }}</span>
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                            <i class="fa-solid fa-user-check text-[9px]"></i>
+                                            <span>নিবন্ধিত</span>
+                                        </span>
+                                    </div>
+                                    <div class="text-[11px] text-slate-500 font-mono mt-0.5">
+                                        {{ $v->user->phone ?? $v->user->email }} &bull; IP: {{ $v->ip_address ?? 'N/A' }}
+                                    </div>
                                 @else
-                                    <span class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600">
-                                        অতিথি (Guest)
-                                    </span>
+                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
+                                            <i class="fa-solid fa-sparkles text-[9px]"></i>
+                                            <span>নতুন ভিজিটর</span>
+                                        </span>
+                                    </div>
+                                    <div class="font-mono font-bold text-slate-700 text-xs mt-0.5">
+                                        IP: {{ $v->ip_address ?? 'N/A' }}
+                                    </div>
                                 @endif
                             </td>
 

@@ -96,4 +96,45 @@ class VisitorTrackingTest extends TestCase
     {
         $this->get(route('admin.visitors.index'))->assertRedirect(route('admin.login'));
     }
+
+    public function test_registered_visitor_is_shown_with_name_and_filterable_from_new_visitors(): void
+    {
+        $student = User::create([
+            'name' => 'তানভীর আহমেদ',
+            'email' => 'tanvir@example.com',
+            'phone' => '01788990011',
+            'role' => 'student',
+            'password' => Hash::make('Pass#1234'),
+        ]);
+
+        // 1. Registered student visits landing page (authenticated)
+        $this->actingAs($student)->get('/')->assertStatus(200)
+            ->assertCookie('aba_uid', (string) $student->id);
+
+        // 2. Guest (new visitor) visits /exams
+        auth()->logout();
+        $this->get('/exams')->assertStatus(200);
+
+        // 3. Returning registered student visits /live-classes via aba_uid cookie while logged out
+        $this->withCookie('aba_uid', (string) $student->id)->get('/live-classes')->assertStatus(200);
+
+        // Admin sees both registered visitor with name and new visitor
+        $allRes = $this->actingAs($this->admin)->get(route('admin.visitors.index'));
+        $allRes->assertStatus(200);
+        $allRes->assertSee('তানভীর আহমেদ');
+        $allRes->assertSee('নিবন্ধিত');
+        $allRes->assertSee('নতুন ভিজিটর');
+
+        // Filter: new visitors only
+        $newRes = $this->actingAs($this->admin)->get(route('admin.visitors.index', ['type' => 'new']));
+        $newRes->assertStatus(200);
+        $newRes->assertSee('/exams');
+        $newRes->assertDontSee('তানভীর আহমেদ');
+
+        // Filter: registered visitors only + search by name
+        $regRes = $this->actingAs($this->admin)->get(route('admin.visitors.index', ['type' => 'registered', 'search' => 'তানভীর']));
+        $regRes->assertStatus(200);
+        $regRes->assertSee('তানভীর আহমেদ');
+        $regRes->assertDontSee('/exams');
+    }
 }

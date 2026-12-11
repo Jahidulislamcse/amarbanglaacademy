@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
 use App\Models\VisitorLog;
 use Closure;
 use Illuminate\Http\Request;
@@ -21,6 +22,15 @@ class TrackWebsiteVisitor
             try {
                 $userAgent = $request->userAgent();
                 $path = '/' . ltrim($request->path(), '/');
+                $userId = Auth::id();
+
+                // Recognize returning registered users via cookie even if currently logged out
+                if (!$userId && $request->cookies->has('aba_uid')) {
+                    $cookieUserId = (int) $request->cookie('aba_uid');
+                    if ($cookieUserId > 0 && User::where('id', $cookieUserId)->exists()) {
+                        $userId = $cookieUserId;
+                    }
+                }
 
                 VisitorLog::create([
                     'ip_address' => $request->ip(),
@@ -31,10 +41,15 @@ class TrackWebsiteVisitor
                     'device_type' => VisitorLog::detectDeviceType($userAgent),
                     'browser' => VisitorLog::detectBrowser($userAgent),
                     'referer' => $request->headers->get('referer') ? mb_substr((string) $request->headers->get('referer'), 0, 500) : null,
-                    'user_id' => Auth::id(),
+                    'user_id' => $userId,
                     'session_id' => $request->hasSession() ? $request->session()->getId() : null,
                     'visited_at' => now(),
                 ]);
+
+                // Persist lightweight user identifier cookie for 30 days when authenticated
+                if (Auth::check() && method_exists($response, 'withCookie')) {
+                    $response->withCookie(cookie('aba_uid', (string) Auth::id(), 60 * 24 * 30));
+                }
             } catch (\Throwable $e) {
                 // Fail silently so visitor logging never interrupts user navigation
             }

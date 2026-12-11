@@ -2414,6 +2414,7 @@ class AdminController extends Controller
         $search = trim((string) $request->query('search', ''));
         $device = trim((string) $request->query('device', ''));
         $date = trim((string) $request->query('date', ''));
+        $type = trim((string) $request->query('type', 'all')); // all, new, registered
 
         $query = VisitorLog::with('user:id,name,email,phone')
             ->when($search !== '', function ($q) use ($search) {
@@ -2421,11 +2422,18 @@ class AdminController extends Controller
                     $sub->where('ip_address', 'like', "%{$search}%")
                         ->orWhere('path', 'like', "%{$search}%")
                         ->orWhere('browser', 'like', "%{$search}%")
-                        ->orWhere('referer', 'like', "%{$search}%");
+                        ->orWhere('referer', 'like', "%{$search}%")
+                        ->orWhereHas('user', function ($u) use ($search) {
+                            $u->where('name', 'like', "%{$search}%")
+                              ->orWhere('phone', 'like', "%{$search}%")
+                              ->orWhere('email', 'like', "%{$search}%");
+                        });
                 });
             })
             ->when($device !== '', fn ($q) => $q->where('device_type', $device))
-            ->when($date !== '', fn ($q) => $q->whereDate('visited_at', $date));
+            ->when($date !== '', fn ($q) => $q->whereDate('visited_at', $date))
+            ->when($type === 'registered', fn ($q) => $q->whereNotNull('user_id'))
+            ->when($type === 'new', fn ($q) => $q->whereNull('user_id'));
 
         $visitors = $query->orderByDesc('visited_at')
             ->orderByDesc('id')
@@ -2434,6 +2442,8 @@ class AdminController extends Controller
 
         $totalVisits = VisitorLog::count();
         $todayVisits = VisitorLog::whereDate('visited_at', Carbon::today())->count();
+        $registeredVisits = VisitorLog::whereNotNull('user_id')->count();
+        $newVisits = VisitorLog::whereNull('user_id')->count();
         $uniqueIpsToday = VisitorLog::whereDate('visited_at', Carbon::today())
             ->whereNotNull('ip_address')
             ->distinct('ip_address')
@@ -2444,11 +2454,14 @@ class AdminController extends Controller
             'visitors',
             'totalVisits',
             'todayVisits',
+            'registeredVisits',
+            'newVisits',
             'uniqueIpsToday',
             'mobileVisits',
             'search',
             'device',
-            'date'
+            'date',
+            'type'
         ));
     }
 
