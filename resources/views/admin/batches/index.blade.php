@@ -75,7 +75,7 @@
                     <p class="text-xs text-slate-300 mt-1">
                         কোর্স ফি: <strong class="text-emerald-300">৳{{ number_format($openBatch->effective_price) }}</strong>
                         &bull; বাকি আসন: <strong class="text-amber-300">{{ $openBatch->seats_remaining }} / {{ $openBatch->seat_limit }}</strong>
-                        &bull; <span class="text-emerald-200">কোর্সের ১২টি মডিউল ও সিলেবাস অপরিবর্তিত রয়েছে।</span>
+                        &bull; <span class="text-emerald-200">কোর্সের ৮টি মডিউল ও সিলেবাস অপরিবর্তিত রয়েছে।</span>
                     </p>
                 </div>
             </div>
@@ -195,7 +195,7 @@
             </div>
             <div class="text-xs font-semibold text-emerald-800 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200">
                 <i class="fa-solid fa-circle-info mr-1"></i>
-                কোর্স: {{ $primaryCourse?->bangla_title ?? 'সাংবাদিকতা, আইন ও উপস্থাপনা' }} (১২টি মডিউল শেয়ার্ড)
+                কোর্স: {{ $primaryCourse?->bangla_title ?? 'সাংবাদিকতা, আইন ও উপস্থাপনা' }} (৮টি মডিউল শেয়ার্ড)
             </div>
         </div>
 

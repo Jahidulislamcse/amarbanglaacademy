@@ -289,7 +289,7 @@
                     <h3 class="text-white font-bold text-base mb-4 tracking-wide">চলমান কোর্স</h3>
                     <ul class="space-y-2.5 text-sm">
                         <li><a href="{{ route('courses.show', 'journalism-law-presentation') }}" class="hover:text-emerald-400 transition font-semibold text-white">সাংবাদিকতা, আইন ও উপস্থাপনা</a></li>
-                        <li><a href="{{ route('home') }}#course-curriculum" class="hover:text-emerald-400 transition">১২টি মডিউল কারিকুলাম</a></li>
+                        <li><a href="{{ route('home') }}#course-curriculum" class="hover:text-emerald-400 transition">৮টি মডিউল কারিকুলাম</a></li>
                         <li><a href="{{ route('home') }}#instructors" class="hover:text-emerald-400 transition">প্রশিক্ষক পরিচিতি</a></li>
                         @if($layoutEnrollmentOpen)
                             <li><a href="{{ route('home') }}#fees-payment" class="text-amber-400 hover:underline inline-flex items-center gap-1 mt-1 font-semibold">{{ $layoutOpenBatch->name }} • কোর্স ফি মাত্র ৳{{ $layoutPriceBn }} &rarr;</a></li>

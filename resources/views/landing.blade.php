@@ -88,7 +88,7 @@
 
                 <!-- Subtitle / Value proposition -->
                 <p class="text-base sm:text-lg lg:text-xl text-slate-200 max-w-2xl mx-auto lg:mx-0 leading-relaxed font-normal">
-                    একটি কোর্সেই সাংবাদিকতার তিনটি গুরুত্বপূর্ণ ক্ষেত্র শেখার সুযোগ: <strong class="text-amber-300 font-bold">সাংবাদিকতা</strong>, <strong class="text-emerald-300 font-bold">আইন</strong> এবং ক্যামেরার সামনে <strong class="text-teal-300 font-bold">উপস্থাপনা</strong>। সরাসরি গণমাধ্যম ও সুপ্রিম কোর্টের শীর্ষ বিশেষজ্ঞদের সাথে ১২টি ইন্টারঅ্যাক্টিভ লাইভ ক্লাস।
+                    একটি কোর্সেই সাংবাদিকতার তিনটি গুরুত্বপূর্ণ ক্ষেত্র শেখার সুযোগ: <strong class="text-amber-300 font-bold">সাংবাদিকতা</strong>, <strong class="text-emerald-300 font-bold">আইন</strong> এবং ক্যামেরার সামনে <strong class="text-teal-300 font-bold">উপস্থাপনা</strong>। সরাসরি গণমাধ্যম ও সুপ্রিম কোর্টের শীর্ষ বিশেষজ্ঞদের সাথে ৮টি ইন্টারঅ্যাক্টিভ লাইভ ক্লাস।
                 </p>
 
                 <!-- MOBILE ONLY: Video appears right here on mobile with EXACT 16:9 width and zero black bars -->
@@ -139,7 +139,7 @@
                     </div>
                     <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 col-span-2 sm:col-span-1">
                         <span class="text-[11px] text-slate-400 block"><i class="fa-solid fa-layer-group text-teal-400 mr-1"></i> মোট ক্লাস:</span>
-                        <strong class="text-xs sm:text-sm text-white">১২টি মডিউল (১ মাস)</strong>
+                        <strong class="text-xs sm:text-sm text-white">৮টি মডিউল (১ মাস)</strong>
                     </div>
                 </div>
 
@@ -253,7 +253,7 @@
                     @endif
                     <a href="#course-curriculum" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 sm:py-4 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold text-sm transition duration-200">
                         <i class="fa-solid fa-list-check text-amber-400"></i>
-                        <span>১২টি মডিউল কারিকুলাম</span>
+                        <span>৮টি মডিউল কারিকুলাম</span>
                     </a>
                 </div>
 
@@ -363,7 +363,7 @@
                     <div class="grid grid-cols-2 gap-2 text-slate-300 text-[11px]">
                         <div class="flex items-center gap-2 p-2 rounded-xl bg-slate-800/80 border border-slate-700/60">
                             <i class="fa-solid fa-video text-rose-400 text-xs"></i>
-                            <span class="font-medium">১২টি লাইভ ক্লাস</span>
+                            <span class="font-medium">৮টি লাইভ ক্লাস</span>
                         </div>
                         <div class="flex items-center gap-2 p-2 rounded-xl bg-slate-800/80 border border-slate-700/60">
                             <i class="fa-solid fa-award text-amber-400 text-xs"></i>
@@ -678,7 +678,7 @@
                 সম্পূর্ণ সিলেবাস
             </span>
             <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">
-                কোর্স কারিকুলাম ও ১২টি বিশেষায়িত মডিউল
+                কোর্স কারিকুলাম ও ৮টি বিশেষায়িত মডিউল
             </h2>
             <p class="text-slate-600 text-sm sm:text-base mt-2">
                 সাংবাদিকতা, আইন এবং সংবাদ উপস্থাপনার সমন্বিত পূর্ণাঙ্গ প্রশিক্ষণ রূপরেখা
@@ -772,7 +772,7 @@
                         </span>
                     @endif
                     <h3 class="text-xl sm:text-2xl font-bold mt-2.5 text-white">{{ $flagshipCourse->bangla_title ?? 'সাংবাদিকতা, আইন ও উপস্থাপনা' }}</h3>
-                    <p class="text-sm text-slate-300 mt-1">১ মাসের প্রশিক্ষণ কোর্স • মোট ১২টি অনলাইন লাইভ ক্লাস</p>
+                    <p class="text-sm text-slate-300 mt-1">১ মাসের প্রশিক্ষণ কোর্স • মোট ৮টি অনলাইন লাইভ ক্লাস</p>
                 </div>
                 <div class="text-center sm:text-right">
                     <div class="flex items-baseline justify-center sm:justify-end gap-2.5 flex-wrap">
@@ -803,7 +803,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm sm:text-base text-slate-200">
                 <div class="flex items-center gap-2">
                     <i class="fa-solid fa-circle-check text-emerald-400"></i>
-                    <span>১২টি পূর্ণাঙ্গ লাইভ ক্লাস (Zoom & Google Meet)</span>
+                    <span>৮টি পূর্ণাঙ্গ লাইভ ক্লাস (Zoom & Google Meet)</span>
                 </div>
                 <div class="flex items-center gap-2">
                     <i class="fa-solid fa-circle-check text-emerald-400"></i>
@@ -911,7 +911,7 @@
                     <i class="fa-solid fa-chevron-down text-slate-400 text-xs transition-transform" :class="openFaq === 3 ? 'rotate-180 text-emerald-600' : ''"></i>
                 </button>
                 <div x-show="openFaq === 3" class="p-4 sm:p-5 pt-0 text-slate-600 leading-relaxed border-t border-slate-100">
-                    হ্যাঁ, সফলভাবে ১২টি মডিউল সম্পন্ন করার পর ন্যাশনাল জার্নালিস্ট ক্লাব এবং আমার বাংলা একাডেমির পক্ষ থেকে অফিসিয়াল ভেরিফায়েবল কোর্স কমপ্লিশন সার্টিফিকেট প্রদান করা হবে।
+                    হ্যাঁ, সফলভাবে ৮টি মডিউল সম্পন্ন করার পর ন্যাশনাল জার্নালিস্ট ক্লাব এবং আমার বাংলা একাডেমির পক্ষ থেকে অফিসিয়াল ভেরিফায়েবল কোর্স কমপ্লিশন সার্টিফিকেট প্রদান করা হবে।
                 </div>
             </div>
 

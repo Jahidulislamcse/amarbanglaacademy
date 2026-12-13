@@ -97,7 +97,7 @@
                         </div>
                         <div class="flex items-center justify-between">
                             <span class="text-slate-500">কারিকুলাম:</span>
-                            <strong class="text-emerald-700">১২টি বিশেষায়িত মডিউল ও লাইভ ক্লাস</strong>
+                            <strong class="text-emerald-700">৮টি বিশেষায়িত মডিউল ও লাইভ ক্লাস</strong>
                         </div>
                     </div>
 
@@ -444,7 +444,7 @@
                         </div>
                         <div class="flex justify-between">
                             <span>মোট ক্লাস:</span>
-                            <span class="font-bold text-slate-800">১২টি অনলাইন লাইভ ক্লাস (১ মাস)</span>
+                            <span class="font-bold text-slate-800">৮টি অনলাইন লাইভ ক্লাস (১ মাস)</span>
                         </div>
                         <div class="flex justify-between">
                             <span>প্ল্যাটফর্ম:</span>

@@ -406,7 +406,7 @@
 
         ctx.fillStyle = '#f1f5f9';
         ctx.font = '600 21px "Hind Siliguri", sans-serif';
-        ctx.fillText('১২টি লাইভ ক্লাস, রেকর্ডিং ও অফিসিয়াল সার্টিফিকেটসহ নতুন ব্যাচে ভর্তি চলছে!', cx, 872);
+        ctx.fillText('৮টি লাইভ ক্লাস, রেকর্ডিং ও অফিসিয়াল সার্টিফিকেটসহ নতুন ব্যাচে ভর্তি চলছে!', cx, 872);
 
         // Bright Emerald-Gold Action Bar
         const ctaGrad = ctx.createLinearGradient(110, 904, W - 110, 972);

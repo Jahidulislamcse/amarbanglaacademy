@@ -266,7 +266,7 @@
                 </div>
                 <span class="text-[10px] px-2 py-0.5 rounded-full font-semibold shrink-0"
                       :class="activeSection === 'curriculum' ? 'bg-emerald-800 text-emerald-100' : 'bg-slate-800 text-slate-400'">
-                    ১২ মডিউল
+                    ৮ মডিউল
                 </span>
             </a>
 
@@ -422,7 +422,7 @@
                                    @click="profileOpen = false; navigateTo('curriculum')"
                                    class="flex items-center gap-2.5 px-4 py-2 text-slate-700 hover:bg-slate-50 hover:text-emerald-700 font-semibold transition">
                                     <i class="fa-solid fa-book-open text-blue-600 w-4 text-center"></i>
-                                    <span>কোর্স সিলেবাস (১২ মডিউল)</span>
+                                    <span>কোর্স সিলেবাস (৮ মডিউল)</span>
                                 </a>
                                 <a href="https://wa.me/8801332549549" target="_blank"
                                    class="flex items-center gap-2.5 px-4 py-2 text-slate-700 hover:bg-slate-50 hover:text-emerald-700 font-semibold transition">
