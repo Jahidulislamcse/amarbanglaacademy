@@ -61,7 +61,7 @@
                 </div>
                 <div class="leading-tight">
                     <div class="text-sm sm:text-base font-extrabold text-white">আমার বাংলা একাডেমি</div>
-                    <div class="text-[11px] text-amber-400 font-medium">অফিসিয়াল সার্টিফিকেট পোর্টাল</div>
+                    <div class="text-[11px] text-amber-400 font-medium">Journalists Care and Capacity Foundation • No: NC26-7RQ30ZJCBB</div>
                 </div>
             </a>
 
@@ -212,8 +212,8 @@
                             <img src="{{ asset('images/AmarBanglaAcademy.png') }}" alt="" class="h-6 w-auto object-contain">
                         </div>
                         <div class="text-xs">
-                            <div class="font-bold text-white">আমার বাংলা একাডেমি</div>
-                            <div class="text-emerald-300">অফিসিয়াল কোর্স সমাপনী সনদপত্র</div>
+                            <div class="font-bold text-white">আমার বাংলা একাডেমি • Journalists Care and Capacity Foundation</div>
+                            <div class="text-emerald-300 font-mono text-[11px]">RJSC Reg. / Clearance No: NC26-7RQ30ZJCBB</div>
                         </div>
                     </div>
 
@@ -333,7 +333,7 @@
     <!-- Footer -->
     <footer class="border-t border-slate-800 py-6 text-center text-xs text-slate-500">
         <div class="max-w-5xl mx-auto px-4 space-y-1">
-            <div>&copy; {{ date('Y') }} আমার বাংলা একাডেমি। সর্বস্বত্ব সংরক্ষিত।</div>
+            <div>&copy; {{ date('Y') }} আমার বাংলা একাডেমি • Journalists Care and Capacity Foundation (Reg. No: NC26-7RQ30ZJCBB)। সর্বস্বত্ব সংরক্ষিত।</div>
             <div>ব্যবস্থাপনায়: সাংবাদিক নাজীর আহম্মেদ খান | হটলাইন: ০১৩৩২-৫৪৯৫৪৯</div>
         </div>
     </footer>

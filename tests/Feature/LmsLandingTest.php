@@ -24,6 +24,8 @@ class LmsLandingTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('আমার বাংলা একাডেমি');
+        $response->assertSee('Journalists Care and Capacity Foundation');
+        $response->assertSee('NC26-7RQ30ZJCBB');
         $response->assertSee('সাংবাদিকতা, আইন ও উপস্থাপনা');
         $response->assertSee('মডিউল');
         $response->assertSee('প্রশিক্ষকবৃন্দ');

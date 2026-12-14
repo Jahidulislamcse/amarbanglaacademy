@@ -198,6 +198,8 @@ class CertificateSystemTest extends TestCase
         $response->assertSee('মো: জাহিদুল ইসলাম');
         $response->assertSee('সাংবাদিকতা, আইন ও উপস্থাপনা');
         $response->assertSee('ABA-2026-B1-TEST01');
+        $response->assertSee('Journalists Care and Capacity Foundation');
+        $response->assertSee('NC26-7RQ30ZJCBB');
         $response->assertDontSee('পৃষ্ঠপোষকতায়: ন্যাশনাল জার্নালিস্ট ক্লাব');
         $response->assertSee('ন্যাশনাল জার্নালিস্ট ক্লাব-এর অনুমোদন সম্পূর্ণরূপে সম্পন্ন হয়ে সনদপত্রে যুক্ত হওয়ার পর সার্টিফিকেটটি ডাউনলোড করার জন্য আমরা পরামর্শ দিচ্ছি।');
     }
@@ -233,6 +235,9 @@ class CertificateSystemTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('Certificate of Completion');
         $response->assertSee('আমার বাংলা একাডেমি');
+        $response->assertSee('Journalists Care and Capacity Foundation');
+        $response->assertSee('NC26-7RQ30ZJCBB');
+        $response->assertSee('certGuilloche');
         $response->assertSee('১ মাস মেয়াদী');
         $response->assertSee('297mm');
         $response->assertSee('210mm');

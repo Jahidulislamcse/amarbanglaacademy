@@ -332,12 +332,10 @@
             <!-- Bottom Copyright & Architecture Notice -->
             <div class="border-t border-slate-800 pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 gap-4">
                 <p>&copy; {{ date('Y') }} <strong>Amar Bangla Academy (আমার বাংলা একাডেমি)</strong>. সর্বস্বত্ব সংরক্ষিত।</p>
-                <div class="flex items-center gap-4 text-slate-400">
-                    <span class="inline-flex items-center gap-1 text-emerald-400">
-                        <i class="fa-solid fa-shield-halved"></i> 100% CPanel & Local PC Compatible
+                <div class="flex items-center gap-4 text-slate-400 flex-wrap justify-center">
+                    <span class="inline-flex items-center gap-1.5 text-amber-300 font-semibold">
+                        <i class="fa-solid fa-building-columns text-emerald-400"></i> Journalists Care and Capacity Foundation (RJSC No: NC26-7RQ30ZJCBB)
                     </span>
-                    <span>•</span>
-                    <span>Laravel 12 LMS Edition</span>
                     <span>•</span>
                     <a href="{{ route('admin.login') }}" class="hover:text-emerald-400 text-slate-400 transition inline-flex items-center gap-1">
                         <i class="fa-solid fa-lock text-[10px]"></i>

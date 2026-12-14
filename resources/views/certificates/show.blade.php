@@ -124,6 +124,16 @@
             width: 100%;
             height: 100%;
             box-sizing: border-box;
+            background: radial-gradient(ellipse at center, #fffef9 0%, #fbfcf8 55%, #f2f7f4 100%);
+            overflow: hidden;
+        }
+
+        .cert-inner-hairline {
+            position: absolute;
+            inset: 5px;
+            border: 1px dashed rgba(180, 83, 9, 0.35);
+            pointer-events: none;
+            z-index: 1;
         }
 
         .corner-ornament {
@@ -192,7 +202,30 @@
         <div class="cert-wrapper bg-white rounded-lg overflow-hidden">
             <div class="cert-container">
                 <div class="cert-outer-border">
-                    <div class="cert-inner-border h-full flex flex-col justify-between relative bg-gradient-to-br from-amber-50/20 via-white to-emerald-50/20">
+                    <div class="cert-inner-border h-full flex flex-col justify-between relative">
+
+                    <!-- Premium Vector Guilloche & Security Parchment Texture -->
+                    <svg class="absolute inset-0 w-full h-full pointer-events-none z-0" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+                        <defs>
+                            <pattern id="certGuilloche" width="64" height="64" patternUnits="userSpaceOnUse">
+                                <circle cx="32" cy="32" r="28" fill="none" stroke="#047857" stroke-width="0.4" stroke-opacity="0.09"/>
+                                <circle cx="32" cy="32" r="20" fill="none" stroke="#b45309" stroke-width="0.35" stroke-opacity="0.09"/>
+                                <circle cx="0" cy="0" r="28" fill="none" stroke="#047857" stroke-width="0.35" stroke-opacity="0.07"/>
+                                <circle cx="64" cy="0" r="28" fill="none" stroke="#047857" stroke-width="0.35" stroke-opacity="0.07"/>
+                                <circle cx="0" cy="64" r="28" fill="none" stroke="#047857" stroke-width="0.35" stroke-opacity="0.07"/>
+                                <circle cx="64" cy="64" r="28" fill="none" stroke="#047857" stroke-width="0.35" stroke-opacity="0.07"/>
+                                <path d="M32 0 L64 32 L32 64 L0 32 Z" fill="none" stroke="#d97706" stroke-width="0.3" stroke-opacity="0.08"/>
+                            </pattern>
+                            <radialGradient id="certVignette" cx="50%" cy="50%" r="65%">
+                                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.35"/>
+                                <stop offset="75%" stop-color="#fef3c7" stop-opacity="0.06"/>
+                                <stop offset="100%" stop-color="#065f46" stop-opacity="0.07"/>
+                            </radialGradient>
+                        </defs>
+                        <rect width="100%" height="100%" fill="url(#certGuilloche)"/>
+                        <rect width="100%" height="100%" fill="url(#certVignette)"/>
+                    </svg>
+                    <div class="cert-inner-hairline"></div>
 
                     <!-- Corner Ornaments -->
                     <div class="corner-ornament corner-tl"></div>
@@ -215,18 +248,18 @@
                                      class="h-12 w-auto object-contain">
                             </div>
 
-                            <!-- Center Academy Title -->
+                            <!-- Center Academy & Organization Title -->
                             <div class="text-center flex-1">
-                                <div class="text-[11px] uppercase tracking-[0.25em] font-extrabold text-amber-800">
-                                    অফিসিয়াল অনলাইন প্রশিক্ষণ ইনস্টিটিউট
+                                <div class="text-[10px] uppercase tracking-[0.18em] font-extrabold text-amber-800">
+                                    Journalists Care and Capacity Foundation
                                 </div>
                                 <h1 class="text-2xl sm:text-3xl font-black text-emerald-900 tracking-tight mt-0.5">
                                     আমার বাংলা একাডেমি
                                 </h1>
                                 <div class="flex items-center justify-center gap-2 mt-1">
                                     <span class="h-px w-8 bg-amber-600"></span>
-                                    <p class="text-xs font-bold text-slate-700">
-                                        সাংবাদিকতা, আইন ও উপস্থাপনা প্রশিক্ষণ পোর্টাল
+                                    <p class="text-[11px] font-bold text-slate-700">
+                                        RJSC Reg. / Clearance No: <span class="font-mono text-emerald-900 font-extrabold">NC26-7RQ30ZJCBB</span>
                                     </p>
                                     <span class="h-px w-8 bg-amber-600"></span>
                                 </div>
@@ -278,7 +311,7 @@
                         @endphp
                         <!-- Course Completion Statement -->
                         <p class="text-xs sm:text-sm text-slate-700 max-w-3xl mx-auto leading-relaxed mt-2">
-                            সফলতার সাথে <strong>আমার বাংলা একাডেমি</strong> কর্তৃক পরিচালিত ১ মাস মেয়াদী
+                            সফলতার সাথে <strong>Journalists Care and Capacity Foundation</strong> (রেজি./ছাড়পত্র নং: <span class="font-mono font-bold text-slate-800">NC26-7RQ30ZJCBB</span>)-এর অধীনে <strong>আমার বাংলা একাডেমি</strong> কর্তৃক পরিচালিত ১ মাস মেয়াদী
                             <strong class="text-emerald-900 font-extrabold">"{{ $certificate->course?->bangla_title ?? $certificate->course_title }}"</strong>
                             কোর্সের তাত্ত্বিক ও ব্যবহারিক প্রশিক্ষণ (ব্যাচ: {{ $certBatchName }}@if($certBatchCode) &bull; <span class="font-mono text-emerald-800 font-bold">{{ $certBatchCode }}</span>@endif) সাফল্যের সাথে সম্পন্ন করেছেন।
                         </p>
@@ -312,7 +345,7 @@
                                 </div>
                                 <div class="text-[9px] text-slate-600 leading-tight">
                                     ব্যবস্থাপক ও প্রধান প্রশিক্ষক<br>
-                                    আমার বাংলা একাডেমি
+                                    আমার বাংলা একাডেমি &bull; JCCF
                                 </div>
                             </div>
 
@@ -353,8 +386,8 @@
                             <div class="gold-seal w-9 h-9 rounded-full flex items-center justify-center border border-amber-300 p-0.5 relative shadow-inner shrink-0">
                                 <div class="w-full h-full rounded-full border border-dashed border-amber-900/60 flex flex-col items-center justify-center text-center text-amber-950">
                                     <i class="fa-solid fa-award text-[10px] text-amber-950"></i>
-                                    <span class="text-[4.5px] font-black uppercase tracking-tighter leading-none">
-                                        VERIFIED
+                                    <span class="text-[4px] font-black uppercase tracking-tighter leading-none">
+                                        JCCF • VERIFIED
                                     </span>
                                 </div>
                             </div>

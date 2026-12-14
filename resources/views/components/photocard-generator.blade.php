@@ -384,8 +384,8 @@
         ctx.fillText('“' + courseTitle + '”', cx, 686);
 
         ctx.fillStyle = '#e2e8f0';
-        ctx.font = '600 21px "Hind Siliguri", sans-serif';
-        ctx.fillText('১ মাস মেয়াদী প্র্যাকটিক্যাল অনলাইন প্রশিক্ষণ  •  আমার বাংলা একাডেমি', cx, 726);
+        ctx.font = '600 20px "Hind Siliguri", sans-serif';
+        ctx.fillText('১ মাস মেয়াদী অনলাইন প্রশিক্ষণ • Journalists Care and Capacity Foundation (NC26-7RQ30ZJCBB)', cx, 726);
         ctx.restore();
 
         // 8. High-Contrast Promotional Footer Banner
