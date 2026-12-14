@@ -118,13 +118,13 @@
         }
 
         .cert-inner-border {
-            border: 2px solid #047857; /* emerald-700 */
+            border: 2px solid #92400e; /* antique bronze-brown */
             padding: 14px 18px;
             position: relative;
             width: 100%;
             height: 100%;
             box-sizing: border-box;
-            background: radial-gradient(ellipse at center, #fffef9 0%, #fbfcf8 55%, #f2f7f4 100%);
+            background: radial-gradient(ellipse at center, #fffef9 0%, #fdf9ee 55%, #f6eddb 100%);
             overflow: hidden;
         }
 
@@ -204,22 +204,22 @@
                 <div class="cert-outer-border">
                     <div class="cert-inner-border h-full flex flex-col justify-between relative">
 
-                    <!-- Premium Vector Guilloche & Security Parchment Texture -->
+                    <!-- Premium Vector Guilloche & Warm Golden Parchment Texture -->
                     <svg class="absolute inset-0 w-full h-full pointer-events-none z-0" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
                         <defs>
                             <pattern id="certGuilloche" width="64" height="64" patternUnits="userSpaceOnUse">
-                                <circle cx="32" cy="32" r="28" fill="none" stroke="#047857" stroke-width="0.4" stroke-opacity="0.09"/>
-                                <circle cx="32" cy="32" r="20" fill="none" stroke="#b45309" stroke-width="0.35" stroke-opacity="0.09"/>
-                                <circle cx="0" cy="0" r="28" fill="none" stroke="#047857" stroke-width="0.35" stroke-opacity="0.07"/>
-                                <circle cx="64" cy="0" r="28" fill="none" stroke="#047857" stroke-width="0.35" stroke-opacity="0.07"/>
-                                <circle cx="0" cy="64" r="28" fill="none" stroke="#047857" stroke-width="0.35" stroke-opacity="0.07"/>
-                                <circle cx="64" cy="64" r="28" fill="none" stroke="#047857" stroke-width="0.35" stroke-opacity="0.07"/>
-                                <path d="M32 0 L64 32 L32 64 L0 32 Z" fill="none" stroke="#d97706" stroke-width="0.3" stroke-opacity="0.08"/>
+                                <circle cx="32" cy="32" r="28" fill="none" stroke="#b45309" stroke-width="0.4" stroke-opacity="0.08"/>
+                                <circle cx="32" cy="32" r="20" fill="none" stroke="#78350f" stroke-width="0.35" stroke-opacity="0.07"/>
+                                <circle cx="0" cy="0" r="28" fill="none" stroke="#b45309" stroke-width="0.35" stroke-opacity="0.06"/>
+                                <circle cx="64" cy="0" r="28" fill="none" stroke="#b45309" stroke-width="0.35" stroke-opacity="0.06"/>
+                                <circle cx="0" cy="64" r="28" fill="none" stroke="#b45309" stroke-width="0.35" stroke-opacity="0.06"/>
+                                <circle cx="64" cy="64" r="28" fill="none" stroke="#b45309" stroke-width="0.35" stroke-opacity="0.06"/>
+                                <path d="M32 0 L64 32 L32 64 L0 32 Z" fill="none" stroke="#d97706" stroke-width="0.35" stroke-opacity="0.075"/>
                             </pattern>
                             <radialGradient id="certVignette" cx="50%" cy="50%" r="65%">
-                                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.35"/>
-                                <stop offset="75%" stop-color="#fef3c7" stop-opacity="0.06"/>
-                                <stop offset="100%" stop-color="#065f46" stop-opacity="0.07"/>
+                                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.4"/>
+                                <stop offset="70%" stop-color="#fef3c7" stop-opacity="0.1"/>
+                                <stop offset="100%" stop-color="#b45309" stop-opacity="0.07"/>
                             </radialGradient>
                         </defs>
                         <rect width="100%" height="100%" fill="url(#certGuilloche)"/>
