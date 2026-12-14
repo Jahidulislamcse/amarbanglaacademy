@@ -124,7 +124,7 @@
             width: 100%;
             height: 100%;
             box-sizing: border-box;
-            background: radial-gradient(ellipse at center, #fffef9 0%, #fdf9ee 55%, #f6eddb 100%);
+            background: #ffffff;
             overflow: hidden;
         }
 
@@ -204,26 +204,20 @@
                 <div class="cert-outer-border">
                     <div class="cert-inner-border h-full flex flex-col justify-between relative">
 
-                    <!-- Premium Vector Guilloche & Warm Golden Parchment Texture -->
+                    <!-- Premium Vector Guilloche Texture (White Page, Darker Texture) -->
                     <svg class="absolute inset-0 w-full h-full pointer-events-none z-0" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
                         <defs>
                             <pattern id="certGuilloche" width="64" height="64" patternUnits="userSpaceOnUse">
-                                <circle cx="32" cy="32" r="28" fill="none" stroke="#b45309" stroke-width="0.4" stroke-opacity="0.08"/>
-                                <circle cx="32" cy="32" r="20" fill="none" stroke="#78350f" stroke-width="0.35" stroke-opacity="0.07"/>
-                                <circle cx="0" cy="0" r="28" fill="none" stroke="#b45309" stroke-width="0.35" stroke-opacity="0.06"/>
-                                <circle cx="64" cy="0" r="28" fill="none" stroke="#b45309" stroke-width="0.35" stroke-opacity="0.06"/>
-                                <circle cx="0" cy="64" r="28" fill="none" stroke="#b45309" stroke-width="0.35" stroke-opacity="0.06"/>
-                                <circle cx="64" cy="64" r="28" fill="none" stroke="#b45309" stroke-width="0.35" stroke-opacity="0.06"/>
-                                <path d="M32 0 L64 32 L32 64 L0 32 Z" fill="none" stroke="#d97706" stroke-width="0.35" stroke-opacity="0.075"/>
+                                <circle cx="32" cy="32" r="28" fill="none" stroke="#92400e" stroke-width="0.55" stroke-opacity="0.16"/>
+                                <circle cx="32" cy="32" r="20" fill="none" stroke="#78350f" stroke-width="0.45" stroke-opacity="0.14"/>
+                                <circle cx="0" cy="0" r="28" fill="none" stroke="#92400e" stroke-width="0.45" stroke-opacity="0.13"/>
+                                <circle cx="64" cy="0" r="28" fill="none" stroke="#92400e" stroke-width="0.45" stroke-opacity="0.13"/>
+                                <circle cx="0" cy="64" r="28" fill="none" stroke="#92400e" stroke-width="0.45" stroke-opacity="0.13"/>
+                                <circle cx="64" cy="64" r="28" fill="none" stroke="#92400e" stroke-width="0.45" stroke-opacity="0.13"/>
+                                <path d="M32 0 L64 32 L32 64 L0 32 Z" fill="none" stroke="#b45309" stroke-width="0.45" stroke-opacity="0.15"/>
                             </pattern>
-                            <radialGradient id="certVignette" cx="50%" cy="50%" r="65%">
-                                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.4"/>
-                                <stop offset="70%" stop-color="#fef3c7" stop-opacity="0.1"/>
-                                <stop offset="100%" stop-color="#b45309" stop-opacity="0.07"/>
-                            </radialGradient>
                         </defs>
                         <rect width="100%" height="100%" fill="url(#certGuilloche)"/>
-                        <rect width="100%" height="100%" fill="url(#certVignette)"/>
                     </svg>
                     <div class="cert-inner-hairline"></div>
 
@@ -411,7 +405,7 @@
                 <div>
                     <h3 class="text-base font-black text-slate-900">সার্টিফিকেট ডাউনলোড সংক্রান্ত পরামর্শ</h3>
                     <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
-                        ন্যাশনাল জার্নালিস্ট ক্লাব-এর অনুমোদন সম্পূর্ণরূপে সম্পন্ন হয়ে সনদপত্রে যুক্ত হওয়ার পর সার্টিফিকেটটি ডাউনলোড করার জন্য আমরা পরামর্শ দিচ্ছি।
+                        Journalists Care and Capacity Foundation (NC26-7RQ30ZJCBB)-এর অনুমোদন সম্পূর্ণরূপে সম্পন্ন হয়ে সনদপত্রে যুক্ত হওয়ার পর সার্টিফিকেটটি ডাউনলোড করার জন্য আমরা পরামর্শ দিচ্ছি।
                     </p>
                 </div>
             </div>

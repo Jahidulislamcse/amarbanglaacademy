@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'সাংবাদিকতা, আইন ও উপস্থাপনা - আমার বাংলা একাডেমি ও ন্যাশনাল জার্নালিস্ট ক্লাব')
+@section('title', 'সাংবাদিকতা, আইন ও উপস্থাপনা - আমার বাংলা একাডেমি ও Journalists Care and Capacity Foundation')
 
 @section('meta_description', 'আমার বাংলা একাডেমী নিয়ে এসেছে ১ মাসের ব্যবহারিক অনলাইন প্রশিক্ষণ কোর্স: সাংবাদিকতা, আইন ও উপস্থাপনা। প্রশিক্ষক: সাংবাদিক নাজীর আহম্মেদ খান, ব্যারিস্টার মেহেদী হাসান ও আরিফুল হক সরকার।')
 
@@ -815,7 +815,7 @@
                 </div>
                 <div class="flex items-center gap-2">
                     <i class="fa-solid fa-circle-check text-emerald-400"></i>
-                    <span>ন্যাশনাল জার্নালিস্ট ক্লাব অনুমোদিত সার্টিফিকেট</span>
+                    <span>Journalists Care and Capacity Foundation অনুমোদিত সার্টিফিকেট</span>
                 </div>
                 <div class="flex items-center gap-2">
                     <i class="fa-solid fa-circle-check text-emerald-400"></i>
@@ -911,7 +911,7 @@
                     <i class="fa-solid fa-chevron-down text-slate-400 text-xs transition-transform" :class="openFaq === 3 ? 'rotate-180 text-emerald-600' : ''"></i>
                 </button>
                 <div x-show="openFaq === 3" class="p-4 sm:p-5 pt-0 text-slate-600 leading-relaxed border-t border-slate-100">
-                    হ্যাঁ, সফলভাবে ৮টি মডিউল সম্পন্ন করার পর ন্যাশনাল জার্নালিস্ট ক্লাব এবং আমার বাংলা একাডেমির পক্ষ থেকে অফিসিয়াল ভেরিফায়েবল কোর্স কমপ্লিশন সার্টিফিকেট প্রদান করা হবে।
+                    হ্যাঁ, সফলভাবে ৮টি মডিউল সম্পন্ন করার পর Journalists Care and Capacity Foundation এবং আমার বাংলা একাডেমির পক্ষ থেকে অফিসিয়াল ভেরিফায়েবল কোর্স কমপ্লিশন সার্টিফিকেট প্রদান করা হবে।
                 </div>
             </div>
 
