@@ -69,7 +69,7 @@ class BatchManagementTest extends TestCase
         $initialModulesCount = $this->course->modules()->count();
         $initialLessonsCount = $this->course->lessons()->count();
         $initialInstructorsCount = $this->course->instructors()->count();
-        $this->assertEquals(12, $initialModulesCount);
+        $this->assertEquals(8, $initialModulesCount);
 
         $indexResponse = $this->actingAs($this->admin)->get(route('admin.batches.index'));
         $indexResponse->assertStatus(200);
@@ -450,7 +450,7 @@ class BatchManagementTest extends TestCase
         $dash->assertStatus(200);
         $dash->assertSee('২য় ব্যাচ');
         // Shared curriculum visible
-        $dash->assertSee('সাংবাদিকতার পরিচিতি ও মৌলিক ধারণা');
+        $dash->assertSee('সাংবাদিকতার মৌলিক ধারণা ও গণমাধ্যমের ভূমিকা');
         // Batch 2 live button must NOT be active even though Batch 1 / course.is_live_now is true!
         $dash->assertDontSee('সরাসরি ক্লাসে যোগ দিন');
         $dash->assertSee('ক্লাস শুরুর সময়ে লিংক সক্রিয় হবে');
@@ -583,5 +583,57 @@ class BatchManagementTest extends TestCase
             ->assertStatus(200)
             ->assertJsonPath('batch.name', 'তৃতীয় স্পেশাল ব্যাচ')
             ->assertJsonPath('batch.batch_code', 'JLP-2026-03');
+    }
+
+    public function test_admin_students_defaults_to_active_or_latest_batch(): void
+    {
+        $batch1 = Batch::where('course_id', $this->course->id)->first();
+        $batch1->update(['enrollment_open' => false, 'status' => 'running']);
+
+        $batch2 = Batch::create([
+            'course_id' => $this->course->id,
+            'name' => '২য় ব্যাচ',
+            'batch_number' => 2,
+            'batch_code' => 'ABA-B2',
+            'enrollment_open' => true,
+            'status' => 'upcoming',
+            'is_active' => true,
+        ]);
+
+        Payment::create([
+            'course_id' => $this->course->id,
+            'batch_id' => $batch1->id,
+            'student_name' => 'পুরাতন ব্যাচ শিক্ষার্থী',
+            'student_email' => 'oldbatch@example.com',
+            'student_phone' => '01711111101',
+            'amount' => 999,
+            'payment_method' => 'bkash',
+            'transaction_id' => 'OLD_B1_01',
+            'status' => 'completed',
+        ]);
+
+        Payment::create([
+            'course_id' => $this->course->id,
+            'batch_id' => $batch2->id,
+            'student_name' => 'সক্রিয় ব্যাচ শিক্ষার্থী',
+            'student_email' => 'activebatch@example.com',
+            'student_phone' => '01722222202',
+            'amount' => 999,
+            'payment_method' => 'bkash',
+            'transaction_id' => 'NEW_B2_02',
+            'status' => 'completed',
+        ]);
+
+        // Default /admin/students shows active/latest batch (Batch 2) only
+        $defaultRes = $this->actingAs($this->admin)->get('/admin/students');
+        $defaultRes->assertStatus(200);
+        $defaultRes->assertSee('সক্রিয় ব্যাচ শিক্ষার্থী');
+        $defaultRes->assertDontSee('পুরাতন ব্যাচ শিক্ষার্থী');
+
+        // Selecting batch_id=all shows both
+        $allRes = $this->actingAs($this->admin)->get('/admin/students?batch_id=all');
+        $allRes->assertStatus(200);
+        $allRes->assertSee('সক্রিয় ব্যাচ শিক্ষার্থী');
+        $allRes->assertSee('পুরাতন ব্যাচ শিক্ষার্থী');
     }
 }

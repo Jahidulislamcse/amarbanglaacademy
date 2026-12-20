@@ -280,11 +280,11 @@
                 <label for="batch_id" class="block text-xs font-semibold text-slate-700 mb-1.5">
                     ব্যাচ অনুযায়ী
                 </label>
-                <select id="batch_id" name="batch_id"
+                <select id="batch_id" name="batch_id" onchange="this.form.submit()"
                     class="w-full px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition">
-                    <option value="">সকল ব্যাচ</option>
+                    <option value="all" {{ ($selectedBatchFilter ?? '') === 'all' ? 'selected' : '' }}>সকল ব্যাচ</option>
                     @foreach(($batches ?? collect()) as $b)
-                        <option value="{{ $b->id }}" {{ (string) request('batch_id') === (string) $b->id ? 'selected' : '' }}>
+                        <option value="{{ $b->id }}" {{ (string) ($selectedBatchFilter ?? '') === (string) $b->id ? 'selected' : '' }}>
                             {{ $b->name }} ({{ $b->enrollment_open ? 'ভর্তি চালু' : 'ভর্তি বন্ধ' }})
                         </option>
                     @endforeach

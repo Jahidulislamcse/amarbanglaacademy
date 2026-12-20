@@ -78,8 +78,11 @@ class AdminPanelTest extends TestCase
 
     public function test_authenticated_admin_can_view_student_roster(): void
     {
+        $batchId = $this->course->currentOrLatestBatch()?->id;
+
         $enrollment = Enrollment::create([
             'course_id' => $this->course->id,
+            'batch_id' => $batchId,
             'student_name' => 'রফিকুল ইসলাম',
             'student_email' => 'rafiq@example.com',
             'student_phone' => '01700112233',
@@ -90,6 +93,7 @@ class AdminPanelTest extends TestCase
         $payment = Payment::create([
             'enrollment_id' => $enrollment->id,
             'course_id' => $this->course->id,
+            'batch_id' => $batchId,
             'student_name' => 'রফিকুল ইসলাম',
             'student_email' => 'rafiq@example.com',
             'student_phone' => '01700112233',
@@ -116,8 +120,11 @@ class AdminPanelTest extends TestCase
 
     public function test_admin_can_search_students(): void
     {
+        $batchId = $this->course->currentOrLatestBatch()?->id;
+
         $enrollment1 = Enrollment::create([
             'course_id' => $this->course->id,
+            'batch_id' => $batchId,
             'student_name' => 'শাকিল আহমেদ',
             'student_email' => 'shakil@example.com',
             'student_phone' => '01811223344',
@@ -127,6 +134,7 @@ class AdminPanelTest extends TestCase
         Payment::create([
             'enrollment_id' => $enrollment1->id,
             'course_id' => $this->course->id,
+            'batch_id' => $batchId,
             'student_name' => 'শাকিল আহমেদ',
             'student_email' => 'shakil@example.com',
             'student_phone' => '01811223344',
@@ -138,6 +146,7 @@ class AdminPanelTest extends TestCase
 
         $enrollment2 = Enrollment::create([
             'course_id' => $this->course->id,
+            'batch_id' => $batchId,
             'student_name' => 'তানজিলা খাতুন',
             'student_email' => 'tanjila@example.com',
             'student_phone' => '01999887766',
@@ -147,6 +156,7 @@ class AdminPanelTest extends TestCase
         Payment::create([
             'enrollment_id' => $enrollment2->id,
             'course_id' => $this->course->id,
+            'batch_id' => $batchId,
             'student_name' => 'তানজিলা খাতুন',
             'student_email' => 'tanjila@example.com',
             'student_phone' => '01999887766',
@@ -228,9 +238,12 @@ class AdminPanelTest extends TestCase
 
     public function test_pending_payments_are_not_shown_in_students_roster(): void
     {
+        $batchId = $this->course->currentOrLatestBatch()?->id;
+
         // 1. Pending registration (abandoned / incomplete)
         $pendingEnrollment = Enrollment::create([
             'course_id' => $this->course->id,
+            'batch_id' => $batchId,
             'student_name' => 'অসম্পূর্ণ ছাত্র',
             'student_email' => 'incomplete@example.com',
             'student_phone' => '01500000000',
@@ -240,6 +253,7 @@ class AdminPanelTest extends TestCase
         Payment::create([
             'enrollment_id' => $pendingEnrollment->id,
             'course_id' => $this->course->id,
+            'batch_id' => $batchId,
             'student_name' => 'অসম্পূর্ণ ছাত্র',
             'student_email' => 'incomplete@example.com',
             'student_phone' => '01500000000',
@@ -252,6 +266,7 @@ class AdminPanelTest extends TestCase
         // 2. Completed registration
         $completedEnrollment = Enrollment::create([
             'course_id' => $this->course->id,
+            'batch_id' => $batchId,
             'student_name' => 'সফল ছাত্র',
             'student_email' => 'success@example.com',
             'student_phone' => '01711223344',
@@ -261,6 +276,7 @@ class AdminPanelTest extends TestCase
         Payment::create([
             'enrollment_id' => $completedEnrollment->id,
             'course_id' => $this->course->id,
+            'batch_id' => $batchId,
             'student_name' => 'সফল ছাত্র',
             'student_email' => 'success@example.com',
             'student_phone' => '01711223344',

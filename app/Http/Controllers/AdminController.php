@@ -326,7 +326,24 @@ class AdminController extends Controller
      */
     public function students(Request $request)
     {
-        $batchId = $request->filled('batch_id') ? (int) $request->input('batch_id') : null;
+        $primaryCourse = Course::first();
+        $rawBatchInput = $request->input('batch_id');
+
+        if ($rawBatchInput === 'all') {
+            $batchId = null;
+            $selectedBatchFilter = 'all';
+        } elseif ($request->filled('batch_id')) {
+            $batchId = (int) $rawBatchInput;
+            $selectedBatchFilter = (string) $batchId;
+        } else {
+            // Default to active (open enrollment) or latest batch
+            $defaultBatch = $primaryCourse?->currentOrLatestBatch()
+                ?? Batch::where('is_active', true)->orderByDesc('batch_number')->orderByDesc('id')->first()
+                ?? Batch::orderByDesc('batch_number')->orderByDesc('id')->first();
+
+            $batchId = $defaultBatch?->id;
+            $selectedBatchFilter = $batchId ? (string) $batchId : 'all';
+        }
 
         // 1. KPI Stats (Strictly for completed course purchases, optionally scoped by batch)
         $completedPayments = Payment::where('status', 'completed')
@@ -381,7 +398,6 @@ class AdminController extends Controller
         $payments = $query->paginate(15)->withQueryString();
         $courses = Course::all(['id', 'title', 'bangla_title']);
         $batches = Batch::orderBy('batch_number', 'asc')->orderBy('id', 'asc')->get();
-        $primaryCourse = Course::first();
 
         return view('admin.students', compact(
             'payments',
@@ -389,7 +405,9 @@ class AdminController extends Controller
             'stats',
             'courses',
             'batches',
-            'primaryCourse'
+            'primaryCourse',
+            'selectedBatchFilter',
+            'batchId'
         ));
     }
 
