@@ -12,10 +12,8 @@
     $heroBatchName = $heroBatch?->name ?? '১ম ব্যাচ';
     $heroStartDate = $heroBatch?->formatted_start_date ?? '৫ নভেম্বর ২০২৬';
     $heroSchedule = $heroBatch?->formatted_schedule ?? 'বৃহস্পতি, শুক্র ও শনি রাত ৯টায়';
-    $heroPrice = (int) ($heroBatch?->effective_price ?? $flagshipCourse?->effective_price ?? 999);
+    $heroPrice = (int) ($heroBatch?->effective_price ?? $flagshipCourse?->effective_price ?? 1499);
     $heroRegularPrice = (int) ($heroBatch?->effective_regular_price ?? $flagshipCourse?->regular_price ?? 3000);
-    $heroStandardDiscountPrice = 1499;
-    $heroStandardDiscountPriceBn = \App\Models\Batch::toBanglaNumber(number_format($heroStandardDiscountPrice));
     $heroDiscountPct = (int) ($heroBatch?->discount_percentage ?? $flagshipCourse?->discount_percentage ?? 0);
     $heroPriceBn = \App\Models\Batch::toBanglaNumber(number_format($heroPrice));
     $heroRegularPriceBn = \App\Models\Batch::toBanglaNumber(number_format($heroRegularPrice));
@@ -26,8 +24,8 @@
     $heroSeatLimitBn = \App\Models\Batch::toBanglaNumber($heroSeatLimit);
     $heroSeatsRemainingBn = \App\Models\Batch::toBanglaNumber($heroSeatsRemaining);
     $heroSeatsBookedBn = \App\Models\Batch::toBanglaNumber($heroSeatsBooked);
-    $heroOfferLabel = $heroBatch?->offer_label ?: '২১ ডিসেম্বরের মধ্যে ভর্তি হলে অতিরিক্ত ছাড়';
-    $heroBadgeText = $heroBatch?->discount_badge_text ?: '২১ ডিসেম্বর পর্যন্ত অতিরিক্ত ছাড়';
+    $heroOfferLabel = $heroBatch?->offer_label ?: ($heroBatchName . '-এর প্রথম ' . $heroSeatLimitBn . ' জনের জন্য:');
+    $heroBadgeText = $heroBatch?->discount_badge_text ?: ($heroDiscountPct > 0 ? "{$heroBatchName}-এ {$heroDiscountPctBn}% স্পেশাল ছাড়" : "{$heroBatchName} বিশেষ অফার");
 
     $countdownTargetIso = $heroBatch?->enrollment_target_iso ?? now()->addDays(3)->setTime(23, 59, 59)->toIso8601String();
     $targetCarbon = \Carbon\Carbon::parse($countdownTargetIso);
@@ -149,29 +147,24 @@
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-center sm:text-left">
                             <div class="space-y-1.5">
                                 <div class="flex items-center justify-center sm:justify-start gap-2 flex-wrap">
-                                    <span class="px-3 py-1 rounded-full text-xs font-black bg-gradient-to-r from-rose-600 to-amber-500 text-white uppercase tracking-wider shadow-md animate-pulse">
-                                        <i class="fa-solid fa-fire mr-1"></i> ২১ ডিসেম্বর পর্যন্ত অতিরিক্ত ছাড়!
+                                    <span class="px-3 py-1 rounded-full text-xs font-black bg-gradient-to-r from-rose-600 to-amber-500 text-white uppercase tracking-wider shadow-md">
+                                        <i class="fa-solid fa-fire mr-1"></i> {{ $heroBadgeText }}
                                     </span>
                                     @if($heroDiscountPct > 0)
-                                        <span class="text-xs font-extrabold text-emerald-300 bg-emerald-900/90 border border-emerald-500/40 px-2.5 py-0.5 rounded-full">মোট {{ $heroDiscountPctBn }}% সাশ্রয়</span>
+                                        <span class="text-xs font-extrabold text-emerald-300 bg-emerald-900/90 border border-emerald-500/40 px-2.5 py-0.5 rounded-full">মোট {{ $heroDiscountPctBn }}% ছাড়</span>
                                     @endif
                                 </div>
 
                                 <div class="flex items-baseline justify-center sm:justify-start gap-3 pt-1 flex-wrap">
                                     <span class="text-3xl sm:text-5xl font-black text-amber-400 drop-shadow">মাত্র ৳{{ $heroPriceBn }}</span>
-                                    <div class="flex items-center gap-2 flex-wrap text-sm sm:text-base">
-                                        @if($heroStandardDiscountPrice > $heroPrice)
-                                            <span class="text-slate-200 line-through font-semibold">নিয়মিত ডিসকাউন্ট: ৳{{ $heroStandardDiscountPriceBn }}</span>
-                                        @endif
-                                        @if($heroRegularPrice > $heroStandardDiscountPrice)
-                                            <span class="text-slate-400 line-through">আসল ফি: ৳{{ $heroRegularPriceBn }}</span>
-                                        @endif
-                                    </div>
+                                    @if($heroRegularPrice > $heroPrice)
+                                        <span class="text-sm sm:text-base text-slate-300 line-through">নিয়মিত ফি: ৳{{ $heroRegularPriceBn }}</span>
+                                    @endif
                                 </div>
 
                                 <p class="text-xs sm:text-sm text-amber-200 font-semibold">
                                     <i class="fa-solid fa-bolt text-amber-400 mr-1"></i>
-                                    ২১ ডিসেম্বরের মধ্যে ভর্তি হলে অতিরিক্ত ৳৫০০ ছাড়ে মাত্র ৳{{ $heroPriceBn }}! (পরবর্তীতে নিয়মিত ডিসকাউন্ট ৳{{ $heroStandardDiscountPriceBn }} প্রযোজ্য হবে)
+                                    {{ $heroOfferLabel }} — বিশেষ ডিসকাউন্টে কোর্স ফি মাত্র ৳{{ $heroPriceBn }} টাকা!
                                 </p>
                             </div>
                             <div class="flex-shrink-0">
@@ -751,7 +744,7 @@
             </h2>
             <p class="text-slate-600 text-sm sm:text-base mt-2">
                 @if($heroIsOpen)
-                    ঘরে বসেই বিকাশ, নগদ বা রকেটের মাধ্যমে ২১ ডিসেম্বরের মধ্যে ভর্তি হলে অতিরিক্ত ছাড়ে মাত্র ৳{{ $heroPriceBn }} টাকায় ভর্তি নিশ্চিত করুন
+                    ঘরে বসেই বিকাশ, নগদ বা রকেটের মাধ্যমে মাত্র ৳{{ $heroPriceBn }} টাকায় ভর্তি নিশ্চিত করুন
                 @else
                     বিকাশ, নগদ ও রকেট পেমেন্ট সাপোর্টেড — বর্তমানে {{ $heroBatchName }}-এর অনলাইন ভর্তি বন্ধ রয়েছে
                 @endif
@@ -764,7 +757,7 @@
                 <div>
                     @if($heroIsOpen)
                         <span class="px-3.5 py-1 rounded-full text-xs font-black bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 shadow">
-                            <i class="fa-solid fa-fire text-rose-600 mr-1"></i> ২১ ডিসেম্বর পর্যন্ত অতিরিক্ত ছাড়!
+                            <i class="fa-solid fa-fire text-rose-600 mr-1"></i> {{ $heroBadgeText }}
                         </span>
                     @else
                         <span class="px-3 py-1 rounded-full text-xs font-bold bg-rose-600 text-white">
@@ -777,15 +770,12 @@
                 <div class="text-center sm:text-right">
                     <div class="flex items-baseline justify-center sm:justify-end gap-2.5 flex-wrap">
                         <span class="text-4xl sm:text-5xl font-black text-amber-400">৳{{ $heroPriceBn }}</span>
-                        @if($heroStandardDiscountPrice > $heroPrice)
-                            <span class="text-base text-slate-200 line-through font-semibold">৳{{ $heroStandardDiscountPriceBn }}</span>
-                        @endif
-                        @if($heroRegularPrice > $heroStandardDiscountPrice)
-                            <span class="text-sm text-slate-400 line-through">আসল ফি: ৳{{ $heroRegularPriceBn }}</span>
+                        @if($heroRegularPrice > $heroPrice)
+                            <span class="text-base text-slate-400 line-through">আসল ফি: ৳{{ $heroRegularPriceBn }}</span>
                         @endif
                     </div>
                     @if($heroIsOpen)
-                        <span class="text-xs sm:text-sm text-amber-300 font-bold block mt-1.5">২১ ডিসেম্বরের মধ্যে ভর্তি হলে অতিরিক্ত ছাড়ে মাত্র ৳{{ $heroPriceBn }}! (পরে নিয়মিত ডিসকাউন্ট ৳{{ $heroStandardDiscountPriceBn }})</span>
+                        <span class="text-xs sm:text-sm text-amber-300 font-bold block mt-1.5">{{ $heroOfferLabel }}</span>
                         <div x-data="batchCountdown('{{ $countdownTargetIso }}')" class="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs shadow-inner">
                             <i class="fa-regular fa-clock text-rose-400 animate-pulse"></i>
                             <span class="text-[11px] font-semibold">ভর্তি বাকি:</span>

@@ -101,7 +101,7 @@ class LmsSeeder extends Seeder
             'thumbnail' => 'https://images.unsplash.com/photo-1585829365295-ab7cd400c167?auto=format&fit=crop&w=1000&q=80',
             'preview_video_url' => 'https://www.facebook.com/reel/1401194435417527',
             'regular_price' => 3000.00,
-            'discount_price' => 999.00,
+            'discount_price' => 1499.00,
             'currency' => 'BDT',
             'batch_no' => '১ম ব্যাচ (শুরু: ৫ নভেম্বর ২০২৬)',
             'start_date' => '2026-11-05',
@@ -134,7 +134,7 @@ class LmsSeeder extends Seeder
                 'বাস্তব অ্যাসাইনমেন্ট ও ফিল্ড প্র্যাকটিস ইভ্যালুয়েশন',
                 'Journalists Care and Capacity Foundationের পৃষ্ঠপোষকতায় কোর্স কমপ্লিশন সার্টিফিকেট',
                 'বিশেষ টেলিগ্রাম ও হোয়াটসঅ্যাপ প্রাইভেট ডাউট সলভিং কমিউনিটি',
-                '২১ ডিসেম্বরের মধ্যে ভর্তি হলে অতিরিক্ত ছাড়ে কোর্স ফি মাত্র ৯৯৯ টাকা! (আসল ফি ৩,০০০ টাকা, নিয়মিত ডিসকাউন্ট ১,৪৯৯ টাকা)'
+                'বিশেষ ডিসকাউন্টে কোর্স ফি মাত্র ১,৪৯৯ টাকা! (আসল ফি ৩,০০০ টাকা)'
             ],
             'supports' => [
                 'সরাসরি ইন্সট্রাক্টরদের সাথে লাইভ প্রশ্নোত্তর ও ফিডব্যাক',
@@ -159,9 +159,9 @@ class LmsSeeder extends Seeder
             'schedule_text' => 'প্রতি বৃহস্পতি, শুক্র ও শনিবার রাত ৯:০০ টা',
             'seat_limit' => 50,
             'regular_price' => 3000.00,
-            'discount_price' => 999.00,
-            'discount_badge_text' => '২১ ডিসেম্বর পর্যন্ত অতিরিক্ত ছাড়',
-            'offer_label' => '২১ ডিসেম্বরের মধ্যে ভর্তি হলে অতিরিক্ত ছাড়',
+            'discount_price' => 1499.00,
+            'discount_badge_text' => '৫০% বিশেষ ছাড়',
+            'offer_label' => 'বিশেষ ডিসকাউন্ট',
             'enrollment_open' => false,
             'status' => 'running',
             'is_active' => true,
