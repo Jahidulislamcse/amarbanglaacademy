@@ -222,6 +222,22 @@
                 </span>
             </a>
 
+            <!-- Support Tickets Link -->
+            @php
+                $isSupport = request()->routeIs('admin.support.*');
+                $openTicketsCount = \App\Models\SupportTicket::whereIn('status', ['open', 'in_progress'])->count();
+            @endphp
+            <a href="{{ route('admin.support.index') }}"
+               class="flex items-center justify-between px-3.5 py-3 rounded-xl text-xs font-bold transition group {{ $isSupport ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/20' : 'hover:bg-slate-800/80 hover:text-white text-slate-300' }}">
+                <div class="flex items-center gap-3">
+                    <i class="fa-solid fa-headset text-base {{ $isSupport ? 'text-white' : 'text-emerald-400 group-hover:text-emerald-300' }}"></i>
+                    <span>সাপোর্ট ও টিকেট</span>
+                </div>
+                <span class="text-[10px] px-2 py-0.5 rounded-full font-semibold {{ $openTicketsCount > 0 ? ($isSupport ? 'bg-white text-emerald-700' : 'bg-rose-500/20 text-rose-300 border border-rose-500/30') : ($isSupport ? 'bg-emerald-800 text-emerald-100' : 'bg-slate-800 text-slate-400') }}">
+                    {{ $openTicketsCount > 0 ? $openTicketsCount . 'টি খোলা' : 'সাপোর্ট' }}
+                </span>
+            </a>
+
             <!-- Duplicate Clean Link (Fast Action) -->
             <form method="POST" action="{{ route('admin.students.clean-duplicates') }}"
                   onsubmit="return confirm('অতিরিক্ত ডুপ্লিকেট পেন্ডিং রেজিস্ট্রেশন মুছে পরিষ্কার করতে চান?')">

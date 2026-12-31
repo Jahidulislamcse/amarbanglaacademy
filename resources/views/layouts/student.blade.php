@@ -276,10 +276,25 @@
                :class="activeSection === 'support' ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/25' : 'text-slate-300 hover:bg-slate-800/80 hover:text-white'"
                class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-[13px] font-bold transition group">
                 <div class="flex items-center gap-3 min-w-0">
-                    <i class="fa-solid fa-headset text-sm w-4 text-center shrink-0"
+                    <i class="fa-solid fa-book-bookmark text-sm w-4 text-center shrink-0"
                        :class="activeSection === 'support' ? 'text-white' : 'text-emerald-400 group-hover:text-emerald-300'"></i>
                     <span class="truncate">গাইডলাইন ও সহায়তা</span>
                 </div>
+            </a>
+
+            <!-- 7. Support Tickets -->
+            @php
+                $isStudentSupport = request()->routeIs('student.support.*');
+            @endphp
+            <a href="{{ route('student.support.index') }}"
+               class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-[13px] font-bold transition group {{ $isStudentSupport ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/25' : 'text-slate-300 hover:bg-slate-800/80 hover:text-white' }}">
+                <div class="flex items-center gap-3 min-w-0">
+                    <i class="fa-solid fa-headset text-sm w-4 text-center shrink-0 {{ $isStudentSupport ? 'text-white' : 'text-teal-400 group-hover:text-teal-300' }}"></i>
+                    <span class="truncate">সাপোর্ট টিকেট</span>
+                </div>
+                <span class="text-[10px] px-2 py-0.5 rounded-full font-semibold shrink-0 {{ $isStudentSupport ? 'bg-emerald-800 text-emerald-100' : 'bg-slate-800 text-slate-400' }}">
+                    হেল্প
+                </span>
             </a>
 
             <!-- Quick Support Links -->

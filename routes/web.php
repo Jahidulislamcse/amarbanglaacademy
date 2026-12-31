@@ -6,6 +6,7 @@ use App\Http\Controllers\LmsController;
 use App\Http\Controllers\EpsPaymentController;
 use App\Http\Controllers\StudentAuthController;
 use App\Http\Controllers\StudentController;
+use App\Http\Controllers\SupportController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -60,6 +61,16 @@ Route::post('/student/logout', [StudentAuthController::class, 'logout'])->name('
 Route::get('/student/logout', [StudentAuthController::class, 'logout']);
 Route::get('/logout', [StudentAuthController::class, 'logout'])->name('logout');
 
+// Forgot Password via SMS OTP (voice.adibarta.com)
+Route::get('/forgot-password', [StudentAuthController::class, 'showForgotPasswordForm'])->name('password.request');
+Route::post('/forgot-password', [StudentAuthController::class, 'sendPasswordOtp'])->name('password.send-otp');
+Route::get('/reset-password', [StudentAuthController::class, 'showResetPasswordForm'])->name('password.reset');
+Route::post('/reset-password', [StudentAuthController::class, 'resetPasswordWithOtp'])->name('password.update');
+
+// Public Support Desk
+Route::get('/support', [SupportController::class, 'publicIndex'])->name('support.index');
+Route::post('/support', [SupportController::class, 'publicStore'])->name('support.store');
+
 // Student LMS Portal
 Route::middleware('auth')->prefix('student')->name('student.')->group(function () {
     Route::get('/dashboard', [StudentController::class, 'dashboard'])->name('dashboard');
@@ -69,6 +80,12 @@ Route::middleware('auth')->prefix('student')->name('student.')->group(function (
     Route::get('/materials/{material}/view', [StudentController::class, 'viewMaterial'])->name('materials.view');
     Route::get('/materials/{material}/download', [StudentController::class, 'downloadMaterial'])->name('materials.download');
     Route::get('/certificate', [StudentController::class, 'certificate'])->name('certificate');
+
+    // Student Support Tickets
+    Route::get('/support', [SupportController::class, 'studentIndex'])->name('support.index');
+    Route::post('/support', [SupportController::class, 'studentStore'])->name('support.store');
+    Route::get('/support/{ticket}', [SupportController::class, 'studentShow'])->name('support.show');
+    Route::post('/support/{ticket}/reply', [SupportController::class, 'studentReply'])->name('support.reply');
 });
 
 // Admin Panel Authentication & Student Management
@@ -132,6 +149,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
         // Website Visitors Log
         Route::get('/visitors', [AdminController::class, 'visitors'])->name('visitors.index');
         Route::delete('/visitors/clear', [AdminController::class, 'clearVisitors'])->name('visitors.clear');
+
+        // Support System Management
+        Route::get('/support', [AdminController::class, 'supportIndex'])->name('support.index');
+        Route::get('/support/{ticket}', [AdminController::class, 'supportShow'])->name('support.show');
+        Route::post('/support/{ticket}/reply', [AdminController::class, 'supportReply'])->name('support.reply');
+        Route::patch('/support/{ticket}/status', [AdminController::class, 'supportUpdateStatus'])->name('support.status');
 
         Route::post('/logout', [AdminController::class, 'logout'])->name('logout');
         Route::get('/logout', [AdminController::class, 'logout']); // allow GET logout

@@ -158,16 +158,16 @@
                     @enderror
                 </div>
 
-                <!-- Remember Me -->
+                <!-- Remember Me & Forgot Password -->
                 <div class="flex items-center justify-between text-xs">
                     <label class="inline-flex items-center gap-2 cursor-pointer select-none">
                         <input type="checkbox" name="remember" value="1" class="rounded text-emerald-600 focus:ring-emerald-500 border-slate-300">
                         <span class="text-slate-600">লগইন মনে রাখুন</span>
                     </label>
-                    <a href="https://wa.me/8801332549549?text={{ urlencode('আসসালামু আলাইকুম, আমি আমার বাংলা একাডেমীর কোর্সের শিক্ষার্থী। আমার লগইন আইডি বা পাসওয়ার্ড দরকার।') }}"
-                       target="_blank" class="text-emerald-700 hover:underline font-semibold flex items-center gap-1">
-                        <i class="fa-brands fa-whatsapp text-xs text-green-600"></i>
-                        <span>পাসওয়ার্ড পাননি?</span>
+                    <a href="{{ route('password.request') }}"
+                       class="text-emerald-700 hover:underline font-bold flex items-center gap-1">
+                        <i class="fa-solid fa-comment-sms text-xs text-emerald-600"></i>
+                        <span>পাসওয়ার্ড ভুলে গেছেন? (SMS)</span>
                     </a>
                 </div>
 
@@ -188,11 +188,16 @@
                 <p class="text-[11px] text-slate-500 leading-relaxed">
                     ভর্তি হওয়া শিক্ষার্থীদের অ্যাডমিন থেকে ইউজার আইডি ও পাসওয়ার্ড প্রদান করা হয়। আইডি/পাসওয়ার্ড পেতে সরাসরি আমাদের হোয়াটসঅ্যাপে নক দিন।
                 </p>
-                <div class="pt-1">
+                <div class="pt-1 flex items-center justify-between gap-2 flex-wrap">
                     <a href="https://wa.me/8801332549549" target="_blank"
                        class="inline-flex items-center gap-1.5 text-emerald-700 font-bold hover:underline text-[11px]">
                         <i class="fa-brands fa-whatsapp text-sm text-green-600"></i>
                         <span>WhatsApp হেল্পলাইন: ০১৩৩২-৫৪৯৫৪৯</span>
+                    </a>
+                    <a href="{{ route('support.index') }}"
+                       class="inline-flex items-center gap-1 text-amber-700 font-bold hover:underline text-[11px]">
+                        <i class="fa-solid fa-ticket text-xs"></i>
+                        <span>সাপোর্ট টিকেট খুলুন</span>
                     </a>
                 </div>
             </div>

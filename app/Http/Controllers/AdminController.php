@@ -11,6 +11,8 @@ use App\Models\CourseMaterial;
 use App\Models\Enrollment;
 use App\Models\LiveMeeting;
 use App\Models\Payment;
+use App\Models\SupportReply;
+use App\Models\SupportTicket;
 use App\Models\User;
 use App\Models\VisitorLog;
 use App\Services\EpsGateway;
@@ -2492,5 +2494,95 @@ class AdminController extends Controller
 
         return redirect()->route('admin.visitors.index')
             ->with('success', 'সকল ভিজিটর লগ সফলভাবে পরিষ্কার করা হয়েছে।');
+    }
+
+    /**
+     * Admin Support Tickets Inbox
+     */
+    public function supportIndex(Request $request)
+    {
+        $status = trim((string) $request->query('status', 'all'));
+        $search = trim((string) $request->query('search', ''));
+
+        $tickets = SupportTicket::withCount('replies')
+            ->when($status !== 'all' && $status !== '', fn ($q) => $q->where('status', $status))
+            ->when($search !== '', function ($q) use ($search) {
+                $q->where(function ($sub) use ($search) {
+                    $sub->where('ticket_number', 'like', "%{$search}%")
+                        ->orWhere('name', 'like', "%{$search}%")
+                        ->orWhere('phone', 'like', "%{$search}%")
+                        ->orWhere('subject', 'like', "%{$search}%");
+                });
+            })
+            ->orderByDesc('last_reply_at')
+            ->orderByDesc('id')
+            ->paginate(20)
+            ->withQueryString();
+
+        $totalTickets = SupportTicket::count();
+        $openTickets = SupportTicket::where('status', 'open')->count();
+        $inProgressTickets = SupportTicket::where('status', 'in_progress')->count();
+        $resolvedTickets = SupportTicket::whereIn('status', ['resolved', 'closed'])->count();
+
+        return view('admin.support.index', compact(
+            'tickets',
+            'status',
+            'search',
+            'totalTickets',
+            'openTickets',
+            'inProgressTickets',
+            'resolvedTickets'
+        ));
+    }
+
+    /**
+     * Admin Support Ticket Conversation View
+     */
+    public function supportShow(SupportTicket $ticket)
+    {
+        $ticket->load(['user', 'replies.user']);
+
+        return view('admin.support.show', compact('ticket'));
+    }
+
+    /**
+     * Admin Reply to Support Ticket
+     */
+    public function supportReply(Request $request, SupportTicket $ticket)
+    {
+        $validated = $request->validate([
+            'message' => ['required', 'string', 'max:3000'],
+            'status' => ['nullable', 'string', 'in:open,in_progress,resolved,closed'],
+        ], [
+            'message.required' => 'উত্তর লিখুন।',
+        ]);
+
+        SupportReply::create([
+            'support_ticket_id' => $ticket->id,
+            'user_id' => Auth::id(),
+            'is_admin' => true,
+            'message' => trim($validated['message']),
+        ]);
+
+        $ticket->update([
+            'status' => $validated['status'] ?? 'in_progress',
+            'last_reply_at' => now(),
+        ]);
+
+        return back()->with('success', 'টিকেটটির উত্তর সফলভাবে পাঠানো হয়েছে।');
+    }
+
+    /**
+     * Admin Update Support Ticket Status
+     */
+    public function supportUpdateStatus(Request $request, SupportTicket $ticket)
+    {
+        $validated = $request->validate([
+            'status' => ['required', 'string', 'in:open,in_progress,resolved,closed'],
+        ]);
+
+        $ticket->update(['status' => $validated['status']]);
+
+        return back()->with('success', 'টিকেটের স্ট্যাটাস আপডেট করা হয়েছে।');
     }
 }

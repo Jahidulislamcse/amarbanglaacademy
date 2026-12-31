@@ -51,4 +51,12 @@ return [
         'api_key' => env('PORTAL_API_KEY'),
     ],
 
+    'adibarta_sms' => [
+        'base_url' => env('ADIBARTA_SMS_URL', 'https://voice.adibarta.com/smsapi'),
+        'username' => env('ADIBARTA_SMS_USER', 'amarbangla'),
+        'password' => env('ADIBARTA_SMS_PASS', '6u5wuJacrLp9st$'),
+        'sender_id' => env('ADIBARTA_SMS_SENDER_ID', '8809643214620'),
+        'api_key' => env('ADIBARTA_SMS_API_KEY'),
+    ],
+
 ];
