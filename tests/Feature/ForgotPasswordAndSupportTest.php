@@ -263,4 +263,20 @@ class ForgotPasswordAndSupportTest extends TestCase
         $ticket->refresh();
         $this->assertSame('closed', $ticket->status);
     }
+
+    public function test_welcome_and_guest_pages_show_floating_support_and_support_desk(): void
+    {
+        $this->seed(LmsSeeder::class);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('aba-floating-support')
+            ->assertSee('support-desk')
+            ->assertSee(route('support.index'));
+
+        $this->get('/login')
+            ->assertOk()
+            ->assertSee('aba-floating-support')
+            ->assertSee(route('support.index'));
+    }
 }

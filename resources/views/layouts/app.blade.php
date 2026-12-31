@@ -174,6 +174,12 @@
                         </a>
                     @endauth
 
+                    <a href="{{ auth()->check() && !auth()->user()->isAdmin() ? route('student.support.index') : route('support.index') }}"
+                       class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs sm:text-sm font-bold border border-amber-200 transition">
+                        <i class="fa-solid fa-headset text-amber-600 text-sm"></i>
+                        <span>সাপোর্ট</span>
+                    </a>
+
                     <a href="https://wa.me/8801332549549" target="_blank" class="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs sm:text-sm font-bold border border-emerald-200 transition">
                         <i class="fa-brands fa-whatsapp text-emerald-600 text-sm sm:text-base"></i>
                         <span class="hidden lg:inline">০১৩৩২-৫৪৯৫৪৯ (হোয়াটসঅ্যাপ)</span>
@@ -279,6 +285,7 @@
                         <li><a href="{{ route('exams.index') }}" class="hover:text-emerald-400 transition flex items-center gap-2"><i class="fa-solid fa-angle-left text-xs rotate-180 text-emerald-500"></i> লাইভ এক্সাম ও মক টেস্ট</a></li>
                         <li><a href="{{ route('home') }}#course-supports" class="hover:text-emerald-400 transition flex items-center gap-2"><i class="fa-solid fa-angle-left text-xs rotate-180 text-emerald-500"></i> ২৪/৭ লাইভ মেন্টর সাপোর্ট</a></li>
                         <li><a href="{{ route('home') }}#fees-payment" class="hover:text-emerald-400 transition flex items-center gap-2"><i class="fa-solid fa-angle-left text-xs rotate-180 text-emerald-500"></i> বিকাশ ও নগদ পেমেন্ট</a></li>
+                        <li><a href="{{ route('support.index') }}" class="hover:text-emerald-400 transition flex items-center gap-2"><i class="fa-solid fa-angle-left text-xs rotate-180 text-emerald-500"></i> সাপোর্ট ও টিকেট ডেস্ক</a></li>
                     </ul>
                 </div>
 
@@ -322,6 +329,10 @@
                             <span>০১৩৩২-৫৪৯৫৪৯ (01332-549549)</span>
                         </a>
                         <span class="text-[11px] text-slate-400 block mt-1">সকাল ৯:০০ - রাত ১১:০০ টা</span>
+                        <a href="{{ route('support.index') }}" class="inline-flex items-center gap-1.5 mt-2.5 text-amber-300 hover:text-amber-200 font-bold text-[11px]">
+                            <i class="fa-solid fa-ticket"></i>
+                            <span>অনলাইন সাপোর্ট টিকেট খুলুন &rarr;</span>
+                        </a>
                     </div>
                 </div>
 
@@ -343,6 +354,8 @@
             </div>
         </div>
     </footer>
+
+    @include('partials.floating-support')
 
     <!-- Floating WhatsApp Button (Desktop & Tablet) -->
     <a href="https://wa.me/8801332549549" target="_blank" 

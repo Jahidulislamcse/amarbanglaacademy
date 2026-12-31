@@ -636,6 +636,7 @@
             }
         });
     </script>
+    @include('partials.floating-support', ['posClass' => 'bottom-5 right-5'])
     @stack('scripts')
 </body>
 </html>

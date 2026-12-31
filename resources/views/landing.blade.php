@@ -967,6 +967,37 @@
     </div>
 </section>
 
+<!-- Guest & Student Support Desk Section -->
+<section id="support-desk" class="py-12 sm:py-16 bg-slate-50 border-t border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-lg p-6 sm:p-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+            <div class="space-y-2.5 max-w-2xl">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">
+                    <i class="fa-solid fa-headset"></i> সাপোর্ট ও হেল্প ডেস্ক (Guest &amp; Student Support)
+                </span>
+                <h2 class="text-xl sm:text-2xl lg:text-3xl font-black text-slate-900">
+                    ভর্তি, পেমেন্ট বা কোর্স নিয়ে কোনো প্রশ্ন আছে?
+                </h2>
+                <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+                    অতিথি (Guest) বা নিবন্ধিত শিক্ষার্থী—যেকোনো প্রয়োজনে সরাসরি সাপোর্ট টিকেট খুলুন অথবা আপনার টিকেট নম্বর দিয়ে বর্তমান অবস্থা ট্র্যাক করুন। আমাদের টিম দ্রুত সমাধান দিতে প্রস্তুত।
+                </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 w-full lg:w-auto shrink-0">
+                <a href="{{ route('support.index') }}"
+                   class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-sm shadow-md shadow-emerald-700/20 transition">
+                    <i class="fa-solid fa-ticket"></i>
+                    <span>সাপোর্ট টিকেট খুলুন</span>
+                </a>
+                <a href="{{ route('support.index') }}#track-ticket"
+                   class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm border border-slate-300 transition">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <span>টিকেট ট্র্যাক করুন</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
 @if($heroIsOpen)
 <script>
     function batchCountdown(targetIso) {

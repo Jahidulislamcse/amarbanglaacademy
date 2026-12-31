@@ -101,5 +101,6 @@
         </div>
     </div>
 
+    @include('partials.floating-support', ['posClass' => 'bottom-5 right-5'])
 </body>
 </html>
