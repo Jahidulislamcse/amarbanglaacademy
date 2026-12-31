@@ -230,7 +230,6 @@
                                     <span class="font-black text-emerald-700">৳{{ number_format($bOption['effective_price']) }}</span>
                                 </div>
                                 <div class="text-[11px] text-slate-600">শুরু: {{ $bOption['start_date'] }}</div>
-                                <div class="text-[10px] text-emerald-700 font-semibold">বাকি আসন: {{ $bOption['seats_remaining'] }}টি</div>
                             </label>
                         @endforeach
                     </div>

@@ -376,7 +376,7 @@
                             <span class="text-xs text-slate-400 line-through">৳{{ $layoutRegularPriceBn }}</span>
                         @endif
                     </div>
-                    <span class="text-[10px] text-emerald-400 font-semibold block leading-tight">{{ $layoutOpenBatch->offer_label ?: ($layoutOpenBatch->name . ' — আসন সীমিত') }}</span>
+                    <span class="text-[10px] text-emerald-400 font-semibold block leading-tight">{{ $layoutOpenBatch->offer_label ?: ($layoutOpenBatch->name . ' — ভর্তি চলছে') }}</span>
                 </div>
                 <a href="{{ $layoutCheckoutUrl }}" class="flex-1 max-w-[210px] text-center py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-black text-xs shadow-lg shadow-emerald-600/40 flex items-center justify-center gap-1.5 transition">
                     <span>ভর্তি নিশ্চিত করুন</span>

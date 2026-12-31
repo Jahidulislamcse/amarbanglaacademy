@@ -167,11 +167,6 @@
                                     {{ $heroOfferLabel }} — বিশেষ ডিসকাউন্টে কোর্স ফি মাত্র ৳{{ $heroPriceBn }} টাকা!
                                 </p>
                             </div>
-                            <div class="flex-shrink-0">
-                                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-950/80 border border-rose-500/40 text-xs text-amber-200 font-bold">
-                                    <i class="fa-solid fa-users text-amber-400"></i> আসন সীমিত ({{ $heroSeatsRemainingBn }}টি বাকি)
-                                </span>
-                            </div>
                         </div>
 
                         <!-- Live Enrollment Countdown Timer -->
