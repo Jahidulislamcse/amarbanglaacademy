@@ -276,11 +276,8 @@
                                     <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
                                     <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-500"></span>
                                 </span>
-                                <span class="text-amber-300 font-bold">{{ $heroBatchName }}-এ আর মাত্র {{ $heroSeatsRemainingBn }}টি আসন অবশিষ্ট!</span>
+                                <span class="text-amber-300 font-bold">{{ $heroBatchName }}-এ অনলাইন ভর্তি চলছে!</span>
                             </div>
-                            <span class="px-2 py-0.5 rounded-md bg-emerald-900/90 text-emerald-300 font-mono text-[11px] font-bold border border-emerald-700 shrink-0">
-                                {{ $heroSeatsBookedBn }}/{{ $heroSeatLimitBn }} সিট বুকড
-                            </span>
                         </div>
                         <div class="flex items-center justify-between pt-2 border-t border-slate-800 text-[11px] text-slate-300">
                             <span class="text-amber-400 font-medium flex items-center gap-1.5">
@@ -304,7 +301,7 @@
                             <span class="text-rose-300 font-bold">{{ $heroBatchName }} — অনলাইন ভর্তি বন্ধ রয়েছে</span>
                         </div>
                         <span class="px-2 py-0.5 rounded-md bg-rose-950/90 text-rose-300 text-[11px] font-bold border border-rose-800">
-                            আসন পূর্ণ
+                            ভর্তি বন্ধ
                         </span>
                     </div>
                 @endif
@@ -938,9 +935,9 @@
         </h2>
         <p class="text-emerald-100 text-sm sm:text-base max-w-xl mx-auto leading-relaxed">
             @if($heroIsOpen)
-                {{ $heroBatchName }}-এর {{ $heroSeatLimitBn }}টি সীমিত আসনের মধ্যে আপনার আসনটি নিশ্চিত করতে আজই ভর্তি সম্পন্ন করুন।
+                {{ $heroBatchName }}-এ আপনার ভর্তি নিশ্চিত করতে আজই রেজিস্ট্রেশন সম্পন্ন করুন।
             @else
-                {{ $heroBatchName }}-এর আসন পূর্ণ হওয়ায় অনলাইন ভর্তি বন্ধ রয়েছে। পরবর্তী ব্যাচের ভর্তি শুরু হওয়ার সাথে সাথে জানতে আমাদের WhatsApp হেল্পলাইনে যোগাযোগ করুন।
+                বর্তমানে {{ $heroBatchName }}-এর অনলাইন ভর্তি বন্ধ রয়েছে। পরবর্তী ব্যাচের ভর্তি শুরু হওয়ার সাথে সাথে জানতে আমাদের WhatsApp হেল্পলাইনে যোগাযোগ করুন।
             @endif
         </p>
         <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
