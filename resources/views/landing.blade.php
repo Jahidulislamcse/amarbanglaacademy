@@ -446,19 +446,19 @@
                     <!-- 16:9 Stage -->
                     <div class="relative w-full aspect-video bg-black overflow-hidden">
                         <template x-if="current && current.type === 'youtube'">
-                            <div class="relative w-full h-full">
-                                <!-- Iframe has pointer-events-none so YouTube hover/copy-link/channel overlays never trigger -->
+                            <div class="relative w-full h-full overflow-hidden bg-black">
+                                <!-- Iframe is vertically oversized & cropped by overflow-hidden to 100% hide YouTube's top channel bar & bottom YouTube logo -->
                                 <iframe x-ref="ytIframe"
                                         id="aba-public-yt-player"
                                         :src="current.embed_url"
-                                        class="w-full h-full border-0 absolute inset-0 pointer-events-none"
+                                        class="w-full h-[128%] -top-[14%] left-0 border-0 absolute pointer-events-none"
                                         referrerpolicy="strict-origin-when-cross-origin"
                                         allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"></iframe>
 
                                 <!-- Full-frame Click-to-Play/Pause Shield -->
                                 <div @click="togglePlay()"
                                      class="absolute inset-0 z-10 cursor-pointer flex items-center justify-center transition-colors"
-                                     :class="!isPlaying ? 'bg-slate-950/75 backdrop-blur-[2px]' : 'bg-transparent'">
+                                     :class="!isPlaying ? 'bg-slate-950/90' : 'bg-transparent'">
 
                                     <!-- Shown before play or when paused (completely hides YouTube 'More videos' & logos) -->
                                     <div x-show="!isPlaying" x-transition.opacity
