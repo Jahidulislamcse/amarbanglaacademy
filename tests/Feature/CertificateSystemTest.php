@@ -119,7 +119,7 @@ class CertificateSystemTest extends TestCase
 
         $certificate = Certificate::where('enrollment_id', $this->enrollment->id)->first();
         $this->assertNotNull($certificate);
-        $this->assertStringStartsWith('ABA-2026-', $certificate->certificate_number);
+        $this->assertStringStartsWith('ABA-' . date('Y') . '-', $certificate->certificate_number);
     }
 
     public function test_admin_can_issue_certificate_via_ajax(): void

@@ -2585,4 +2585,177 @@ class AdminController extends Controller
 
         return back()->with('success', 'টিকেটের স্ট্যাটাস আপডেট করা হয়েছে।');
     }
+
+    /**
+     * Fetch Batch-wise Students & Group Link for WhatsApp Group Builder Modal
+     */
+    public function whatsappGroupData(Request $request)
+    {
+        $batchId = $request->input('batch_id');
+        $statusFilter = $request->input('status', 'completed');
+
+        $batch = $batchId && $batchId !== 'all'
+            ? Batch::find($batchId)
+            : (Course::first()?->currentOrLatestBatch()
+                ?? Batch::where('is_active', true)->orderByDesc('batch_number')->orderByDesc('id')->first()
+                ?? Batch::orderByDesc('batch_number')->orderByDesc('id')->first());
+
+        if (!$batch) {
+            return response()->json([
+                'success' => false,
+                'message' => 'কোনো ব্যাচ পাওয়া যায়নি।',
+            ], 404);
+        }
+
+        $students = $this->getBatchStudentsForWhatsapp($batch, $statusFilter);
+
+        return response()->json([
+            'success' => true,
+            'batch' => [
+                'id' => $batch->id,
+                'name' => $batch->name,
+                'batch_code' => $batch->batch_code,
+                'whatsapp_group_link' => $batch->whatsapp_group_link,
+            ],
+            'students' => $students,
+        ]);
+    }
+
+    /**
+     * Save or Update Batch WhatsApp Group Invite Link
+     */
+    public function saveBatchWhatsappLink(Request $request, Batch $batch)
+    {
+        $validated = $request->validate([
+            'whatsapp_group_link' => ['nullable', 'url', 'max:500'],
+        ], [
+            'whatsapp_group_link.url' => 'সঠিক WhatsApp গ্রুপ ইনভাইট লিংক দিন (https://chat.whatsapp.com/...)।',
+        ]);
+
+        $link = trim((string) ($validated['whatsapp_group_link'] ?? ''));
+        $batch->update([
+            'whatsapp_group_link' => $link !== '' ? $link : null,
+        ]);
+
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'whatsapp_group_link' => $batch->whatsapp_group_link,
+                'message' => "{$batch->name}-এর WhatsApp গ্রুপ লিংক সংরক্ষণ করা হয়েছে!",
+            ]);
+        }
+
+        return back()->with('success', "{$batch->name}-এর WhatsApp গ্রুপ লিংক সংরক্ষণ করা হয়েছে!");
+    }
+
+    /**
+     * Export Batch Students as Google Contacts CSV for 1-Click WhatsApp Group Creation
+     */
+    public function exportWhatsappContactsCsv(Request $request): StreamedResponse
+    {
+        $batchId = $request->input('batch_id');
+        $statusFilter = $request->input('status', 'completed');
+
+        $batch = $batchId && $batchId !== 'all'
+            ? Batch::findOrFail($batchId)
+            : (Course::first()?->currentOrLatestBatch()
+                ?? Batch::orderByDesc('batch_number')->orderByDesc('id')->firstOrFail());
+
+        $students = $this->getBatchStudentsForWhatsapp($batch, $statusFilter);
+        $prefix = $batch->batch_code ?: $batch->name;
+        $safeBatchSlug = preg_replace('/[^A-Za-z0-9_-]+/', '-', $prefix) ?: ('batch-' . $batch->id);
+        $filename = 'whatsapp-contacts-' . strtolower($safeBatchSlug) . '-' . now()->format('Y-m-d') . '.csv';
+
+        return response()->streamDownload(function () use ($students, $prefix, $batch) {
+            $handle = fopen('php://output', 'w');
+            // UTF-8 BOM for Excel & Google Contacts Bangla support
+            fwrite($handle, "\xEF\xBB\xBF");
+
+            fputcsv($handle, [
+                'Name',
+                'Given Name',
+                'Phone 1 - Type',
+                'Phone 1 - Value',
+                'Group Membership',
+            ]);
+
+            foreach ($students as $student) {
+                $contactName = $prefix . ' - ' . $student['name'];
+                fputcsv($handle, [
+                    $contactName,
+                    $contactName,
+                    'Mobile',
+                    $student['intl_phone'],
+                    '* myContacts ::: ' . $batch->name,
+                ]);
+            }
+
+            fclose($handle);
+        }, $filename, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ]);
+    }
+
+    /**
+     * Build deduplicated batch student list with normalized WhatsApp numbers
+     */
+    private function getBatchStudentsForWhatsapp(Batch $batch, string $statusFilter = 'completed'): array
+    {
+        $statuses = $statusFilter === 'all' ? ['completed', 'pending'] : ['completed'];
+
+        $payments = Payment::where('batch_id', $batch->id)
+            ->whereIn('status', $statuses)
+            ->orderBy('student_name')
+            ->get(['id', 'student_name', 'student_phone', 'student_email', 'status']);
+
+        $seen = [];
+        $list = [];
+
+        foreach ($payments as $p) {
+            $phones = $this->formatWhatsappPhones((string) $p->student_phone);
+            if ($phones['wa'] === '') {
+                continue;
+            }
+            if (isset($seen[$phones['wa']])) {
+                continue;
+            }
+            $seen[$phones['wa']] = true;
+
+            $list[] = [
+                'id' => $p->id,
+                'name' => trim((string) $p->student_name) ?: 'শিক্ষার্থী',
+                'raw_phone' => trim((string) $p->student_phone),
+                'wa_phone' => $phones['wa'],
+                'intl_phone' => $phones['intl'],
+                'email' => $p->student_email,
+                'status' => $p->status,
+            ];
+        }
+
+        return $list;
+    }
+
+    /**
+     * Normalize Bangladeshi / international phone numbers for WhatsApp & Google Contacts
+     */
+    private function formatWhatsappPhones(string $rawPhone): array
+    {
+        $digits = preg_replace('/[^0-9]/', '', $rawPhone) ?? '';
+        if ($digits === '') {
+            return ['wa' => '', 'intl' => ''];
+        }
+
+        if (str_starts_with($digits, '01') && strlen($digits) === 11) {
+            $digits = '88' . $digits;
+        } elseif (str_starts_with($digits, '1') && strlen($digits) === 10) {
+            $digits = '880' . $digits;
+        } elseif (str_starts_with($digits, '00')) {
+            $digits = substr($digits, 2);
+        }
+
+        return [
+            'wa' => $digits,
+            'intl' => '+' . $digits,
+        ];
+    }
 }

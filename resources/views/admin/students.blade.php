@@ -36,6 +36,13 @@
                 </button>
             </form>
 
+            <!-- Batch WhatsApp Group Builder Button -->
+            <button type="button" onclick="openWhatsappGroupModal()"
+                    class="inline-flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white font-bold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl shadow-sm transition cursor-pointer">
+                <i class="fa-brands fa-whatsapp text-base"></i>
+                <span>WhatsApp গ্রুপ</span>
+            </button>
+
             <!-- CSV Export Button -->
             <a href="{{ route('admin.students.export', request()->query()) }}"
                class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-sm transition">
@@ -1291,8 +1298,18 @@ document.addEventListener('DOMContentLoaded', function() {
         if (e.key === 'Escape') {
             closeStudentModal();
             closeCreateStudentModal();
+            closeWhatsappGroupModal();
         }
     });
+
+    var waModal = document.getElementById('whatsappGroupModal');
+    if (waModal) {
+        waModal.addEventListener('click', function(e) {
+            if (e.target === waModal) {
+                closeWhatsappGroupModal();
+            }
+        });
+    }
 
     // Check if open_manual URL parameter is present
     var urlParams = new URLSearchParams(window.location.search);
@@ -1300,6 +1317,288 @@ document.addEventListener('DOMContentLoaded', function() {
         openCreateStudentModal();
     }
 });
+
+var waGroupStudents = [];
+var waGroupCurrentBatch = null;
+
+function openWhatsappGroupModal() {
+    var modal = document.getElementById('whatsappGroupModal');
+    if (!modal) return;
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    document.body.style.overflow = 'hidden';
+    loadWhatsappGroupData();
+}
+
+function closeWhatsappGroupModal() {
+    var modal = document.getElementById('whatsappGroupModal');
+    if (!modal) return;
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+    document.body.style.overflow = '';
+}
+
+function loadWhatsappGroupData() {
+    var batchId = document.getElementById('waBatchSelect').value;
+    var status = document.getElementById('waStatusSelect').value;
+    var listEl = document.getElementById('waStudentsList');
+    var countEl = document.getElementById('waStudentCountBadge');
+
+    listEl.innerHTML = '<div class="py-8 text-center text-xs text-slate-500"><i class="fa-solid fa-spinner fa-spin mr-1.5"></i> শিক্ষার্থীদের তালিকা লোড হচ্ছে...</div>';
+
+    var url = "{{ route('admin.students.whatsapp-group-data') }}?batch_id=" + encodeURIComponent(batchId) + "&status=" + encodeURIComponent(status);
+
+    fetch(url, {
+        headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+        if (!data.success) {
+            listEl.innerHTML = '<div class="py-6 text-center text-xs text-rose-600 font-semibold">' + (data.message || 'তথ্য লোড করা যায়নি') + '</div>';
+            return;
+        }
+
+        waGroupCurrentBatch = data.batch;
+        waGroupStudents = data.students || [];
+
+        document.getElementById('waGroupLinkInput').value = data.batch.whatsapp_group_link || '';
+        document.getElementById('waContactsCsvBtn').href = "{{ route('admin.students.whatsapp-contacts-csv') }}?batch_id=" + encodeURIComponent(data.batch.id) + "&status=" + encodeURIComponent(status);
+
+        countEl.textContent = waGroupStudents.length + ' জন';
+        renderWhatsappStudentsList();
+    })
+    .catch(function() {
+        listEl.innerHTML = '<div class="py-6 text-center text-xs text-rose-600 font-semibold">সার্ভার থেকে তথ্য লোড করতে সমস্যা হয়েছে।</div>';
+    });
+}
+
+function renderWhatsappStudentsList() {
+    var listEl = document.getElementById('waStudentsList');
+    if (!waGroupStudents.length) {
+        listEl.innerHTML = '<div class="py-8 text-center text-xs text-slate-500">এই ব্যাচে নির্বাচিত স্ট্যাটাসে কোনো শিক্ষার্থী পাওয়া যায়নি।</div>';
+        updateWaSelectedCount();
+        return;
+    }
+
+    var savedLink = (document.getElementById('waGroupLinkInput').value || '').trim();
+    var batchName = waGroupCurrentBatch ? waGroupCurrentBatch.name : 'ব্যাচ';
+
+    var html = '';
+    waGroupStudents.forEach(function(st, idx) {
+        var inviteText = 'আসসালামু আলাইকুম ' + st.name + ', আমার বাংলা একাডেমি (' + batchName + ')-এর অফিসিয়াল WhatsApp গ্রুপে যুক্ত হওয়ার জন্য নিচের লিংকে ক্লিক করুন: ' + (savedLink || '[গ্রুপ লিংক]');
+        var waUrl = 'https://wa.me/' + encodeURIComponent(st.wa_phone) + '?text=' + encodeURIComponent(inviteText);
+        var statusBadge = st.status === 'completed'
+            ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[10px] font-bold">অনুমোদিত</span>'
+            : '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 text-[10px] font-bold">পেন্ডিং</span>';
+
+        html += '<div class="flex items-center justify-between gap-2 px-3 py-2.5 bg-white hover:bg-slate-50 border-b border-slate-100 last:border-b-0">'
+            + '<label class="flex items-center gap-2.5 min-w-0 cursor-pointer flex-1">'
+            + '<input type="checkbox" class="wa-student-cb rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" data-index="' + idx + '" checked onchange="updateWaSelectedCount()">'
+            + '<div class="min-w-0">'
+            + '<div class="text-xs font-bold text-slate-800 truncate">' + escapeHtml(st.name) + ' ' + statusBadge + '</div>'
+            + '<div class="text-[11px] font-mono text-slate-500">' + escapeHtml(st.intl_phone) + '</div>'
+            + '</div>'
+            + '</label>'
+            + '<a href="' + waUrl + '" target="_blank" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-green-50 hover:bg-green-100 text-green-700 border border-green-200 text-[11px] font-bold transition" title="WhatsApp-এ ইনভাইট পাঠান">'
+            + '<i class="fa-brands fa-whatsapp"></i> <span>ইনভাইট</span>'
+            + '</a>'
+            + '</div>';
+    });
+
+    listEl.innerHTML = html;
+    updateWaSelectedCount();
+}
+
+function escapeHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, function(m) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m];
+    });
+}
+
+function toggleAllWaStudents(checked) {
+    document.querySelectorAll('.wa-student-cb').forEach(function(cb) {
+        cb.checked = checked;
+    });
+    updateWaSelectedCount();
+}
+
+function updateWaSelectedCount() {
+    var checked = document.querySelectorAll('.wa-student-cb:checked').length;
+    var el = document.getElementById('waSelectedCount');
+    if (el) el.textContent = checked + ' জন সিলেক্টেড';
+}
+
+function copySelectedWhatsappNumbers(btn) {
+    var numbers = [];
+    document.querySelectorAll('.wa-student-cb:checked').forEach(function(cb) {
+        var idx = parseInt(cb.getAttribute('data-index'), 10);
+        if (waGroupStudents[idx]) {
+            numbers.push(waGroupStudents[idx].intl_phone);
+        }
+    });
+
+    if (!numbers.length) {
+        alert('অনুগ্রহ করে অন্তত একজন শিক্ষার্থী সিলেক্ট করুন।');
+        return;
+    }
+
+    var text = numbers.join('\n');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function() {
+            var orig = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-check"></i> <span>' + numbers.length + 'টি নম্বর কপি হয়েছে!</span>';
+            setTimeout(function() { btn.innerHTML = orig; }, 2200);
+        });
+    } else {
+        window.prompt('নম্বরগুলো কপি করুন:', text);
+    }
+}
+
+function saveBatchWhatsappLink() {
+    if (!waGroupCurrentBatch) return;
+    var input = document.getElementById('waGroupLinkInput');
+    var msgEl = document.getElementById('waLinkSaveMsg');
+    var link = (input.value || '').trim();
+
+    msgEl.className = 'text-[11px] font-semibold text-slate-500 mt-1';
+    msgEl.textContent = 'সংরক্ষণ হচ্ছে...';
+
+    var url = "{{ url('/admin/batches') }}/" + waGroupCurrentBatch.id + "/whatsapp-link";
+
+    fetch(url, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+        },
+        body: JSON.stringify({ whatsapp_group_link: link || null })
+    })
+    .then(function(r) { return r.json().then(function(d) { return { ok: r.ok, data: d }; }); })
+    .then(function(res) {
+        if (!res.ok || !res.data.success) {
+            msgEl.className = 'text-[11px] font-semibold text-rose-600 mt-1';
+            msgEl.textContent = (res.data && res.data.message) ? res.data.message : 'সঠিক লিংক দিন।';
+            return;
+        }
+        waGroupCurrentBatch.whatsapp_group_link = res.data.whatsapp_group_link;
+        msgEl.className = 'text-[11px] font-semibold text-emerald-700 mt-1';
+        msgEl.textContent = res.data.message;
+        renderWhatsappStudentsList();
+    })
+    .catch(function() {
+        msgEl.className = 'text-[11px] font-semibold text-rose-600 mt-1';
+        msgEl.textContent = 'লিংক সংরক্ষণ করতে সমস্যা হয়েছে।';
+    });
+}
 </script>
+
+<!-- Batch-wise WhatsApp Group Builder Modal -->
+<div id="whatsappGroupModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-3 sm:p-4">
+    <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh]">
+        <!-- Modal Header -->
+        <div class="bg-gradient-to-r from-green-700 to-emerald-700 px-5 py-4 text-white flex items-center justify-between shrink-0">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center text-xl">
+                    <i class="fa-brands fa-whatsapp"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-base sm:text-lg leading-tight">ব্যাচভিত্তিক WhatsApp গ্রুপ তৈরি ও ইনভাইট</h3>
+                    <p class="text-[11px] text-emerald-100">ব্যাচের সকল শিক্ষার্থীর নম্বর একসাথে এক্সপোর্ট, কপি ও গ্রুপ লিংক শেয়ার করুন</p>
+                </div>
+            </div>
+            <button type="button" onclick="closeWhatsappGroupModal()" class="text-white/80 hover:text-white p-1.5 rounded-lg transition">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+
+        <!-- Modal Body -->
+        <div class="p-4 sm:p-5 space-y-4 overflow-y-auto">
+            <!-- Batch & Status Selectors -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label for="waBatchSelect" class="block text-xs font-bold text-slate-700 mb-1">ব্যাচ নির্বাচন করুন</label>
+                    <select id="waBatchSelect" onchange="loadWhatsappGroupData()"
+                            class="w-full px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
+                        @foreach(($batches ?? collect()) as $b)
+                            <option value="{{ $b->id }}" {{ (string) ($batchId ?? '') === (string) $b->id ? 'selected' : '' }}>
+                                {{ $b->name }} {{ $b->batch_code ? '(' . $b->batch_code . ')' : '' }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label for="waStatusSelect" class="block text-xs font-bold text-slate-700 mb-1">শিক্ষার্থী ফিল্টার</label>
+                    <select id="waStatusSelect" onchange="loadWhatsappGroupData()"
+                            class="w-full px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
+                        <option value="completed" selected>শুধু অনুমোদিত (Approved)</option>
+                        <option value="all">সকল (Approved + Pending)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- 1-Click Actions for Creating Group -->
+            <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2.5">
+                <div class="text-xs font-bold text-emerald-900 flex items-center gap-1.5">
+                    <i class="fa-solid fa-wand-magic-sparkles text-emerald-600"></i>
+                    <span>দ্রুত WhatsApp গ্রুপ তৈরির সহজ মাধ্যম:</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <a id="waContactsCsvBtn" href="#"
+                       class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-xs transition">
+                        <i class="fa-solid fa-address-book"></i>
+                        <span>Google Contacts CSV ডাউনলোড</span>
+                    </a>
+                    <button type="button" onclick="copySelectedWhatsappNumbers(this)"
+                            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs font-bold transition cursor-pointer">
+                        <i class="fa-regular fa-copy text-emerald-600"></i>
+                        <span>সকল নম্বর কপি করুন</span>
+                    </button>
+                    <a href="https://web.whatsapp.com/" target="_blank"
+                       class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-green-600 hover:bg-green-700 text-white text-xs font-bold transition">
+                        <i class="fa-brands fa-whatsapp"></i>
+                        <span>WhatsApp Web খুলুন</span>
+                    </a>
+                </div>
+                <p class="text-[11px] text-slate-600 leading-relaxed">
+                    টিপস: <strong>Google Contacts CSV</strong> ডাউনলোড করে <a href="https://contacts.google.com" target="_blank" class="text-emerald-700 underline font-semibold">contacts.google.com</a>-এ Import করলে ব্যাচের সব নম্বর একসাথে ফোনে সেভ হয়ে যাবে—তখন WhatsApp-এ New Group খুলে সহজেই সবাইকে অ্যাড করতে পারবেন।
+                </p>
+            </div>
+
+            <!-- Save Batch WhatsApp Group Invite Link -->
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <label for="waGroupLinkInput" class="block text-xs font-bold text-slate-700 mb-1.5">
+                    ব্যাচের WhatsApp গ্রুপ ইনভাইট লিংক (ঐচ্ছিক — সেভ করলে ১ ক্লিকে ইনভাইট পাঠানো যাবে)
+                </label>
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <input type="url" id="waGroupLinkInput" placeholder="https://chat.whatsapp.com/..."
+                           class="flex-1 px-3 py-2 text-xs sm:text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
+                    <button type="button" onclick="saveBatchWhatsappLink()"
+                            class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition shrink-0 cursor-pointer">
+                        লিংক সেভ করুন
+                    </button>
+                </div>
+                <div id="waLinkSaveMsg" class="text-[11px] mt-1"></div>
+            </div>
+
+            <!-- Student List Header & Select All -->
+            <div>
+                <div class="flex items-center justify-between mb-2">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold text-slate-800">ব্যাচের শিক্ষার্থী তালিকা</span>
+                        <span id="waStudentCountBadge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">0 জন</span>
+                        <span id="waSelectedCount" class="text-[11px] text-slate-500 font-medium">0 জন সিলেক্টেড</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-[11px]">
+                        <button type="button" onclick="toggleAllWaStudents(true)" class="text-emerald-700 hover:underline font-semibold cursor-pointer">সব সিলেক্ট</button>
+                        <span class="text-slate-300">|</span>
+                        <button type="button" onclick="toggleAllWaStudents(false)" class="text-slate-500 hover:underline font-semibold cursor-pointer">সব আনসিলেক্ট</button>
+                    </div>
+                </div>
+                <div id="waStudentsList" class="border border-slate-200 rounded-xl max-h-60 overflow-y-auto divide-y divide-slate-100 bg-white"></div>
+            </div>
+        </div>
+    </div>
+</div>
 @endpush
 @endsection

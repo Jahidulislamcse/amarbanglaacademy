@@ -123,6 +123,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/materials/{material}/view', [AdminController::class, 'viewMaterial'])->name('materials.view');
 
         Route::get('/students/export', [AdminController::class, 'exportCsv'])->name('students.export');
+        Route::get('/students/whatsapp-group-data', [AdminController::class, 'whatsappGroupData'])->name('students.whatsapp-group-data');
+        Route::get('/students/whatsapp-contacts-csv', [AdminController::class, 'exportWhatsappContactsCsv'])->name('students.whatsapp-contacts-csv');
+        Route::post('/batches/{batch}/whatsapp-link', [AdminController::class, 'saveBatchWhatsappLink'])->name('batches.whatsapp-link');
         Route::post('/students/clean-duplicates', [AdminController::class, 'cleanDuplicates'])->name('students.clean-duplicates');
         Route::patch('/payments/{payment}/status', [AdminController::class, 'updateStatus'])->name('payments.update-status');
         Route::delete('/payments/{payment}', [AdminController::class, 'destroyPayment'])->name('payments.destroy');
