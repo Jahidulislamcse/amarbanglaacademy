@@ -411,7 +411,7 @@
     })->values();
 @endphp
 <section id="public-class-recordings" class="py-10 sm:py-14 bg-slate-950 text-white border-y border-slate-800"
-         x-data='{ recordings: {!! json_encode($publicRecItems, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_APOS) !!}, activeIdx: 0, get current() { return this.recordings[this.activeIdx] || this.recordings[0]; } }'>
+         x-data='publicDemoPlayer({!! json_encode($publicRecItems, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_APOS | JSON_HEX_QUOT) !!})'>
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="text-center max-w-2xl mx-auto mb-6 sm:mb-8 space-y-2">
             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
@@ -426,47 +426,108 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <!-- Active Video Player (Privacy-shielded: hides channel name & external link) -->
+            <!-- Active Video Player (100% Privacy-shielded: zero channel name, zero copy-link, zero YouTube logo) -->
             <div class="lg:col-span-8 bg-slate-900 rounded-2xl border border-slate-800 p-3 sm:p-4 shadow-2xl space-y-3">
-                <div class="relative w-full aspect-video rounded-xl overflow-hidden bg-black border border-slate-800 select-none"
+                <div x-ref="playerWrapper"
+                     class="relative w-full rounded-xl overflow-hidden bg-black border border-slate-800 select-none flex flex-col"
                      oncontextmenu="return false;">
-                    <template x-if="current && (current.type === 'youtube' || current.type === 'iframe')">
-                        <div class="relative w-full h-full">
+
+                    <!-- Branded Top Bar (always hides any top iframe title/channel overlay) -->
+                    <div class="bg-slate-950 px-3.5 py-2 flex items-center justify-between border-b border-slate-800/80 z-20">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+                            <span class="text-xs font-extrabold text-white truncate" x-text="current ? current.title : ''"></span>
+                        </div>
+                        <span class="text-[10px] font-bold text-emerald-300 bg-emerald-950 border border-emerald-700/60 px-2 py-0.5 rounded-full shrink-0">
+                            আমার বাংলা একাডেমি
+                        </span>
+                    </div>
+
+                    <!-- 16:9 Stage -->
+                    <div class="relative w-full aspect-video bg-black overflow-hidden">
+                        <template x-if="current && current.type === 'youtube'">
+                            <div class="relative w-full h-full">
+                                <!-- Iframe has pointer-events-none so YouTube hover/copy-link/channel overlays never trigger -->
+                                <iframe x-ref="ytIframe"
+                                        id="aba-public-yt-player"
+                                        :src="current.embed_url"
+                                        class="w-full h-full border-0 absolute inset-0 pointer-events-none"
+                                        referrerpolicy="strict-origin-when-cross-origin"
+                                        allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"></iframe>
+
+                                <!-- Full-frame Click-to-Play/Pause Shield -->
+                                <div @click="togglePlay()"
+                                     class="absolute inset-0 z-10 cursor-pointer flex items-center justify-center transition-colors"
+                                     :class="!isPlaying ? 'bg-slate-950/75 backdrop-blur-[2px]' : 'bg-transparent'">
+
+                                    <!-- Shown before play or when paused (completely hides YouTube 'More videos' & logos) -->
+                                    <div x-show="!isPlaying" x-transition.opacity
+                                         class="text-center space-y-3 px-4">
+                                        <div class="w-16 h-16 sm:w-20 sm:h-20 mx-auto rounded-full bg-emerald-600/95 hover:bg-emerald-500 text-white flex items-center justify-center shadow-2xl shadow-emerald-600/40 border-4 border-white/20 transition transform hover:scale-105">
+                                            <i class="fa-solid fa-play text-xl sm:text-2xl ml-1"></i>
+                                        </div>
+                                        <div>
+                                            <span class="inline-block px-3 py-1 rounded-full bg-slate-900/90 border border-slate-700 text-[11px] font-bold text-amber-300">
+                                                <span x-text="hasStarted ? 'ক্লাস পজ করা আছে — চালিয়ে যেতে ক্লিক করুন' : 'ফ্রি ডেমো ক্লাস দেখতে প্লে করুন'"></span>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+
+                        <template x-if="current && current.type === 'iframe'">
                             <iframe :src="current.embed_url"
                                     class="w-full h-full border-0 absolute inset-0"
-                                    referrerpolicy="strict-origin-when-cross-origin"
-                                    allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
+                                    allow="autoplay; encrypted-media; picture-in-picture"
                                     allowfullscreen></iframe>
+                        </template>
 
-                            <!-- Top Privacy Shield: masks YouTube channel avatar, account name & share/copy-link bar -->
-                            <div class="absolute top-0 left-0 right-0 h-14 z-10 bg-gradient-to-b from-slate-950 via-slate-950/90 to-transparent pointer-events-auto flex items-center justify-between px-3.5">
-                                <div class="flex items-center gap-2 min-w-0">
-                                    <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
-                                    <span class="text-xs font-extrabold text-white truncate" x-text="current.title"></span>
-                                </div>
-                                <span class="text-[10px] font-bold text-emerald-300 bg-emerald-950/90 border border-emerald-700/60 px-2 py-0.5 rounded-full shrink-0">
-                                    আমার বাংলা একাডেমি
-                                </span>
-                            </div>
+                        <template x-if="current && current.type === 'video'">
+                            <video :src="current.embed_url" controls controlsList="nodownload" class="w-full h-full absolute inset-0 bg-black"></video>
+                        </template>
 
-                            <!-- Bottom-right Shield: masks "Watch on YouTube" logo link while keeping fullscreen clickable -->
-                            <div class="absolute bottom-1 right-10 w-24 h-9 z-10 bg-black/95 pointer-events-auto flex items-center justify-center rounded">
-                                <span class="text-[9px] font-extrabold tracking-wider text-slate-400 uppercase">ABA Player</span>
+                        <template x-if="current && current.type === 'link'">
+                            <div class="w-full h-full flex flex-col items-center justify-center p-6 text-center space-y-3">
+                                <i class="fa-solid fa-circle-play text-4xl text-emerald-400"></i>
+                                <p class="text-sm font-bold text-white" x-text="current.title"></p>
+                                <a :href="current.raw_url" target="_blank" rel="noopener noreferrer"
+                                   class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition">
+                                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                    <span>ক্লাস রেকর্ডিং দেখুন</span>
+                                </a>
                             </div>
-                        </div>
-                    </template>
-                    <template x-if="current && current.type === 'video'">
-                        <video :src="current.embed_url" controls controlsList="nodownload" class="w-full h-full absolute inset-0 bg-black"></video>
-                    </template>
-                    <template x-if="current && current.type === 'link'">
-                        <div class="w-full h-full flex flex-col items-center justify-center p-6 text-center space-y-3">
-                            <i class="fa-solid fa-circle-play text-4xl text-emerald-400"></i>
-                            <p class="text-sm font-bold text-white" x-text="current.title"></p>
-                            <a :href="current.raw_url" target="_blank" rel="noopener noreferrer"
-                               class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition">
-                                <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                                <span>ক্লাস রেকর্ডিং দেখুন</span>
-                            </a>
+                        </template>
+                    </div>
+
+                    <!-- Custom Privacy Control Bar (for YouTube) -->
+                    <template x-if="current && current.type === 'youtube'">
+                        <div class="bg-slate-950 px-3 sm:px-4 py-2.5 border-t border-slate-800 flex items-center gap-2.5 sm:gap-3 z-20">
+                            <button type="button" @click="togglePlay()"
+                                    class="w-8 h-8 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center shrink-0 transition cursor-pointer"
+                                    :title="isPlaying ? 'পজ করুন' : 'চালান'">
+                                <i class="fa-solid text-xs" :class="isPlaying ? 'fa-pause' : 'fa-play ml-0.5'"></i>
+                            </button>
+
+                            <span class="text-[11px] font-mono text-slate-300 shrink-0 w-24 sm:w-28 text-center"
+                                  x-text="formatTime(currentTime) + ' / ' + formatTime(duration)">00:00 / 00:00</span>
+
+                            <input type="range" min="0" :max="duration || 100" step="1"
+                                   :value="currentTime"
+                                   @input="seekTo($event.target.value)"
+                                   class="flex-1 h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-emerald-500">
+
+                            <button type="button" @click="toggleMute()"
+                                    class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center shrink-0 transition cursor-pointer"
+                                    :title="isMuted ? 'আনমিউট করুন' : 'মিউট করুন'">
+                                <i class="fa-solid text-xs" :class="isMuted ? 'fa-volume-xmark text-rose-400' : 'fa-volume-high'"></i>
+                            </button>
+
+                            <button type="button" @click="toggleFullscreen()"
+                                    class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center shrink-0 transition cursor-pointer"
+                                    title="ফুলস্ক্রিন">
+                                <i class="fa-solid fa-expand text-xs"></i>
+                            </button>
                         </div>
                     </template>
                 </div>
@@ -501,7 +562,7 @@
                         <div class="space-y-2 max-h-72 overflow-y-auto pr-1">
                             <template x-for="(rec, idx) in recordings" :key="rec.id">
                                 <button type="button"
-                                        @click="activeIdx = idx"
+                                        @click="selectRecording(idx)"
                                         :class="activeIdx === idx ? 'bg-emerald-600/20 border-emerald-500 text-white' : 'bg-slate-800/60 border-slate-700/70 text-slate-300 hover:bg-slate-800'"
                                         class="w-full text-left p-3 rounded-xl border transition flex items-start gap-2.5 cursor-pointer">
                                     <i class="fa-solid fa-circle-play mt-0.5 shrink-0" :class="activeIdx === idx ? 'text-emerald-400' : 'text-slate-500'"></i>
@@ -532,6 +593,149 @@
         </div>
     </div>
 </section>
+<script>
+    function publicDemoPlayer(items) {
+        return {
+            recordings: items || [],
+            activeIdx: 0,
+            ytPlayer: null,
+            ytReady: false,
+            isPlaying: false,
+            hasStarted: false,
+            isMuted: false,
+            currentTime: 0,
+            duration: 0,
+            ticker: null,
+            get current() {
+                return this.recordings[this.activeIdx] || this.recordings[0] || null;
+            },
+            init() {
+                if (this.current && this.current.type === 'youtube') {
+                    this.loadYoutubeApi();
+                }
+            },
+            loadYoutubeApi() {
+                const initPlayer = () => {
+                    const el = document.getElementById('aba-public-yt-player');
+                    if (!el || !window.YT || !window.YT.Player) return;
+                    if (this.ytPlayer) return;
+                    this.ytPlayer = new window.YT.Player(el, {
+                        events: {
+                            onReady: () => {
+                                this.ytReady = true;
+                                this.duration = Math.floor(this.ytPlayer.getDuration() || 0);
+                            },
+                            onStateChange: (e) => {
+                                if (e.data === window.YT.PlayerState.PLAYING) {
+                                    this.isPlaying = true;
+                                    this.hasStarted = true;
+                                    this.duration = Math.floor(this.ytPlayer.getDuration() || this.duration || 0);
+                                    this.startTicker();
+                                } else {
+                                    this.isPlaying = false;
+                                    this.stopTicker();
+                                }
+                            }
+                        }
+                    });
+                };
+
+                if (window.YT && window.YT.Player) {
+                    this.$nextTick(initPlayer);
+                } else {
+                    const prev = window.onYouTubeIframeAPIReady;
+                    window.onYouTubeIframeAPIReady = () => {
+                        if (typeof prev === 'function') prev();
+                        initPlayer();
+                    };
+                    if (!document.querySelector('script[src*="youtube.com/iframe_api"]')) {
+                        const s = document.createElement('script');
+                        s.src = 'https://www.youtube.com/iframe_api';
+                        document.head.appendChild(s);
+                    }
+                }
+            },
+            startTicker() {
+                this.stopTicker();
+                this.ticker = setInterval(() => {
+                    if (this.ytPlayer && typeof this.ytPlayer.getCurrentTime === 'function') {
+                        this.currentTime = Math.floor(this.ytPlayer.getCurrentTime() || 0);
+                        const d = Math.floor(this.ytPlayer.getDuration() || 0);
+                        if (d > 0) this.duration = d;
+                    }
+                }, 500);
+            },
+            stopTicker() {
+                if (this.ticker) {
+                    clearInterval(this.ticker);
+                    this.ticker = null;
+                }
+            },
+            togglePlay() {
+                if (!this.ytPlayer || !this.ytReady) return;
+                if (this.isPlaying) {
+                    this.ytPlayer.pauseVideo();
+                } else {
+                    this.ytPlayer.playVideo();
+                }
+            },
+            seekTo(sec) {
+                const val = Number(sec) || 0;
+                this.currentTime = val;
+                if (this.ytPlayer && this.ytReady) {
+                    this.ytPlayer.seekTo(val, true);
+                }
+            },
+            toggleMute() {
+                if (!this.ytPlayer || !this.ytReady) return;
+                if (this.isMuted) {
+                    this.ytPlayer.unMute();
+                    this.isMuted = false;
+                } else {
+                    this.ytPlayer.mute();
+                    this.isMuted = true;
+                }
+            },
+            toggleFullscreen() {
+                const wrap = this.$refs.playerWrapper;
+                if (!wrap) return;
+                if (!document.fullscreenElement) {
+                    wrap.requestFullscreen?.();
+                } else {
+                    document.exitFullscreen?.();
+                }
+            },
+            selectRecording(idx) {
+                this.activeIdx = idx;
+                this.isPlaying = false;
+                this.hasStarted = false;
+                this.currentTime = 0;
+                this.duration = 0;
+                this.stopTicker();
+                if (this.ytPlayer && typeof this.ytPlayer.destroy === 'function') {
+                    this.ytPlayer.destroy();
+                    this.ytPlayer = null;
+                    this.ytReady = false;
+                }
+                this.$nextTick(() => {
+                    if (this.current && this.current.type === 'youtube') {
+                        this.loadYoutubeApi();
+                    }
+                });
+            },
+            formatTime(sec) {
+                sec = Math.max(0, Math.floor(sec || 0));
+                const h = Math.floor(sec / 3600);
+                const m = Math.floor((sec % 3600) / 60);
+                const s = sec % 60;
+                if (h > 0) {
+                    return h + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+                }
+                return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+            }
+        };
+    }
+</script>
 @endif
 
 

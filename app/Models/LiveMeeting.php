@@ -131,7 +131,7 @@ class LiveMeeting extends Model
         if ($ytId = $this->youtube_id) {
             return [
                 'type' => 'youtube',
-                'embed_url' => "https://www.youtube-nocookie.com/embed/{$ytId}?rel=0&modestbranding=1&iv_load_policy=3&playsinline=1",
+                'embed_url' => "https://www.youtube-nocookie.com/embed/{$ytId}?rel=0&controls=0&modestbranding=1&iv_load_policy=3&fs=0&disablekb=1&playsinline=1&enablejsapi=1",
             ];
         }
 
