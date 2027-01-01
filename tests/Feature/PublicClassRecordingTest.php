@@ -81,5 +81,23 @@ class PublicClassRecordingTest extends TestCase
             ->assertOk()
             ->assertDontSee('public-class-recordings')
             ->assertDontSee('aba-demo-floating-chip');
+
+        // Dedicated /demo-class landing page when empty
+        $this->get('/demo-class')
+            ->assertOk()
+            ->assertDontSee('public-class-recordings');
+
+        // Re-enable public recording and verify dedicated /demo-class page shows only the public video feature
+        $this->postJson('/admin/meetings/' . $meeting->id . '/toggle-public-recording')
+            ->assertOk()
+            ->assertJsonPath('meeting.is_public_recording', true);
+
+        $this->get('/demo-class')
+            ->assertOk()
+            ->assertSee('public-class-recordings')
+            ->assertSee('ডেমো ক্লাস ১: সাংবাদিকতার মূলনীতি')
+            ->assertSee('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0')
+            ->assertDontSee('https://www.youtube.com/watch?v=dQw4w9WgXcQ')
+            ->assertDontSee('aba-demo-floating-chip');
     }
 }

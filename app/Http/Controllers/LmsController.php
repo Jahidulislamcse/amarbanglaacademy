@@ -63,6 +63,30 @@ class LmsController extends Controller
     }
 
     /**
+     * Dedicated Public Landing Page with Only Public Demo Class Recording
+     */
+    public function demoClass()
+    {
+        $flagshipCourse = Course::where('is_featured', true)->first() ?? Course::first();
+        $activeBatch = $flagshipCourse?->openEnrollmentBatch();
+        $isEnrollmentOpen = !is_null($activeBatch);
+
+        $publicRecordings = LiveMeeting::with('batch')
+            ->publicRecordings()
+            ->orderByDesc('starts_at')
+            ->orderByDesc('id')
+            ->take(6)
+            ->get();
+
+        return view('demo-class', compact(
+            'flagshipCourse',
+            'activeBatch',
+            'isEnrollmentOpen',
+            'publicRecordings'
+        ));
+    }
+
+    /**
      * Dedicated Course Detail Page
      */
     public function courseDetail(string $slug)

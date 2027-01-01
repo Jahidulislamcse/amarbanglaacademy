@@ -30,6 +30,9 @@ Route::get('/storage/AmarBanglaAcademy.png', function () {
 // LMS Landing Page (Flagship Course Showcase, Curriculum, Instructors, Fees, Supports)
 Route::get('/', [LmsController::class, 'index'])->name('home');
 
+// Dedicated Public Demo Class Recording Landing Page
+Route::get('/demo-class', [LmsController::class, 'demoClass'])->name('demo.class');
+
 // Course Detail Showcase
 Route::get('/courses/{slug}', [LmsController::class, 'courseDetail'])->name('courses.show');
 
