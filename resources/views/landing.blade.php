@@ -736,6 +736,26 @@
         };
     }
 </script>
+
+<!-- Bumped Floating Chip for Free Demo Class Recording (Bottom-Left, mobile & desktop safe) -->
+<a id="aba-demo-floating-chip"
+   href="#public-class-recordings"
+   onclick="event.preventDefault(); document.getElementById('public-class-recordings')?.scrollIntoView({ behavior: 'smooth', block: 'start' });"
+   class="fixed bottom-20 left-3.5 sm:bottom-6 sm:left-6 z-40 inline-flex items-center gap-2 sm:gap-2.5 px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-full bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 hover:from-amber-300 hover:to-yellow-300 text-slate-950 font-black text-xs sm:text-sm shadow-2xl shadow-amber-500/40 ring-2 ring-white/90 hover:scale-105 active:scale-95 transition-all duration-200 animate-bounce group"
+   style="animation-duration: 2.2s;"
+   title="ফ্রি ডেমো ক্লাস রেকর্ডিং দেখুন">
+    <span class="relative flex h-2.5 w-2.5 shrink-0">
+        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-600 opacity-80"></span>
+        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-600"></span>
+    </span>
+    <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-slate-950 text-amber-300 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform shadow-sm">
+        <i class="fa-solid fa-play text-[10px] sm:text-xs ml-0.5"></i>
+    </span>
+    <span class="leading-none tracking-tight">ফ্রি ডেমো ক্লাস দেখুন</span>
+    <span class="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold uppercase">
+        ফ্রি
+    </span>
+</a>
 @endif
 
 
@@ -1385,6 +1405,26 @@
         };
     }
 </script>
+
+<!-- Bumped Floating Chip for Free Demo Class Recording (Bottom-Left, mobile & desktop safe) -->
+<a id="aba-demo-floating-chip"
+   href="#public-class-recordings"
+   onclick="event.preventDefault(); document.getElementById('public-class-recordings')?.scrollIntoView({ behavior: 'smooth', block: 'start' });"
+   class="fixed bottom-20 left-3.5 sm:bottom-6 sm:left-6 z-40 inline-flex items-center gap-2 sm:gap-2.5 px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-full bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 hover:from-amber-300 hover:to-yellow-300 text-slate-950 font-black text-xs sm:text-sm shadow-2xl shadow-amber-500/40 ring-2 ring-white/90 hover:scale-105 active:scale-95 transition-all duration-200 animate-bounce group"
+   style="animation-duration: 2.2s;"
+   title="ফ্রি ডেমো ক্লাস রেকর্ডিং দেখুন">
+    <span class="relative flex h-2.5 w-2.5 shrink-0">
+        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-600 opacity-80"></span>
+        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-600"></span>
+    </span>
+    <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-slate-950 text-amber-300 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform shadow-sm">
+        <i class="fa-solid fa-play text-[10px] sm:text-xs ml-0.5"></i>
+    </span>
+    <span class="leading-none tracking-tight">ফ্রি ডেমো ক্লাস দেখুন</span>
+    <span class="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold uppercase">
+        ফ্রি
+    </span>
+</a>
 @endif
 
 @endsection

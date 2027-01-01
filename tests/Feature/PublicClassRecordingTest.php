@@ -65,6 +65,8 @@ class PublicClassRecordingTest extends TestCase
         $this->get('/')
             ->assertOk()
             ->assertSee('public-class-recordings')
+            ->assertSee('aba-demo-floating-chip')
+            ->assertSee('ফ্রি ডেমো ক্লাস দেখুন')
             ->assertSee('ডেমো ক্লাস ১: সাংবাদিকতার মূলনীতি')
             ->assertSee('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0')
             ->assertDontSee('https://www.youtube.com/watch?v=dQw4w9WgXcQ');
@@ -77,6 +79,7 @@ class PublicClassRecordingTest extends TestCase
 
         $this->get('/')
             ->assertOk()
-            ->assertDontSee('public-class-recordings');
+            ->assertDontSee('public-class-recordings')
+            ->assertDontSee('aba-demo-floating-chip');
     }
 }
