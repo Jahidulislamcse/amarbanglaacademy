@@ -392,6 +392,148 @@
     </div>
 </section>
 
+@if(isset($publicRecordings) && $publicRecordings->isNotEmpty())
+<!-- ==================== PUBLIC DEMO CLASS RECORDINGS (FIRST BELOW HERO BANNER) ==================== -->
+@php
+    $publicRecItems = $publicRecordings->map(function ($rec) {
+        $embed = $rec->embed_info;
+        return [
+            'id' => $rec->id,
+            'title' => $rec->title,
+            'batch_name' => $rec->batch?->name ?? 'অফিশিয়াল ব্যাচ',
+            'duration' => $rec->recording_duration ?? '',
+            'notes' => $rec->recording_notes ?? '',
+            'date' => $rec->starts_at ? $rec->starts_at->format('d M, Y') : '',
+            'type' => $embed['type'],
+            'embed_url' => $embed['embed_url'],
+            'raw_url' => $embed['type'] === 'link' ? $rec->recording_url : null,
+        ];
+    })->values();
+@endphp
+<section id="public-class-recordings" class="py-10 sm:py-14 bg-slate-950 text-white border-y border-slate-800"
+         x-data='{ recordings: {!! json_encode($publicRecItems, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_APOS) !!}, activeIdx: 0, get current() { return this.recordings[this.activeIdx] || this.recordings[0]; } }'>
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-6 sm:mb-8 space-y-2">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                <i class="fa-solid fa-circle-play"></i> ফ্রি ডেমো ক্লাস রেকর্ডিং
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-black text-white">
+                আমাদের লাইভ ক্লাস কেমন হয়? সরাসরি দেখুন
+            </h2>
+            <p class="text-sm sm:text-base text-slate-300">
+                ভর্তির আগেই আমাদের আসল ক্লাস রেকর্ডিং দেখে প্রশিক্ষণ মান ও উপস্থাপনা সম্পর্কে নিশ্চিত হোন।
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Active Video Player (Privacy-shielded: hides channel name & external link) -->
+            <div class="lg:col-span-8 bg-slate-900 rounded-2xl border border-slate-800 p-3 sm:p-4 shadow-2xl space-y-3">
+                <div class="relative w-full aspect-video rounded-xl overflow-hidden bg-black border border-slate-800 select-none"
+                     oncontextmenu="return false;">
+                    <template x-if="current && (current.type === 'youtube' || current.type === 'iframe')">
+                        <div class="relative w-full h-full">
+                            <iframe :src="current.embed_url"
+                                    class="w-full h-full border-0 absolute inset-0"
+                                    referrerpolicy="strict-origin-when-cross-origin"
+                                    allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
+                                    allowfullscreen></iframe>
+
+                            <!-- Top Privacy Shield: masks YouTube channel avatar, account name & share/copy-link bar -->
+                            <div class="absolute top-0 left-0 right-0 h-14 z-10 bg-gradient-to-b from-slate-950 via-slate-950/90 to-transparent pointer-events-auto flex items-center justify-between px-3.5">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+                                    <span class="text-xs font-extrabold text-white truncate" x-text="current.title"></span>
+                                </div>
+                                <span class="text-[10px] font-bold text-emerald-300 bg-emerald-950/90 border border-emerald-700/60 px-2 py-0.5 rounded-full shrink-0">
+                                    আমার বাংলা একাডেমি
+                                </span>
+                            </div>
+
+                            <!-- Bottom-right Shield: masks "Watch on YouTube" logo link while keeping fullscreen clickable -->
+                            <div class="absolute bottom-1 right-10 w-24 h-9 z-10 bg-black/95 pointer-events-auto flex items-center justify-center rounded">
+                                <span class="text-[9px] font-extrabold tracking-wider text-slate-400 uppercase">ABA Player</span>
+                            </div>
+                        </div>
+                    </template>
+                    <template x-if="current && current.type === 'video'">
+                        <video :src="current.embed_url" controls controlsList="nodownload" class="w-full h-full absolute inset-0 bg-black"></video>
+                    </template>
+                    <template x-if="current && current.type === 'link'">
+                        <div class="w-full h-full flex flex-col items-center justify-center p-6 text-center space-y-3">
+                            <i class="fa-solid fa-circle-play text-4xl text-emerald-400"></i>
+                            <p class="text-sm font-bold text-white" x-text="current.title"></p>
+                            <a :href="current.raw_url" target="_blank" rel="noopener noreferrer"
+                               class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition">
+                                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                <span>ক্লাস রেকর্ডিং দেখুন</span>
+                            </a>
+                        </div>
+                    </template>
+                </div>
+
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
+                    <div>
+                        <h3 class="text-base sm:text-lg font-extrabold text-white" x-text="current ? current.title : ''"></h3>
+                        <div class="flex flex-wrap items-center gap-2 mt-1 text-xs text-slate-400">
+                            <span class="px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800/60 font-semibold" x-text="current ? current.batch_name : ''"></span>
+                            <template x-if="current && current.duration">
+                                <span class="inline-flex items-center gap-1"><i class="fa-regular fa-clock text-amber-400"></i> <span x-text="current.duration"></span></span>
+                            </template>
+                            <template x-if="current && current.date">
+                                <span class="inline-flex items-center gap-1"><i class="fa-regular fa-calendar text-slate-400"></i> <span x-text="current.date"></span></span>
+                            </template>
+                        </div>
+                        <template x-if="current && current.notes">
+                            <p class="text-xs text-slate-300 mt-2 leading-relaxed" x-text="current.notes"></p>
+                        </template>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Playlist / CTA Card -->
+            <div class="lg:col-span-4 space-y-4">
+                <template x-if="recordings.length > 1">
+                    <div class="bg-slate-900 rounded-2xl border border-slate-800 p-4 space-y-2.5">
+                        <div class="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
+                            <i class="fa-solid fa-list-ul text-emerald-400"></i>
+                            <span>আরও ডেমো ক্লাস (<span x-text="recordings.length"></span>টি)</span>
+                        </div>
+                        <div class="space-y-2 max-h-72 overflow-y-auto pr-1">
+                            <template x-for="(rec, idx) in recordings" :key="rec.id">
+                                <button type="button"
+                                        @click="activeIdx = idx"
+                                        :class="activeIdx === idx ? 'bg-emerald-600/20 border-emerald-500 text-white' : 'bg-slate-800/60 border-slate-700/70 text-slate-300 hover:bg-slate-800'"
+                                        class="w-full text-left p-3 rounded-xl border transition flex items-start gap-2.5 cursor-pointer">
+                                    <i class="fa-solid fa-circle-play mt-0.5 shrink-0" :class="activeIdx === idx ? 'text-emerald-400' : 'text-slate-500'"></i>
+                                    <div class="min-w-0 flex-1">
+                                        <div class="text-xs font-bold truncate" x-text="rec.title"></div>
+                                        <div class="text-[11px] text-slate-400 mt-0.5" x-text="rec.batch_name + (rec.duration ? ' • ' + rec.duration : '')"></div>
+                                    </div>
+                                </button>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+
+                <div class="bg-gradient-to-br from-emerald-900/70 to-slate-900 rounded-2xl border border-emerald-500/30 p-5 space-y-3">
+                    <h4 class="text-base font-black text-white">সম্পূর্ণ কোর্সের সব লাইভ ক্লাস ও রেকর্ডিং পেতে চান?</h4>
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        ভর্তি হলেই পাচ্ছেন ৮টি লাইভ ক্লাস, প্রতিটি ক্লাসের পূর্ণাঙ্গ রেকর্ডিং, স্টাডি ম্যাটেরিয়াল এবং অফিশিয়াল সার্টিফিকেট।
+                    </p>
+                    @if($heroIsOpen && $flagshipCourse)
+                        <a href="{{ route('courses.checkout', $flagshipCourse->slug) }}"
+                           class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-xs sm:text-sm shadow-lg transition">
+                            <span>এখনই ভর্তি হোন (৳{{ $heroPriceBn }})</span>
+                            <i class="fa-solid fa-arrow-right text-xs"></i>
+                        </a>
+                    @endif
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+@endif
+
 
 <!-- ==================== 2. TARGET AUDIENCE (কাদের জন্য এই কোর্স) ==================== -->
 <section class="py-12 sm:py-20 bg-white border-y border-slate-200">
@@ -653,127 +795,6 @@
     </div>
 </section>
 
-@if(isset($publicRecordings) && $publicRecordings->isNotEmpty())
-<!-- ==================== PUBLIC DEMO CLASS RECORDINGS (DYNAMIC FROM ADMIN) ==================== -->
-@php
-    $publicRecItems = $publicRecordings->map(function ($rec) {
-        $embed = $rec->embed_info;
-        return [
-            'id' => $rec->id,
-            'title' => $rec->title,
-            'batch_name' => $rec->batch?->name ?? 'অফিশিয়াল ব্যাচ',
-            'duration' => $rec->recording_duration ?? '',
-            'notes' => $rec->recording_notes ?? '',
-            'date' => $rec->starts_at ? $rec->starts_at->format('d M, Y') : '',
-            'type' => $embed['type'],
-            'embed_url' => $embed['embed_url'],
-            'raw_url' => $rec->recording_url,
-        ];
-    })->values();
-@endphp
-<section id="public-class-recordings" class="py-12 sm:py-16 bg-slate-950 text-white border-y border-slate-800"
-         x-data='{ recordings: {!! json_encode($publicRecItems, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_APOS) !!}, activeIdx: 0, get current() { return this.recordings[this.activeIdx] || this.recordings[0]; } }'>
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center max-w-2xl mx-auto mb-8 sm:mb-10 space-y-2.5">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                <i class="fa-solid fa-circle-play"></i> ফ্রি ডেমো ক্লাস রেকর্ডিং
-            </span>
-            <h2 class="text-2xl sm:text-3xl font-black text-white">
-                আমাদের লাইভ ক্লাস কেমন হয়? সরাসরি দেখুন
-            </h2>
-            <p class="text-sm sm:text-base text-slate-300">
-                ভর্তির আগেই আমাদের আসল ক্লাস রেকর্ডিং দেখে প্রশিক্ষণ মান ও উপস্থাপনা সম্পর্কে নিশ্চিত হোন।
-            </p>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <!-- Active Video Player -->
-            <div class="lg:col-span-8 bg-slate-900 rounded-2xl border border-slate-800 p-3 sm:p-4 shadow-2xl space-y-3">
-                <div class="relative w-full aspect-video rounded-xl overflow-hidden bg-black border border-slate-800">
-                    <template x-if="current && (current.type === 'youtube' || current.type === 'iframe')">
-                        <iframe :src="current.embed_url"
-                                class="w-full h-full border-0 absolute inset-0"
-                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                                allowfullscreen></iframe>
-                    </template>
-                    <template x-if="current && current.type === 'video'">
-                        <video :src="current.embed_url" controls controlsList="nodownload" class="w-full h-full absolute inset-0 bg-black"></video>
-                    </template>
-                    <template x-if="current && current.type === 'link'">
-                        <div class="w-full h-full flex flex-col items-center justify-center p-6 text-center space-y-3">
-                            <i class="fa-solid fa-circle-play text-4xl text-emerald-400"></i>
-                            <p class="text-sm font-bold text-white" x-text="current.title"></p>
-                            <a :href="current.raw_url" target="_blank" rel="noopener noreferrer"
-                               class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition">
-                                <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                                <span>ক্লাস রেকর্ডিং দেখুন</span>
-                            </a>
-                        </div>
-                    </template>
-                </div>
-
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
-                    <div>
-                        <h3 class="text-base sm:text-lg font-extrabold text-white" x-text="current ? current.title : ''"></h3>
-                        <div class="flex flex-wrap items-center gap-2 mt-1 text-xs text-slate-400">
-                            <span class="px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800/60 font-semibold" x-text="current ? current.batch_name : ''"></span>
-                            <template x-if="current && current.duration">
-                                <span class="inline-flex items-center gap-1"><i class="fa-regular fa-clock text-amber-400"></i> <span x-text="current.duration"></span></span>
-                            </template>
-                            <template x-if="current && current.date">
-                                <span class="inline-flex items-center gap-1"><i class="fa-regular fa-calendar text-slate-400"></i> <span x-text="current.date"></span></span>
-                            </template>
-                        </div>
-                        <template x-if="current && current.notes">
-                            <p class="text-xs text-slate-300 mt-2 leading-relaxed" x-text="current.notes"></p>
-                        </template>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Playlist / CTA Card -->
-            <div class="lg:col-span-4 space-y-4">
-                <template x-if="recordings.length > 1">
-                    <div class="bg-slate-900 rounded-2xl border border-slate-800 p-4 space-y-2.5">
-                        <div class="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
-                            <i class="fa-solid fa-list-ul text-emerald-400"></i>
-                            <span>আরও ডেমো ক্লাস (<span x-text="recordings.length"></span>টি)</span>
-                        </div>
-                        <div class="space-y-2 max-h-72 overflow-y-auto pr-1">
-                            <template x-for="(rec, idx) in recordings" :key="rec.id">
-                                <button type="button"
-                                        @click="activeIdx = idx"
-                                        :class="activeIdx === idx ? 'bg-emerald-600/20 border-emerald-500 text-white' : 'bg-slate-800/60 border-slate-700/70 text-slate-300 hover:bg-slate-800'"
-                                        class="w-full text-left p-3 rounded-xl border transition flex items-start gap-2.5 cursor-pointer">
-                                    <i class="fa-solid fa-circle-play mt-0.5 shrink-0" :class="activeIdx === idx ? 'text-emerald-400' : 'text-slate-500'"></i>
-                                    <div class="min-w-0 flex-1">
-                                        <div class="text-xs font-bold truncate" x-text="rec.title"></div>
-                                        <div class="text-[11px] text-slate-400 mt-0.5" x-text="rec.batch_name + (rec.duration ? ' • ' + rec.duration : '')"></div>
-                                    </div>
-                                </button>
-                            </template>
-                        </div>
-                    </div>
-                </template>
-
-                <div class="bg-gradient-to-br from-emerald-900/70 to-slate-900 rounded-2xl border border-emerald-500/30 p-5 space-y-3">
-                    <h4 class="text-base font-black text-white">সম্পূর্ণ কোর্সের সব লাইভ ক্লাস ও রেকর্ডিং পেতে চান?</h4>
-                    <p class="text-xs text-slate-300 leading-relaxed">
-                        ভর্তি হলেই পাচ্ছেন ৮টি লাইভ ক্লাস, প্রতিটি ক্লাসের পূর্ণাঙ্গ রেকর্ডিং, স্টাডি ম্যাটেরিয়াল এবং অফিশিয়াল সার্টিফিকেট।
-                    </p>
-                    @if($heroIsOpen && $flagshipCourse)
-                        <a href="{{ route('courses.checkout', $flagshipCourse->slug) }}"
-                           class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-xs sm:text-sm shadow-lg transition">
-                            <span>এখনই ভর্তি হোন (৳{{ $heroPriceBn }})</span>
-                            <i class="fa-solid fa-arrow-right text-xs"></i>
-                        </a>
-                    @endif
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-@endif
 
 <!-- ==================== 5. COMPLETE 12 MODULES CURRICULUM ==================== -->
 <section id="course-curriculum" class="py-12 sm:py-20 bg-slate-50" x-data="{ openMod: 1 }">

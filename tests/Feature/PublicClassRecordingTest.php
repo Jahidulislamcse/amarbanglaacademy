@@ -61,12 +61,13 @@ class PublicClassRecordingTest extends TestCase
           ->assertJsonPath('success', true)
           ->assertJsonPath('meeting.is_public_recording', true);
 
-        // Now landing page shows it publicly
+        // Now landing page shows it publicly (using privacy-enhanced youtube-nocookie & no raw watch link)
         $this->get('/')
             ->assertOk()
             ->assertSee('public-class-recordings')
             ->assertSee('ডেমো ক্লাস ১: সাংবাদিকতার মূলনীতি')
-            ->assertSee('https://www.youtube.com/embed/dQw4w9WgXcQ?rel=0');
+            ->assertSee('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0')
+            ->assertDontSee('https://www.youtube.com/watch?v=dQw4w9WgXcQ');
 
         // Admin toggles it back to private without page reload
         $this->postJson('/admin/meetings/' . $meeting->id . '/toggle-public-recording')
