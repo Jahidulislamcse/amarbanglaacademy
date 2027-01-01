@@ -112,6 +112,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::put('/meetings/{meeting}', [AdminController::class, 'updateMeeting'])->name('meetings.update');
         Route::post('/meetings/{meeting}/recording', [AdminController::class, 'updateRecording'])->name('meetings.recording.update');
         Route::delete('/meetings/{meeting}/recording', [AdminController::class, 'removeRecording'])->name('meetings.recording.destroy');
+        Route::post('/meetings/{meeting}/toggle-public-recording', [AdminController::class, 'togglePublicRecording'])->name('meetings.toggle-public-recording');
         Route::post('/meetings/{meeting}/toggle-live', [AdminController::class, 'toggleMeetingLive'])->name('meetings.toggle-live');
         Route::delete('/meetings/{meeting}', [AdminController::class, 'destroyMeeting'])->name('meetings.destroy');
 

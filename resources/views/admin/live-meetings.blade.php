@@ -37,6 +37,7 @@
             'formatted_schedule' => $m->formatted_schedule,
             'is_live_now' => (bool) $m->is_live_now,
             'has_recording' => (bool) $m->hasRecording(),
+            'is_public_recording' => (bool) $m->is_public_recording,
             'recording_url' => $m->recording_url ?? '',
             'recording_duration' => $m->recording_duration ?? '',
             'recording_notes' => $m->recording_notes ?? '',
@@ -831,6 +832,17 @@
                     </div>
                 </div>
 
+                <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200 flex items-center justify-between gap-3">
+                    <label class="flex items-center gap-2.5 cursor-pointer select-none">
+                        <input type="checkbox" x-model="recordingForm.is_public_recording"
+                               class="w-4 h-4 rounded border-amber-400 text-emerald-600 focus:ring-emerald-500">
+                        <div>
+                            <div class="text-xs font-bold text-slate-800">ফ্রন্ট পেজে পাবলিক ডেমো ক্লাস হিসেবে দেখান</div>
+                            <div class="text-[11px] text-slate-500">টিক দিলে ভিজিটররা লগইন ছাড়াই ল্যান্ডিং পেজ থেকে এই ক্লাস রেকর্ডিং দেখতে পারবে।</div>
+                        </div>
+                    </label>
+                </div>
+
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1.5">
                         লেকচার নোট বা নির্দেশনা (ঐচ্ছিক)
@@ -1115,6 +1127,7 @@ function liveMeetingsManager(config) {
             recording_duration: '',
             recording_notes: '',
             has_recording: false,
+            is_public_recording: false,
             actionUrl: '',
             deleteUrl: ''
         },
@@ -1199,6 +1212,7 @@ function liveMeetingsManager(config) {
                 formatted_schedule: m.formatted_schedule || timeFormatted,
                 is_live_now: Boolean(m.is_live_now),
                 has_recording: Boolean(m.has_recording && m.recording_url),
+                is_public_recording: Boolean(m.is_public_recording),
                 recording_url: m.recording_url || '',
                 recording_duration: m.recording_duration || '',
                 recording_notes: m.recording_notes || '',
@@ -1254,6 +1268,13 @@ function liveMeetingsManager(config) {
                                 class="p-1 text-slate-400 hover:text-emerald-700 transition"
                                 title="রেকর্ডিং পরিবর্তন করুন">
                             <i class="fa-solid fa-pen text-[11px]"></i>
+                        </button>
+                        <button type="button"
+                                @click="togglePublicRecording(${m.id})"
+                                class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border transition ${m.is_public_recording ? 'bg-amber-100 text-amber-800 border-amber-300 hover:bg-amber-200' : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200'}"
+                                title="${m.is_public_recording ? 'ফ্রন্ট পেজে পাবলিক আছে — প্রাইভেট করতে ক্লিক করুন' : 'ফ্রন্ট পেজে পাবলিক ডেমো হিসেবে দেখাতে ক্লিক করুন'}">
+                            <i class="fa-solid ${m.is_public_recording ? 'fa-globe text-amber-600' : 'fa-lock text-slate-400'} text-[9px]"></i>
+                            <span>${m.is_public_recording ? 'পাবলিক' : 'প্রাইভেট'}</span>
                         </button>
                     </div>
                     ${m.recording_duration ? `<div class="text-[9px] text-slate-400 font-mono mt-0.5">${this.escapeHtml(m.recording_duration)}</div>` : ''}
@@ -1441,6 +1462,7 @@ function liveMeetingsManager(config) {
                 this.recordingForm.recording_duration = m.recording_duration || '';
                 this.recordingForm.recording_notes = m.recording_notes || '';
                 this.recordingForm.has_recording = Boolean(m.has_recording);
+                this.recordingForm.is_public_recording = Boolean(m.is_public_recording);
                 this.recordingForm.actionUrl = '{{ url('/admin/meetings') }}/' + m.id + '/recording';
                 this.recordingForm.deleteUrl = '{{ url('/admin/meetings') }}/' + m.id + '/recording';
             }
@@ -1796,7 +1818,8 @@ function liveMeetingsManager(config) {
                     body: JSON.stringify({
                         recording_url: this.recordingForm.recording_url,
                         recording_duration: this.recordingForm.recording_duration,
-                        recording_notes: this.recordingForm.recording_notes
+                        recording_notes: this.recordingForm.recording_notes,
+                        is_public_recording: this.recordingForm.is_public_recording ? 1 : 0
                     })
                 });
                 const data = await res.json();
@@ -1824,6 +1847,39 @@ function liveMeetingsManager(config) {
                 this.showToast('নেটওয়ার্ক ত্রুটি হয়েছে, অনুগ্রহ করে আবার চেষ্টা করুন।', 'error');
             } finally {
                 this.recordingForm.loading = false;
+            }
+        },
+
+        async togglePublicRecording(id) {
+            try {
+                const res = await fetch(`{{ url('/admin/meetings') }}/${id}/toggle-public-recording`, {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+                const data = await res.json();
+                if (data.success && data.meeting) {
+                    const formatted = this.formatMeeting(data.meeting);
+                    const idx = this.meetings.findIndex(x => x.id === formatted.id);
+                    if (idx !== -1) {
+                        this.meetings[idx] = formatted;
+                    }
+                    const tr = document.getElementById(`meeting-row-${formatted.id}`);
+                    if (tr) {
+                        tr.innerHTML = this.buildRowInnerHtml(formatted);
+                        if (window.Alpine && window.Alpine.initTree) {
+                            window.Alpine.initTree(tr);
+                        }
+                    }
+                    this.showToast(data.message, 'success');
+                } else {
+                    this.showToast(data.message || 'পাবলিক স্ট্যাটাস পরিবর্তন করা যায়নি।', 'error');
+                }
+            } catch (err) {
+                this.showToast('নেটওয়ার্ক ত্রুটি হয়েছে, অনুগ্রহ করে আবার চেষ্টা করুন।', 'error');
             }
         },
 

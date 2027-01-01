@@ -18,6 +18,7 @@ class LiveMeeting extends Model
         'ends_at' => 'datetime',
         'is_live_now' => 'boolean',
         'has_recording' => 'boolean',
+        'is_public_recording' => 'boolean',
     ];
 
     public function course(): BelongsTo
@@ -110,6 +111,55 @@ class LiveMeeting extends Model
         return $query->where('has_recording', true)
                      ->whereNotNull('recording_url')
                      ->where('recording_url', '!=', '');
+    }
+
+    /**
+     * Scope meetings marked as public demo recordings on the front landing page
+     */
+    public function scopePublicRecordings($query)
+    {
+        return $query->withRecordings()->where('is_public_recording', true);
+    }
+
+    /**
+     * Resolve embed type and URL for YouTube, Google Drive, Facebook, or direct MP4
+     */
+    public function getEmbedInfoAttribute(): array
+    {
+        $url = trim((string) $this->recording_url);
+
+        if ($ytId = $this->youtube_id) {
+            return [
+                'type' => 'youtube',
+                'embed_url' => "https://www.youtube.com/embed/{$ytId}?rel=0",
+            ];
+        }
+
+        if (preg_match('/drive\.google\.com\/(?:file\/d\/|open\?id=)([a-zA-Z0-9_-]+)/i', $url, $matches)) {
+            return [
+                'type' => 'iframe',
+                'embed_url' => "https://drive.google.com/file/d/{$matches[1]}/preview",
+            ];
+        }
+
+        if (preg_match('/(?:facebook\.com|fb\.watch)/i', $url)) {
+            return [
+                'type' => 'iframe',
+                'embed_url' => 'https://www.facebook.com/plugins/video.php?href=' . urlencode($url) . '&show_text=false',
+            ];
+        }
+
+        if ($this->isDirectVideo()) {
+            return [
+                'type' => 'video',
+                'embed_url' => $url,
+            ];
+        }
+
+        return [
+            'type' => 'link',
+            'embed_url' => $url,
+        ];
     }
 
     /**

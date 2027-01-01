@@ -1073,6 +1073,7 @@ class AdminController extends Controller
             'recording_url' => ['required', 'string', 'max:1000'],
             'recording_duration' => ['nullable', 'string', 'max:50'],
             'recording_notes' => ['nullable', 'string', 'max:1000'],
+            'is_public_recording' => ['nullable', 'boolean'],
         ], [
             'recording_url.required' => 'ভিডিও রেকর্ডিং লিংক (YouTube লিংক বা ভিডিও URL) প্রদান করুন।',
         ]);
@@ -1084,10 +1085,45 @@ class AdminController extends Controller
             'recording_duration' => $validated['recording_duration'] ?? null,
             'recording_notes' => $validated['recording_notes'] ?? null,
             'has_recording' => true,
+            'is_public_recording' => $request->has('is_public_recording')
+                ? $request->boolean('is_public_recording')
+                : $meeting->is_public_recording,
             'status' => 'completed',
         ]);
 
         $msg = "ক্লাস রেকর্ডিং সফলভাবে সংরক্ষিত ও প্রকাশ করা হয়েছে! (\"{$meeting->title}\")";
+        if ($request->wantsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => $msg,
+                'meeting' => $meeting->fresh(['batch']),
+            ]);
+        }
+
+        return back()->with('success', $msg);
+    }
+
+    /**
+     * Toggle Public Front-Page Visibility of a Class Recording
+     */
+    public function togglePublicRecording(Request $request, LiveMeeting $meeting)
+    {
+        if (!$meeting->hasRecording()) {
+            $msg = 'প্রথমে এই ক্লাসের রেকর্ডিং লিংক যুক্ত করুন।';
+            if ($request->wantsJson() || $request->ajax()) {
+                return response()->json(['success' => false, 'message' => $msg], 422);
+            }
+            return back()->with('error', $msg);
+        }
+
+        $meeting->update([
+            'is_public_recording' => !$meeting->is_public_recording,
+        ]);
+
+        $msg = $meeting->is_public_recording
+            ? "\"{$meeting->title}\" এখন ফ্রন্ট পেজে পাবলিক ডেমো ক্লাস হিসেবে প্রদর্শিত হবে!"
+            : "\"{$meeting->title}\" ফ্রন্ট পেজ থেকে সরিয়ে শুধু শিক্ষার্থীদের জন্য প্রাইভেট করা হয়েছে।";
+
         if ($request->wantsJson() || $request->ajax()) {
             return response()->json([
                 'success' => true,
@@ -1108,6 +1144,7 @@ class AdminController extends Controller
             'recording_url' => null,
             'recording_duration' => null,
             'has_recording' => false,
+            'is_public_recording' => false,
         ]);
 
         $msg = "ক্লাস রেকর্ডিং সফলভাবে সরিয়ে নেওয়া হয়েছে।";

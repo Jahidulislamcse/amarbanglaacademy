@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Batch;
 use App\Models\Course;
 use App\Models\Enrollment;
+use App\Models\LiveMeeting;
 use App\Models\Payment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -41,6 +42,14 @@ class LmsController extends Controller
             'active_live_batches' => max(1, Batch::where('is_active', true)->count()),
         ];
 
+        // Public demo class recordings selected by admin for front landing page
+        $publicRecordings = LiveMeeting::with('batch')
+            ->publicRecordings()
+            ->orderByDesc('starts_at')
+            ->orderByDesc('id')
+            ->take(6)
+            ->get();
+
         return view('landing', compact(
             'flagshipCourse',
             'courses',
@@ -48,7 +57,8 @@ class LmsController extends Controller
             'openBatches',
             'activeBatch',
             'displayBatch',
-            'isEnrollmentOpen'
+            'isEnrollmentOpen',
+            'publicRecordings'
         ));
     }
 
