@@ -2,6 +2,7 @@
 @php
     $publicRecItems = $publicRecordings->map(function ($rec) {
         $embed = $rec->embed_info;
+        $ytId = $rec->youtube_id;
         return [
             'id' => $rec->id,
             'title' => $rec->title,
@@ -12,6 +13,8 @@
             'type' => $embed['type'],
             'embed_url' => $embed['embed_url'],
             'raw_url' => $embed['type'] === 'link' ? $rec->recording_url : null,
+            'thumbnail_url' => $ytId ? "https://i.ytimg.com/vi/{$ytId}/maxresdefault.jpg" : null,
+            'thumbnail_fallback' => $ytId ? "https://i.ytimg.com/vi/{$ytId}/hqdefault.jpg" : null,
         ];
     })->values();
     $demoPriceBn = $heroPriceBn ?? \App\Models\Batch::toBanglaNumber(number_format((int) ($activeBatch?->effective_price ?? $flagshipCourse?->effective_price ?? 1499)));
@@ -62,14 +65,25 @@
                                         referrerpolicy="strict-origin-when-cross-origin"
                                         allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"></iframe>
 
-                                <!-- Full-frame Click-to-Play/Pause Shield (fully opaque when paused/idle so zero YouTube UI shows on mobile) -->
+                                <!-- Full-frame Click-to-Play/Pause Shield with Video Thumbnail Preview (zero YouTube UI) -->
                                 <div @click="togglePlay()"
-                                     class="absolute inset-0 z-10 cursor-pointer flex items-center justify-center transition-colors"
+                                     class="absolute inset-0 z-10 cursor-pointer flex items-center justify-center transition-colors overflow-hidden"
                                      :class="!isPlaying ? 'bg-slate-950' : 'bg-transparent'">
+
+                                    <!-- Video Thumbnail Preview shown before play or when paused -->
+                                    <template x-if="!isPlaying && current && current.thumbnail_url">
+                                        <img :src="current.thumbnail_url"
+                                             :data-fallback="current.thumbnail_fallback"
+                                             onerror="if(!this.dataset.fb && this.dataset.fallback){this.dataset.fb='1';this.src=this.dataset.fallback;}"
+                                             alt="ক্লাস রেকর্ডিং প্রিভিউ"
+                                             class="absolute inset-0 w-full h-full object-cover pointer-events-none">
+                                    </template>
+                                    <div x-show="!isPlaying"
+                                         class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/35 to-slate-950/50 pointer-events-none"></div>
 
                                     <!-- Shown before play or when paused (completely hides YouTube 'More videos' & logos) -->
                                     <div x-show="!isPlaying" x-transition.opacity
-                                         class="text-center space-y-3 px-4">
+                                         class="relative z-10 text-center space-y-3 px-4">
                                         <div class="w-16 h-16 sm:w-20 sm:h-20 mx-auto rounded-full bg-emerald-600/95 hover:bg-emerald-500 text-white flex items-center justify-center shadow-2xl shadow-emerald-600/40 border-4 border-white/20 transition transform hover:scale-105">
                                             <i class="fa-solid fa-play text-xl sm:text-2xl ml-1"></i>
                                         </div>

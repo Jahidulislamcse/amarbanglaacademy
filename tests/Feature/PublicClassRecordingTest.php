@@ -69,6 +69,7 @@ class PublicClassRecordingTest extends TestCase
             ->assertSee('ফ্রি ডেমো ক্লাস দেখুন')
             ->assertSee('ডেমো ক্লাস ১: সাংবাদিকতার মূলনীতি')
             ->assertSee('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0')
+            ->assertSee('https://i.ytimg.com/vi/dQw4w9WgXcQ/maxresdefault.jpg')
             ->assertDontSee('https://www.youtube.com/watch?v=dQw4w9WgXcQ');
 
         // Admin toggles it back to private without page reload
